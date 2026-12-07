@@ -216,6 +216,23 @@ ng serve
 
 Proposed local origins: Angular at `http://localhost:4200` and FastAPI at `http://localhost:8000`. Use the configured trusted origins and cookie settings.
 
+## 📖 Technical Documentation
+
+### Architecture
+
+- [Backend Architecture](docs/architecture/backend-architecture.md)
+- [Frontend Architecture](docs/architecture/frontend-architecture.md)
+
+### Database
+
+- [Database Design](docs/database/database-design.md)
+
+### Security
+
+- [Authentication and Session Management](docs/security/authentication.md)
+- [Role-Based Authorization](docs/security/authorization.md)
+- [Security Testing](docs/security/security-testing.md)
+
 ## 🗺️ Development Roadmap
 
 ### Phase 1 — Project Setup

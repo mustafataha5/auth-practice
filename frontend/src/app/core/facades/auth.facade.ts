@@ -1,5 +1,5 @@
 import { inject, Injectable } from '@angular/core';
-
+import { AuthLifecycleService } from '../services/auth-lifecycle.service';
 import {
   Observable,
   catchError,
@@ -30,6 +30,10 @@ export class AuthFacade {
   private readonly authStore = inject(AuthStore);
   private readonly tokenRefreshService = inject(TokenRefreshService);
 
+  private readonly lifecycle = inject(AuthLifecycleService);
+
+  readonly isBusy = this.lifecycle.busy;
+
   // Public read-only authentication state
   readonly user = this.authStore.user;
   readonly roles = this.authStore.roles;
@@ -46,33 +50,19 @@ export class AuthFacade {
   }
 
 
-  initialize(): Observable<void> {
-    return defer(() => {
-      if (this.authStore.isInitialized()) {
-        return of(undefined);
-      }
 
-      return this.tokenRefreshService.refreshAccessToken().pipe(
-        switchMap(accessToken =>
-          this.loadSession(accessToken),
-        ),
-
-        catchError(() => {
-          this.authStore.clearSession();
-
-          return of(undefined);
-        }),
-      );
-    });
-  }
 
   // Login
   login(data: LoginRequest): Observable<void> {
-    return defer(() => {
+    return this.lifecycle.runExclusive(() => {
+      this.lifecycle.invalidate();
+
       this.authStore.clearSession();
       this.authStore.setStatus('loading');
 
-      return this.authService.login(data).pipe(
+      return this.tokenRefreshService.waitForRefresh().pipe(
+        switchMap(() => this.authService.login(data)),
+
         switchMap(response =>
           this.loadSession(response.access_token),
         ),
@@ -87,11 +77,15 @@ export class AuthFacade {
 
   // Logout
   logout(): Observable<void> {
-    return defer(() => {
+    return this.lifecycle.runExclusive(() => {
+      this.lifecycle.invalidate();
+
       this.authStore.clearSession();
       this.authStore.setStatus('loading');
 
-      return this.authService.logout().pipe(
+      return this.tokenRefreshService.waitForRefresh().pipe(
+        switchMap(() => this.authService.logout()),
+
         tap(() => this.authStore.clearSession()),
 
         map(() => undefined),
@@ -104,6 +98,27 @@ export class AuthFacade {
     });
   }
 
+
+  initialize(): Observable<void> {
+    return defer(() => {
+      if (this.authStore.isInitialized()) {
+        return of(undefined);
+      }
+
+      return this.lifecycle.runExclusive(() =>
+        this.tokenRefreshService.refreshAccessToken(true).pipe(
+          switchMap(accessToken =>
+            this.loadSession(accessToken),
+          ),
+
+          catchError(() => {
+            this.authStore.clearSession();
+            return of(undefined);
+          }),
+        ),
+      );
+    });
+  }
   // Check user role
   hasRole(role: string): boolean {
     return this.authStore.hasRole(role);

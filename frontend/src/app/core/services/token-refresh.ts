@@ -16,6 +16,7 @@ import {
 import { AuthService } from './auth.service';
 import { AuthLifecycleService } from './auth-lifecycle.service';
 import { AuthStore } from '../stores/auth.store';
+import { AuthTabService } from './auth-tab';
 
 @Injectable({
   providedIn: 'root',
@@ -24,6 +25,7 @@ export class TokenRefreshService {
   private readonly authService = inject(AuthService);
   private readonly authStore = inject(AuthStore);
   private readonly lifecycle = inject(AuthLifecycleService);
+  private readonly authTabService = inject(AuthTabService);
 
   private refreshRequest$: Observable<string> | null = null;
 
@@ -31,6 +33,9 @@ export class TokenRefreshService {
     duringInitialization = false,
   ): Observable<string> {
     return defer(() => {
+      // Validate the shared browser session.
+      this.authTabService.assertCurrentSession();
+
       if (
         this.lifecycle.busy() &&
         !duringInitialization
@@ -40,43 +45,60 @@ export class TokenRefreshService {
         );
       }
 
+      // Reuse an existing refresh request in this tab.
       if (this.refreshRequest$) {
         return this.refreshRequest$;
       }
 
       const generation = this.lifecycle.generation();
 
-      this.refreshRequest$ = this.authService.refresh().pipe(
-        map(response => response.access_token),
+      this.refreshRequest$ = this.authTabService
+        .runExclusive(() => {
+          this.authTabService.assertCurrentSession();
 
-        tap(token => {
           if (!this.lifecycle.isCurrent(generation)) {
-            throw new Error('Stale refresh response');
+            throw new Error('Stale refresh operation');
           }
 
-          this.authStore.setAccessToken(token);
-        }),
+          return this.authService.refresh();
+        })
+        .pipe(
+          map(response => response.access_token),
 
-        catchError(error => {
-          if (this.lifecycle.isCurrent(generation)) {
-            this.lifecycle.invalidate();
-            this.authStore.clearSession();
-          }
+          tap(token => {
+            // Revalidate after the cross-tab lock is released.
+            this.authTabService.assertCurrentSession();
 
-          return throwError(() => error);
-        }),
+            if (!this.lifecycle.isCurrent(generation)) {
+              throw new Error('Stale refresh response');
+            }
 
-        finalize(() => {
-          this.refreshRequest$ = null;
-        }),
+            this.authStore.setAccessToken(token);
+          }),
 
-        share({
-          connector: () => new ReplaySubject<string>(1),
-          resetOnError: false,
-          resetOnComplete: false,
-          resetOnRefCountZero: false,
-        }),
-      );
+          catchError(error => {
+            // Detect session changes before clearing local state.
+            this.authTabService.assertCurrentSession();
+
+            if (this.lifecycle.isCurrent(generation)) {
+              this.lifecycle.invalidate();
+              this.authStore.clearSession();
+            }
+
+            return throwError(() => error);
+          }),
+
+          finalize(() => {
+            this.refreshRequest$ = null;
+          }),
+
+          share({
+            connector: () => new ReplaySubject<string>(1),
+            resetOnError: false,
+            resetOnComplete: false,
+            resetOnRefCountZero: false,
+          }),
+        );
 
       return this.refreshRequest$;
     });

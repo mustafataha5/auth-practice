@@ -65,6 +65,7 @@ export class AuthStore {
     () => this.status() !== 'initializing'
   );
 
+
   // State updates
   setAccessToken(accessToken: string): void {
     this.state.update(state => ({
@@ -101,13 +102,13 @@ export class AuthStore {
   }
 
   clearSession(): void {
-    this.state.set({
-      accessToken: null,
-      user: null,
-      roles: [],
-      status: 'unauthenticated',
-    });
-  }
+  this.state.set({
+    accessToken: null,
+    user: null,
+    roles: [],
+    status: 'anonymous',
+  });
+}
 
   hasRole(role: string): boolean {
     return (

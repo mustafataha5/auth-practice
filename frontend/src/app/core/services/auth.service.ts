@@ -23,6 +23,8 @@ export class AuthService {
   private readonly http = inject(HttpClient);
   private readonly apiUrl = environment.apiUrl;
 
+  private readonly requestTimeout = 10_000;
+
   register(data: UserRegister): Observable<UserResponse> {
     return this.http.post<UserResponse>(
       `${this.apiUrl}/auth/register`,
@@ -49,7 +51,8 @@ export class AuthService {
         headers: {
           'X-CSRF-Intent': '1',
         },
-      }
+        timeout: this.requestTimeout,
+      },
     );
   }
 
@@ -68,13 +71,19 @@ export class AuthService {
 
   me(): Observable<UserResponse> {
     return this.http.get<UserResponse>(
-      `${this.apiUrl}/auth/me`
+      `${this.apiUrl}/auth/me`,
+      {
+        timeout: this.requestTimeout,
+      },
     );
   }
 
   getRoles(): Observable<UserRolesResponse> {
     return this.http.get<UserRolesResponse>(
-      `${this.apiUrl}/users/me/roles`
+      `${this.apiUrl}/users/me/roles`,
+      {
+        timeout: this.requestTimeout,
+      },
     );
   }
 }

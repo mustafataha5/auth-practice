@@ -3,6 +3,7 @@ import { UserResponse } from './user.model';
 export type AuthStatus =
   | 'initializing'
   | 'loading'
+  | 'anonymous'
   | 'authenticated'
   | 'unauthenticated';
 

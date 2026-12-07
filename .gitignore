@@ -4,6 +4,17 @@ __pycache__/
 .venv/
 .pytest_cache/
 
+.env
+.env.*
+!.env.example
+
+**/.venv/
+**/__pycache__/
+**/.pytest_cache/
+*.pyc
+
+
+
 # Angular
 node_modules/
 .angular/

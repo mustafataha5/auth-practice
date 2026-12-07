@@ -17,3 +17,4 @@ export interface TokenResponse {
 export interface LogoutResponse {
   message?: string;
 }
+

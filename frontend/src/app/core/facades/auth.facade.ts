@@ -6,6 +6,7 @@ import {
   defer,
   forkJoin,
   map,
+  of,
   switchMap,
   tap,
   throwError,
@@ -17,8 +18,9 @@ import { AuthStore } from '../stores/auth.store';
 import {
   LoginRequest,
   UserRegister,
-  UserResponse,
 } from '../models/auth.model';
+import { UserResponse } from '../models/user.model';
+import { TokenRefreshService } from '../services/token-refresh';
 
 @Injectable({
   providedIn: 'root',
@@ -26,6 +28,7 @@ import {
 export class AuthFacade {
   private readonly authService = inject(AuthService);
   private readonly authStore = inject(AuthStore);
+  private readonly tokenRefreshService = inject(TokenRefreshService);
 
   // Public read-only authentication state
   readonly user = this.authStore.user;
@@ -40,6 +43,27 @@ export class AuthFacade {
   // Registration
   register(data: UserRegister): Observable<UserResponse> {
     return this.authService.register(data);
+  }
+
+
+  initialize(): Observable<void> {
+    return defer(() => {
+      if (this.authStore.isInitialized()) {
+        return of(undefined);
+      }
+
+      return this.tokenRefreshService.refreshAccessToken().pipe(
+        switchMap(accessToken =>
+          this.loadSession(accessToken),
+        ),
+
+        catchError(() => {
+          this.authStore.clearSession();
+
+          return of(undefined);
+        }),
+      );
+    });
   }
 
   // Login

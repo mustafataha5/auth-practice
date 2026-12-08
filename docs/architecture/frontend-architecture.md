@@ -140,6 +140,30 @@ and unavailable sessions.
 - AdminStatsResponse: total_users, active_users, admin_users.
 - LogoutResponse: message.
 
+## Dynamic error pages
+
+A reusable standalone ErrorPage component supports
+the following HTTP error codes:
+
+- Client errors: 400, 401, 403, 404, 405, 408,
+  409, 422 and 429.
+- Server errors: 500, 502, 503 and 504.
+
+Error configurations define titles, descriptions,
+SVG icons, reusable color themes and navigation actions.
+
+Error routes are generated dynamically from the
+supported error codes.
+
+The component uses Angular Signals, computed state,
+OnPush change detection and Tailwind CSS.
+
+Unknown routes render the 404 error page.
+
+Feature-level errors, authentication failures and form
+validation errors are handled contextually rather than
+automatically redirecting to full-page errors.
+
 ## Implementation status
 
 - [x] Angular environment configuration.

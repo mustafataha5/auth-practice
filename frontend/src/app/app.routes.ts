@@ -4,6 +4,7 @@ import {
   ERROR_CODES,
   ERROR_PAGES,
 } from './shared/pages/error-page/error-page.config';
+import { guestGuard } from './core/guards/guest.guard';
 
 const loadErrorPage = () =>
   import('./shared/pages/error-page/error-page')
@@ -19,7 +20,19 @@ const errorRoutes: Routes = ERROR_CODES.map(code => ({
 export const routes: Routes = [
 
   // Authentication routes (upcoming)
-
+  {
+  path: '',
+  redirectTo: 'login',
+  pathMatch: 'full',
+},
+{
+  path: 'login',
+  canActivate: [guestGuard],
+  loadComponent: () =>
+    import('./features/auth/pages/login/login')
+      .then(m => m.Login),
+  title: 'Sign In - Auth Practice',
+},
   // Protected user routes (upcoming)
 
   // Admin routes (upcoming)

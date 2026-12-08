@@ -1,0 +1,90 @@
+:host {
+  display: block;
+}
+
+.form-label {
+  display: block;
+  margin-bottom: 0.5rem;
+  font-size: 0.875rem;
+  font-weight: 500;
+  color: #334155;
+}
+
+.form-input {
+  width: 100%;
+  padding: 0.75rem 1rem;
+  border: 1px solid #cbd5e1;
+  border-radius: 0.75rem;
+  background-color: transparent;
+  outline: none;
+  transition:
+    border-color 150ms,
+    box-shadow 150ms;
+}
+
+.form-input:focus {
+  border-color: #2563eb;
+  box-shadow: 0 0 0 3px rgb(37 99 235 / 15%);
+}
+
+.form-input.invalid {
+  border-color: #dc2626;
+}
+
+.form-input.invalid:focus {
+  box-shadow: 0 0 0 3px rgb(220 38 38 / 15%);
+}
+
+.form-input:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.form-input::placeholder {
+  color: #94a3b8;
+}
+
+.form-input.pr-20 {
+  padding-right: 5rem;
+}
+
+.form-error {
+  margin-top: 0.5rem;
+  color: #dc2626;
+  font-size: 0.875rem;
+}
+
+.visibility-button {
+  position: absolute;
+  inset-block: 0;
+  right: 0;
+  padding-inline: 1rem;
+  color: #64748b;
+  font-size: 0.875rem;
+  font-weight: 500;
+  cursor: pointer;
+}
+
+.visibility-button:hover {
+  color: #2563eb;
+}
+
+.visibility-button:disabled {
+  cursor: not-allowed;
+  opacity: 0.6;
+}
+
+@media (prefers-color-scheme: dark) {
+  .form-label {
+    color: #e2e8f0;
+  }
+
+  .form-input {
+    color: #f8fafc;
+    border-color: #475569;
+  }
+
+  .form-error {
+    color: #f87171;
+  }
+}

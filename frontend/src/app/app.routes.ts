@@ -33,6 +33,14 @@ export const routes: Routes = [
       .then(m => m.Login),
   title: 'Sign In - Auth Practice',
 },
+{
+  path: 'register',
+  canActivate: [guestGuard],
+  loadComponent: () =>
+    import('./features/auth/pages/register/register')
+      .then(m => m.Register),
+  title: 'Create Account - Auth Practice',
+},
   // Protected user routes (upcoming)
 
   // Admin routes (upcoming)

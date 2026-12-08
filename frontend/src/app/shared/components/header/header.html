@@ -1,0 +1,170 @@
+
+<header
+  class="relative z-20 flex h-20 items-center
+         justify-between border-b border-slate-200
+         bg-white px-4 sm:px-6"
+>
+
+  <!-- Left section -->
+  <div class="flex min-w-0 items-center gap-4">
+
+    <!-- Mobile sidebar toggle -->
+    <button
+      type="button"
+      aria-label="Toggle navigation"
+      [attr.aria-expanded]="sidebarOpen()"
+      aria-controls="application-sidebar"
+      (click)="onToggleSidebar()"
+      class="rounded-lg p-2 text-slate-600
+             transition-colors hover:bg-slate-100
+             lg:hidden"
+    >
+      <app-icon name="menu" [size]="24" />
+    </button>
+
+    <!-- Page title -->
+    <div class="min-w-0">
+
+      <h2 class="truncate text-lg font-bold
+                 text-slate-900 sm:text-xl">
+        {{ title() }}
+      </h2>
+
+      <p class="hidden text-xs text-slate-500 sm:block">
+        Security workspace
+      </p>
+
+    </div>
+
+  </div>
+
+  <!-- Right section -->
+  <div class="flex items-center gap-3">
+
+    @if (user(); as currentUser) {
+
+      <!-- Account menu -->
+      <div class="relative">
+
+        <button
+          type="button"
+          aria-label="Account options"
+          [attr.aria-expanded]="menuOpen()"
+          aria-controls="account-options"
+          (click)="toggleMenu($event)"
+          class="flex items-center gap-3 rounded-xl
+                 p-2 transition-colors
+                 hover:bg-slate-100"
+        >
+
+          <!-- Avatar -->
+          <div
+            class="flex h-10 w-10 shrink-0 items-center
+                   justify-center rounded-full
+                   bg-blue-100 text-sm font-bold
+                   text-blue-700"
+          >
+            {{ initials() }}
+          </div>
+
+          <!-- Account details -->
+          <div class="hidden max-w-48 text-left sm:block">
+
+            <p class="truncate text-sm font-semibold
+                      text-slate-900">
+              {{ currentUser.email }}
+            </p>
+
+            <p class="text-xs text-slate-500">
+              {{ displayRole() }}
+            </p>
+
+          </div>
+
+          <app-icon
+            name="chevron-down"
+            [size]="16"
+            class="text-slate-500"
+          />
+
+        </button>
+
+        <!-- Account dropdown -->
+        @if (menuOpen()) {
+
+          <div
+            id="account-options"
+            class="absolute right-0 top-full mt-3
+                   w-64 max-w-[calc(100vw-2rem)]
+                   rounded-xl border border-slate-200
+                   bg-white shadow-lg"
+            (click)="$event.stopPropagation()"
+          >
+
+            <!-- Account information -->
+            <div class="border-b border-slate-100 p-4">
+
+              <p class="text-xs text-slate-500">
+                Signed in as
+              </p>
+
+              <p class="mt-1 break-all text-sm
+                        font-semibold text-slate-900">
+                {{ currentUser.email }}
+              </p>
+
+              <div class="mt-3 flex flex-wrap gap-1">
+
+                @for (role of roles(); track role) {
+
+                  <span
+                    class="rounded-full px-2.5 py-1
+                           text-xs font-medium"
+                    [class.bg-blue-100]="role === 'admin'"
+                    [class.text-blue-700]="role === 'admin'"
+                    [class.bg-green-100]="role !== 'admin'"
+                    [class.text-green-700]="role !== 'admin'"
+                  >
+                    {{ role }}
+                  </span>
+
+                }
+
+              </div>
+
+            </div>
+
+            <!-- Logout -->
+            <div class="p-2">
+
+              <button
+                type="button"
+                [disabled]="isBusy()"
+                (click)="onLogout()"
+                class="flex w-full items-center gap-3
+                       rounded-lg px-3 py-3 text-left
+                       text-sm font-medium text-red-600
+                       transition-colors hover:bg-red-50
+                       disabled:cursor-not-allowed
+                       disabled:opacity-50"
+              >
+
+                <app-icon name="log-out" [size]="18" />
+
+                {{ isBusy() ? 'Please wait...' : 'Sign out' }}
+
+              </button>
+
+            </div>
+
+          </div>
+
+        }
+
+      </div>
+
+    }
+
+  </div>
+
+</header>

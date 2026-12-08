@@ -1,0 +1,17 @@
+export type IconName =
+  | 'shield-check'
+  | 'layout-dashboard'
+  | 'user-round'
+  | 'chart-bar'
+  | 'users'
+  | 'menu'
+  | 'x'
+  | 'log-out'
+  | 'chevron-down'
+  | 'settings'
+  | 'bell'
+  | 'lock'
+  | 'eye'
+  | 'eye-off'
+  | 'panel-left-open'
+  | 'panel-left-close';

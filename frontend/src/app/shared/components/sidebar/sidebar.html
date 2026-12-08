@@ -1,0 +1,278 @@
+
+<aside
+  class="sidebar flex h-full w-full flex-col
+         overflow-hidden border-r border-slate-800
+         bg-slate-900 text-slate-300"
+  [class.collapsed]="collapsed()"
+>
+
+  <!-- Brand -->
+  <div class="brand flex min-h-20 shrink-0
+              items-center gap-3 px-4">
+
+    <div class="shrink-0 rounded-xl
+                bg-blue-600/15 p-2.5">
+
+      <app-icon
+        name="shield-check"
+        [size]="26"
+        class="text-blue-400"
+      />
+
+    </div>
+
+    @if (!collapsed()) {
+
+      <div class="min-w-0 flex-1">
+
+        <h1 class="whitespace-nowrap
+                   font-bold text-white">
+          Auth Practice
+        </h1>
+
+        <p class="text-xs text-slate-400">
+          Security workspace
+        </p>
+
+      </div>
+
+    }
+
+    <!-- Mobile close button -->
+    <button
+      type="button"
+      aria-label="Close navigation"
+      class="rounded-lg p-2
+             hover:bg-slate-800 lg:hidden"
+      (click)="onClose()"
+    >
+
+      <app-icon name="x" [size]="20" />
+
+    </button>
+
+  </div>
+
+  <!-- Desktop collapse button -->
+  <div class="hidden border-y border-slate-800
+              px-3 py-3 lg:block">
+
+    <button
+      type="button"
+      class="flex w-full items-center gap-3
+             rounded-lg p-3 text-sm
+             text-slate-400
+             transition-colors hover:bg-slate-800
+             hover:text-white"
+      [class.justify-center]="collapsed()"
+      [attr.aria-label]="
+        collapsed()
+          ? 'Expand sidebar'
+          : 'Collapse sidebar'
+      "
+      [attr.title]="
+        collapsed()
+          ? 'Expand sidebar'
+          : 'Collapse sidebar'
+      "
+      [attr.aria-expanded]="!collapsed()"
+      (click)="onToggleCollapse()"
+    >
+
+      <app-icon
+        [name]="
+          collapsed()
+            ? 'panel-left-open'
+            : 'panel-left-close'
+        "
+        [size]="20"
+      />
+
+      @if (!collapsed()) {
+        <span>Collapse sidebar</span>
+      }
+
+    </button>
+
+  </div>
+
+  <!-- Navigation -->
+  <nav
+    aria-label="Main navigation"
+    class="navigation min-h-0 flex-1
+           space-y-6 overflow-y-auto
+           overflow-x-hidden p-3"
+  >
+
+    @for (group of navigationGroups(); track group.title) {
+
+      <section
+        [attr.aria-label]="group.title"
+      >
+
+        @if (!collapsed()) {
+
+          <h2 class="mb-3 px-3 text-xs font-semibold
+                     uppercase tracking-wider
+                     text-slate-400">
+
+            {{ group.title }}
+
+          </h2>
+
+        }
+
+        <div class="space-y-1">
+
+          @for (item of group.items; track item.route) {
+
+            @if (item.disabled) {
+
+              <!-- Planned navigation -->
+              <span
+                aria-disabled="true"
+                [attr.aria-label]="item.label + ' — Coming soon'"
+                [attr.title]="item.label + ' — Coming soon'"
+                class="nav-item flex cursor-not-allowed
+                       items-center gap-3 rounded-lg
+                       px-3 py-3 text-sm text-slate-500"
+              >
+
+                <app-icon
+                  [name]="item.icon"
+                  [size]="20"
+                />
+
+                @if (!collapsed()) {
+
+                  <span class="flex-1 whitespace-nowrap">
+                    {{ item.label }}
+                  </span>
+
+                  <span
+                    class="rounded bg-slate-800
+                           px-1.5 py-0.5 text-[10px]"
+                  >
+                    Soon
+                  </span>
+
+                }
+
+              </span>
+
+            } @else {
+
+              <!-- Enabled navigation -->
+              <a
+                [routerLink]="item.route"
+                routerLinkActive="nav-active"
+                [routerLinkActiveOptions]="{ exact: true }"
+                ariaCurrentWhenActive="page"
+                [attr.aria-label]="item.label"
+                [attr.title]="
+                  collapsed() ? item.label : null
+                "
+                (click)="onClose()"
+                class="nav-item nav-link flex items-center
+                       gap-3 rounded-lg px-3 py-3
+                       text-sm font-medium
+                       transition-colors"
+              >
+
+                <app-icon
+                  [name]="item.icon"
+                  [size]="20"
+                />
+
+                @if (!collapsed()) {
+
+                  <span class="whitespace-nowrap">
+                    {{ item.label }}
+                  </span>
+
+                }
+
+              </a>
+
+            }
+
+          }
+
+        </div>
+
+      </section>
+
+    }
+
+  </nav>
+
+  <!-- Account footer -->
+  <div class="account-footer shrink-0
+              border-t border-slate-800 p-3">
+
+    @if (isAuthenticated() && user(); as currentUser) {
+
+      <div
+        class="account-card flex items-center gap-3
+               rounded-xl bg-slate-800/60 p-3"
+        [attr.title]="
+          currentUser.email + ' — ' + displayRole()
+        "
+      >
+
+        <!-- User avatar -->
+        <div class="flex h-10 w-10 shrink-0
+                    items-center justify-center
+                    rounded-full bg-blue-600/20
+                    text-sm font-semibold text-blue-400">
+
+          {{ initials() }}
+
+        </div>
+
+        @if (!collapsed()) {
+
+          <div class="min-w-0 flex-1">
+
+            <p class="truncate text-sm
+                      font-medium text-white">
+
+              {{ currentUser.email }}
+
+            </p>
+
+            <div class="mt-1 flex items-center gap-1.5">
+
+              <span
+                class="h-2 w-2 rounded-full"
+                [class.bg-blue-400]="isAdmin()"
+                [class.bg-green-400]="!isAdmin()"
+              ></span>
+
+              <p class="text-xs text-slate-400">
+
+                {{ displayRole() }}
+
+              </p>
+
+            </div>
+
+          </div>
+
+        }
+
+      </div>
+
+    }
+
+    @if (!collapsed()) {
+
+      <p class="mt-4 text-center text-xs text-slate-400">
+        Auth Practice &middot; Security Workspace
+      </p>
+
+    }
+
+  </div>
+
+</aside>

@@ -141,6 +141,25 @@ Role changes on the server may make the frontend
 role state stale. Backend authorization remains
 decisive.
 
+## Role-based navigation
+
+The application sidebar derives visible navigation items
+from the authenticated user's roles.
+
+Administration navigation requires the admin role.
+
+Navigation items without role requirements are available
+to authenticated users.
+
+Navigation visibility does not grant permissions.
+
+Protected routes must enforce authentication and role
+guards, while the backend remains responsible for
+authorization on every protected API endpoint.
+
+Admin feature routes and their browser integration tests
+remain pending.
+
 ## Outstanding Work
 
 - [ ] Connect guards to feature routes.

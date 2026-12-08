@@ -1,15 +1,20 @@
+
 import { Routes } from '@angular/router';
 
 import {
   ERROR_CODES,
   ERROR_PAGES,
 } from './shared/pages/error-page/error-page.config';
-import { guestGuard } from './core/guards/guest.guard';
 
+import { guestGuard } from './core/guards/guest.guard';
+import { authGuard } from './core/guards/auth.guard';
+
+// Shared error page loader
 const loadErrorPage = () =>
   import('./shared/pages/error-page/error-page')
     .then(m => m.ErrorPage);
 
+// Generate error routes dynamically
 const errorRoutes: Routes = ERROR_CODES.map(code => ({
   path: String(code),
   loadComponent: loadErrorPage,
@@ -19,36 +24,79 @@ const errorRoutes: Routes = ERROR_CODES.map(code => ({
 
 export const routes: Routes = [
 
-  // Authentication routes (upcoming)
+  // Default route
   {
-  path: '',
-  redirectTo: 'login',
-  pathMatch: 'full',
-},
-{
-  path: 'login',
-  canActivate: [guestGuard],
-  loadComponent: () =>
-    import('./features/auth/pages/login/login')
-      .then(m => m.Login),
-  title: 'Sign In - Auth Practice',
-},
-{
-  path: 'register',
-  canActivate: [guestGuard],
-  loadComponent: () =>
-    import('./features/auth/pages/register/register')
-      .then(m => m.Register),
-  title: 'Create Account - Auth Practice',
-},
-  // Protected user routes (upcoming)
+    path: '',
+    redirectTo: 'dashboard',
+    pathMatch: 'full',
+  },
 
-  // Admin routes (upcoming)
+  // ==========================================
+  // Authentication routes
+  // ==========================================
 
-  // Error routes
+  {
+    path: 'login',
+    canActivate: [guestGuard],
+    loadComponent: () =>
+      import('./features/auth/pages/login/login')
+        .then(m => m.Login),
+    title: 'Sign In - Auth Practice',
+  },
+
+  {
+    path: 'register',
+    canActivate: [guestGuard],
+    loadComponent: () =>
+      import('./features/auth/pages/register/register')
+        .then(m => m.Register),
+    title: 'Create Account - Auth Practice',
+  },
+
+  // ==========================================
+  // Public error routes
+  // ==========================================
+
   ...errorRoutes,
 
-  // Wildcard route must remain last
+  // ==========================================
+  // Protected application layout
+  // ==========================================
+
+  {
+    path: '',
+    canActivate: [authGuard],
+    canActivateChild: [authGuard],
+
+    loadComponent: () =>
+      import('./shared/layouts/app-layout/app-layout')
+        .then(m => m.AppLayout),
+
+    children: [
+
+      // User dashboard
+      {
+        path: 'dashboard',
+        title: 'Dashboard - Auth Practice',
+        data: {
+          title: 'Dashboard',
+        },
+        loadComponent: () =>
+          import('./features/dashboard/pages/dashboard/dashboard')
+            .then(m => m.Dashboard),
+      },
+
+      // Profile route (upcoming)
+
+      // Admin routes (upcoming)
+
+    ],
+  },
+
+  // ==========================================
+  // Wildcard route — must remain last
+  // ==========================================
+
   {
     path: '**',
     loadComponent: loadErrorPage,

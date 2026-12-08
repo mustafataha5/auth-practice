@@ -43,61 +43,62 @@ Last updated: December 8, 2026.
 Implementation checklist reflects the guided
 development work. Latest local verification pending.
 
-## Phase 3 — Authentication UI
+## Step 16 — Application Layout
 
-- [ ] Login page
-- [ ] Registration page
-- [ ] Reactive form validation
-- [ ] Password visibility toggle
-- [ ] Loading states
-- [ ] Contextual API error messages
-- [ ] Safe post-login redirection
+- [x] Typed navigation models and configuration.
+- [x] Shared SVG icon component.
+- [x] Responsive sidebar.
+- [x] Collapsible desktop sidebar.
+- [x] Sidebar preference persistence.
+- [x] Responsive mobile navigation.
+- [x] Header and account dropdown.
+- [x] Role-based navigation visibility.
+- [x] Protected application layout.
+- [x] Dynamic page titles.
+- [x] Secure logout integration.
+- [x] Logout failure warning.
+- [x] Initial dashboard page.
+- [x] Documentation updates.
+- [ ] Angular build verification.
+- [ ] Browser acceptance testing.
 
-## Phase 4 — Application Features
+## Step 17 — User Dashboard
 
-- [ ] Application layout
-- [ ] Header and sidebar
-- [ ] Role-based navigation
-- [ ] User dashboard
-- [ ] Profile page
-- [ ] Logout interface
-- [ ] Admin dashboard
-- [ ] Admin users list
-- [ ] Complete route configuration
-- [ ] Responsive design
+- [ ] Complete authenticated user dashboard.
+- [ ] Display account information.
+- [ ] Display account status and roles.
+- [ ] Display account creation date.
+- [ ] Add profile and administration quick links.
+- [ ] Responsive dashboard design.
 
-## Phase 5 — Integration and Security
+## Step 18 — Profile Page
 
-- [ ] Frontend unit tests
-- [ ] Production build
-- [ ] Registration and login integration
-- [ ] Refresh token integration
-- [ ] Session restoration
-- [ ] Logout failure handling
-- [ ] Admin authorization verification
-- [ ] Cross-tab session testing
-- [ ] Concurrent authentication testing
-- [ ] Return URL security testing
-- [ ] Cookie and CORS verification
+- [ ] User profile page.
+- [ ] Account details.
+- [ ] Role information.
+- [ ] Protected profile route.
 
-## Phase 6 — Deployment
+## Step 19 — Admin Dashboard
 
-- [ ] Production environment configuration
-- [ ] Angular Dockerfile
-- [ ] Reverse proxy
-- [ ] Docker Compose integration
-- [ ] HTTPS configuration
-- [ ] GitHub Actions CI
-- [ ] Final documentation
-- [ ] Create v1.0.0 Git tag
-- [ ] Publish GitHub release
+- [ ] Admin statistics.
+- [ ] Admin role guard.
+- [ ] Admin dashboard route.
+- [ ] Loading and error states.
 
-## Future Versions
+## Step 20 — Admin Users
 
-- [ ] Password reset
-- [ ] Email verification
-- [ ] Multi-factor authentication
-- [ ] Dynamic roles and permissions
-- [ ] Session management interface
-- [ ] Audit logging
-- [ ] OAuth2 / OpenID Connect integration
+- [ ] User listing.
+- [ ] Search and filtering.
+- [ ] Account status display.
+- [ ] Admin-only route protection.
+
+## Final Release
+
+- [ ] Frontend integration testing.
+- [ ] Authentication lifecycle security testing.
+- [ ] Backend regression testing.
+- [ ] Production Docker configuration.
+- [ ] Nginx configuration.
+- [ ] CI/CD pipeline.
+- [ ] Final documentation.
+- [ ] Release v1.0.0.

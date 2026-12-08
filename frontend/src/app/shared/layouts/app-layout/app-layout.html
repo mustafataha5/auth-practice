@@ -1,0 +1,120 @@
+
+@if (isAuthenticated()) {
+
+  <div class="flex min-h-dvh bg-slate-50">
+
+    <!-- Mobile backdrop -->
+    @if (!isDesktop() && sidebarOpen()) {
+
+      <button
+        type="button"
+        aria-label="Close navigation"
+        class="fixed inset-0 z-30 bg-slate-950/50"
+        (click)="closeSidebar()"
+      ></button>
+
+    }
+
+    <!-- Responsive sidebar -->
+    <div
+      id="application-sidebar"
+      class="sidebar-container"
+      [class.sidebar-open]="sidebarOpen()"
+      [class.sidebar-collapsed]="effectiveCollapsed()"
+    >
+
+      <app-sidebar
+        [collapsed]="effectiveCollapsed()"
+        (toggleCollapse)="toggleSidebarCollapse()"
+        (closeSidebar)="closeSidebar()"
+      />
+
+    </div>
+
+    <!-- Main application layout -->
+    <div
+      class="main-container"
+      [class.sidebar-collapsed]="effectiveCollapsed()"
+    >
+
+      <!-- Header -->
+      <div class="sticky top-0 z-20">
+
+        <app-header
+          [title]="pageTitle()"
+          [sidebarOpen]="sidebarOpen()"
+          (toggleSidebar)="toggleSidebar()"
+          (logoutRequested)="logout()"
+        />
+
+      </div>
+
+      <!-- Feature content -->
+      <main
+        id="main-content"
+        class="min-w-0 flex-1 p-4 sm:p-6 lg:p-8"
+      >
+
+        <router-outlet />
+
+      </main>
+
+      <!-- Footer -->
+      <footer
+        class="border-t border-slate-200 bg-white
+               px-6 py-4 text-center text-xs
+               text-slate-500"
+      >
+
+        Auth Practice &middot;
+        Authentication and Authorization
+
+      </footer>
+
+    </div>
+
+  </div>
+
+} @else {
+
+  <!-- Authentication transition -->
+  <div
+    class="flex min-h-dvh items-center
+           justify-center bg-slate-50"
+    role="status"
+    aria-live="polite"
+  >
+
+    <div class="text-center">
+
+      <div
+        class="session-spinner mx-auto h-10 w-10
+               animate-spin rounded-full
+               border-4 border-blue-100
+               border-t-blue-600"
+        aria-hidden="true"
+      ></div>
+
+      <p class="mt-4 text-sm font-medium text-slate-600">
+
+        @if (isLoggingOut()) {
+
+          Signing out...
+
+        } @else if (isLoading()) {
+
+          Checking your session...
+
+        } @else {
+
+          Redirecting...
+
+        }
+
+      </p>
+
+    </div>
+
+  </div>
+
+}

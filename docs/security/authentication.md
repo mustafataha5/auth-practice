@@ -185,6 +185,31 @@ Before deployment, verify:
 - HTTPS configuration.
 - Rejection of unauthorized cross-origin requests.
 
+## Logout and session restoration
+
+AuthFacade coordinates frontend authentication operations,
+including login, logout and startup session restoration.
+
+The application initializer restores sessions before normal
+application startup.
+
+The authenticated application layout delegates logout to
+AuthFacade and prevents duplicate logout requests.
+
+Protected content is removed when local authentication is lost.
+
+Expired sessions and cross-tab logout redirect the user to
+the login page.
+
+If server-side logout fails, the frontend distinguishes local
+session clearance from confirmed server-side revocation.
+
+The login page displays a warning when server-side logout
+cannot be confirmed.
+
+Session lifecycle, cross-tab coordination and logout failure
+scenarios must be included in browser integration testing.
+
 ## Outstanding security work
 
 - [x] Centralized authentication lifecycle.

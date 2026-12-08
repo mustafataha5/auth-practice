@@ -1,137 +1,103 @@
-# Auth Practice — V1.0.0 TODO
+# Auth Practice — V1.0.0 Roadmap
 
-**Last updated:** December 8, 2026  
-**Status:** In development
+Last updated: December 8, 2026.
 
-## 1. Backend
+## Phase 1 — Backend Foundation
 
-- [x] PostgreSQL database and SQLAlchemy models
-- [x] Registration, login and logout
-- [x] Argon2id password hashing
+- [x] FastAPI application
+- [x] PostgreSQL database
+- [x] Database models and migrations
+- [x] Registration
+- [x] Login
 - [x] JWT access tokens
-- [x] Refresh token rotation and reuse detection
-- [x] Concurrent refresh handling
-- [x] Session revocation
-- [x] Role-based access control
-- [x] Admin users and statistics endpoints
-- [x] CSRF and trusted-origin validation
-- [x] Redis-backed rate limiting
-- [x] Backend tests — 30/30 passed
-- [ ] Verify Alembic migration workflow
+- [x] Refresh token rotation
+- [x] Token reuse detection
+- [x] Logout and session revocation
+- [x] CSRF protection
+- [x] Rate limiting
+- [x] Role-based authorization
+- [x] Admin endpoints
+- [x] Backend test baseline: 30 reported passing
 
-## 2. Angular Authentication Core
+## Phase 2 — Angular Authentication Core
 
 - [x] Environment configuration
-- [x] Typed API models
+- [x] Typed models
 - [x] AuthService
 - [x] AdminService
-- [x] Signals AuthStore
-- [x] AuthFacade
-- [x] Authentication interceptor
-- [x] Refresh interceptor
+- [x] AuthStore
+- [x] AuthInterceptor
 - [x] TokenRefreshService
+- [x] RefreshInterceptor
 - [x] AuthLifecycleService
-- [x] Cross-tab session coordination
-- [x] Startup session restoration
-- [x] Authentication race protection
-- [x] Authentication request timeouts
-- [x] TypeScript compilation
-- [x] Angular production build
+- [x] AuthTabService
+- [x] AuthFacade
+- [x] Startup session initialization
+- [x] Authentication guard
+- [x] Guest guard
+- [x] Role guard
+- [x] Return URL validation
+- [x] Global error interceptor
+- [x] Dynamic error pages
 
-## 3. Routing and Error Handling
+Implementation checklist reflects the guided
+development work. Latest local verification pending.
 
-- [ ] Authentication guard
-- [ ] Guest guard
-- [ ] Role guard
-- [ ] Safe return URL handling
-- [ ] Global error interceptor
-- [ ] Unauthorized page (401)
-- [ ] Forbidden page (403)
-- [ ] Not found page (404)
-- [ ] Server error page (500)
-
-## 4. Frontend Features
-
-### Authentication
+## Phase 3 — Authentication UI
 
 - [ ] Login page
 - [ ] Registration page
 - [ ] Reactive form validation
-- [ ] Authentication error messages
-- [ ] Loading indicators
+- [ ] Password visibility toggle
+- [ ] Loading states
+- [ ] Contextual API error messages
+- [ ] Safe post-login redirection
 
-### User Area
+## Phase 4 — Application Features
 
 - [ ] Application layout
-- [ ] Navigation bar
-- [ ] Protected dashboard
-- [ ] User profile
-- [ ] Display current user roles
-- [ ] Logout action
-
-### Admin Area
-
+- [ ] Header and sidebar
+- [ ] Role-based navigation
+- [ ] User dashboard
+- [ ] Profile page
+- [ ] Logout interface
 - [ ] Admin dashboard
-- [ ] User statistics
-- [ ] Read-only users table
-- [ ] Pagination
-- [ ] Loading, empty and error states
+- [ ] Admin users list
+- [ ] Complete route configuration
+- [ ] Responsive design
 
-## 5. Integration and Testing
+## Phase 5 — Integration and Security
 
-- [ ] Registration workflow
-- [ ] Login and logout workflow
-- [ ] Session restoration on reload
-- [ ] Automatic access-token refresh
-- [ ] Concurrent HTTP requests during refresh
-- [ ] Cross-tab refresh coordination
-- [ ] Cross-tab logout synchronization
-- [ ] Expired and revoked sessions
-- [ ] Authentication and guest guards
-- [ ] Admin and user permissions
-- [ ] Browser cookie behavior
-- [ ] CORS and CSRF integration
-- [ ] Critical frontend automated tests
-- [ ] Final backend test run
-- [ ] Final Angular production build
+- [ ] Frontend unit tests
+- [ ] Production build
+- [ ] Registration and login integration
+- [ ] Refresh token integration
+- [ ] Session restoration
+- [ ] Logout failure handling
+- [ ] Admin authorization verification
+- [ ] Cross-tab session testing
+- [ ] Concurrent authentication testing
+- [ ] Return URL security testing
+- [ ] Cookie and CORS verification
 
-## 6. Infrastructure and Deployment
+## Phase 6 — Deployment
 
-- [x] PostgreSQL Docker service
-- [x] Redis Docker service
-- [ ] Backend Dockerfile
-- [ ] Frontend Dockerfile
-- [ ] Full-stack Docker Compose
-- [ ] Environment configuration review
-- [ ] Production cookie and HTTPS configuration
+- [ ] Production environment configuration
+- [ ] Angular Dockerfile
+- [ ] Reverse proxy
+- [ ] Docker Compose integration
+- [ ] HTTPS configuration
 - [ ] GitHub Actions CI
+- [ ] Final documentation
+- [ ] Create v1.0.0 Git tag
+- [ ] Publish GitHub release
 
-## 7. Documentation and Release
+## Future Versions
 
-- [ ] Update README.md
-- [ ] Update frontend architecture
-- [ ] Verify backend architecture
-- [ ] Update authentication documentation
-- [ ] Update authorization documentation
-- [ ] Update security testing documentation
-- [ ] Verify database documentation
-- [ ] Add application screenshots
-- [ ] Final code review
-- [ ] Merge remaining feature branches
-- [ ] Create V1.0.0 release
-
-## V2.0 Backlog
-
-The following features are outside V1.0 scope:
-
-- Dynamic roles and permissions
-- Password reset
-- Email verification
-- Multi-factor authentication
-- OAuth2 and social login
-- Advanced session management
-- Advanced audit logging
-
-## Definition of Done
-
-V1.0 is complete when all required functionality works, security-critical scenarios are verified, automated tests pass, the entire application can run through Docker Compose, and documentation reflects the actual implementation.
+- [ ] Password reset
+- [ ] Email verification
+- [ ] Multi-factor authentication
+- [ ] Dynamic roles and permissions
+- [ ] Session management interface
+- [ ] Audit logging
+- [ ] OAuth2 / OpenID Connect integration

@@ -4,11 +4,11 @@
 
 Auth Practice explores secure authentication, role-based authorization, and modern web application security, guided by OWASP recommendations. The goal is to build a reusable authentication reference implementation before integrating similar features into larger applications.
 
-> **Project Status:** 🚧 V1.0.0 — Backend implemented
-> (30/30 tests passing) | Angular authentication core
-> implemented | Frontend UI and integration testing in progress
+> **Project Status:** 🚧 Target v1.0.0 — Backend implemented (30 reported passing tests) | Angular authentication core, guards and dynamic error pages developed | Authentication UI and integration verification pending
 >
 > **Backend API version:** 0.1.0
+>
+> **Last updated:** December 8, 2026
 
 ## 🎯 Project Objectives
 
@@ -38,7 +38,7 @@ Auth Practice explores secure authentication, role-based authorization, and mode
 | Password Security | Argon2id |
 | Infrastructure | Docker, Docker Compose |
 | Backend Testing | Pytest, HTTPX |
-| Frontend Testing | Angular Testing Utilities (planned) |
+| Frontend Testing | Angular Testing Utilities (core test files exist; integration pending) |
 | CI/CD | GitHub Actions (planned) |
 | Project Management | GitHub Projects |
 
@@ -85,20 +85,26 @@ auth-prcatice/
 │       │   │   ├── models/
 │       │   │   ├── services/
 │       │   │   ├── stores/
+│       │   │   ├── facades/
 │       │   │   ├── guards/
-│       │   │   └── interceptors/
+│       │   │   ├── interceptors/
+│       │   │   └── utils/
 │       │   ├── features/
 │       │   │   ├── auth/
 │       │   │   ├── dashboard/
 │       │   │   ├── profile/
 │       │   │   └── admin/
 │       │   ├── layouts/
-│       │   └── shared/
+│       │   ├── shared/
+│       │   │   └── pages/error-page/
+│       │   ├── app.config.ts
+│       │   └── app.routes.ts
 │       └── environments/
 ├── docs/
 ├── compose.yaml
 ├── .env.example
 ├── .gitignore
+├── TODO.md
 └── README.md
 ```
 
@@ -121,7 +127,7 @@ The directory structure may evolve during implementation.
 - CSRF protection and trusted-origin validation
 - Redis-backed rate limiting
 
-### Frontend — Authentication Core Implemented
+### Frontend — Authentication Core and Routing
 
 - Angular environment configuration and typed API models
 - Authentication and administration HTTP services
@@ -133,16 +139,30 @@ The directory structure may evolve during implementation.
 - Startup session restoration
 - Cross-tab session coordination
 - Authentication race protection and request timeouts
-- Successful TypeScript compilation and production build
+- Functional authentication, guest and role guards that wait for session readiness
+- Allowlisted internal return URLs
+- Global HTTP error interceptor with non-sensitive development logging
+- Configuration-driven, lazy-loaded error pages with error-specific icons, themes, messages and actions
+
+The authentication foundation previously passed TypeScript compilation and an Angular production build (December 7, 2026). The latest routing and error page changes still require local build and browser verification.
+
+### Dynamic Error Pages
+
+| Category | Supported status codes |
+|---|---|
+| Client errors | 400, 401, 403, 404, 405, 408, 409, 422, 429 |
+| Server errors | 500, 502, 503, 504 |
+
+One reusable standalone component uses route data, Signals, computed state, OnPush change detection and Tailwind CSS. Error routes are generated from the supported codes; unmatched routes display the 404 interface. API failures remain contextual rather than automatically redirecting to full-page errors.
 
 ### Frontend — Planned
 
-- Authentication, guest and role guards
 - Reactive login and registration forms
+- Application layout and role-based navigation
 - Protected dashboard and user profile
 - Read-only admin dashboard and user listing
-- Global error handling
 - Full-stack integration and browser security testing
+
 ## 🔌 API Reference
 
 API base path: `/api/v1`
@@ -173,7 +193,7 @@ Interactive API documentation is available at `/docs` if enabled; the OpenAPI co
 - Rate limiting and least-privilege authorization
 - No secrets committed to Git
 
-The planned SPA keeps access tokens in memory and leaves refresh tokens under browser-managed HttpOnly cookies. Refresh requests must be coordinated to avoid unintended reuse detection. Production cookie attributes, CORS, and HTTPS configuration require integration verification.
+The SPA keeps access tokens in memory and leaves refresh tokens under browser-managed HttpOnly cookies. Refresh requests must be coordinated to avoid unintended reuse detection. Production cookie attributes, CORS, and HTTPS configuration require integration verification.
 
 > Angular route guards improve navigation and user experience; FastAPI remains responsible for enforcing authorization. Passing automated tests does not constitute an independent security audit.
 
@@ -196,8 +216,8 @@ Latest reported run: **30 passed in 3.52 seconds**.
 | Test suite | Passed |
 |---|---:|
 | Registration | 7 |
-| Sessions | 11 |
-| RBAC | 8 |
+| Sessions | 12 |
+| RBAC | 7 |
 | Refresh security | 3 |
 | Rate limiting | 1 |
 | **Total** | **30** |
@@ -207,6 +227,20 @@ From the backend directory with dependencies and test configuration prepared:
 ```bash
 python -m pytest tests/*.py -v
 ```
+
+## 🧪 Frontend Verification
+
+Core unit test files exist for authentication and admin services, AuthStore, lifecycle coordination and token refresh. Latest results are not yet confirmed.
+
+Run from the frontend directory:
+
+```bash
+npx tsc --noEmit -p tsconfig.app.json
+ng test --watch=false
+ng build
+```
+
+Browser acceptance testing must cover session restoration, refresh failures, concurrent operations, cross-tab account changes, logout revocation, guard navigation, safe return URLs and all 13 error interfaces. See [Security Testing](docs/security/security-testing.md).
 
 ## 🚀 Local Development
 
@@ -255,12 +289,13 @@ Proposed local origins: Angular at `http://localhost:4200` and FastAPI at `http:
 | Backend Authentication | Completed |
 | Backend Authorization & Security | Completed |
 | Angular Authentication Core | Implemented |
-| Angular Routing & UI | Pending |
+| Angular Guards & Error Pages | Developed; verification pending |
+| Angular Authentication UI | Next: login and registration |
+| Dashboard, Profile & Admin UI | Pending |
 | Full-Stack Integration Testing | Pending |
 | Deployment & Release | Pending |
 
-See [TODO.md](TODO.md) for the detailed V1.0
-completion checklist and future development plans.
+See [TODO.md](TODO.md) for the detailed v1.0.0 completion checklist and future development plans.
 
 ## 📋 Project Management
 
@@ -276,6 +311,8 @@ Suggested frontend feature branches:
 
 ```text
 feat/angular-authentication
+feat/angular-route-guards
+feat/angular-auth-pages
 feat/angular-dashboard
 feat/angular-admin
 test/frontend-auth

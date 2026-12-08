@@ -47,76 +47,68 @@ ng build
 Successful compilation does not establish runtime
 correctness or security.
 
-## Frontend acceptance checklist
+## Frontend Implementation Checkpoint
 
-### Build and configuration
+Date: December 8, 2026.
 
-- [x] TypeScript compilation succeeds.
-- [x] Angular production build succeeds.
-- [ ] HTTP provider configuration verified at runtime.
-- [ ] Development and production API URLs verified.
+The authentication foundation includes session
+lifecycle coordination, startup restoration,
+interceptors, guards and return URL validation.
 
-### Authentication
+Unit test files exist for authentication services,
+admin services, AuthStore, lifecycle coordination
+and token refresh.
 
-- [ ] Registration succeeds.
-- [ ] Invalid registration input rejected.
-- [ ] Duplicate registration handled.
-- [ ] Valid login succeeds.
-- [ ] Invalid credentials handled.
-- [ ] Login rate limiting handled.
-- [ ] Logout revokes server session.
-- [ ] Failed logout handled accurately.
+The presence of these files does not establish
+that the latest test suite passes.
 
-### Token management
-
-- [ ] Access token attached only to intended API endpoints.
-- [ ] Refresh cookie managed by the browser.
-- [ ] Required CSRF header included.
-- [ ] Expired access token triggers coordinated refresh.
-- [ ] Eligible requests retried at most once.
-- [ ] Concurrent 401 responses handled correctly.
-- [ ] Late 401 responses handled correctly.
-- [ ] Refresh failures do not cause retry loops.
-- [ ] HTTP 403 does not trigger refresh.
-- [ ] Tokens are not persisted in browser storage.
-
-### Session lifecycle
-
-- [ ] Valid session restored after page reload.
-- [ ] Anonymous startup handled.
-- [ ] Expired refresh cookie handled.
-- [ ] Revoked session handled.
-- [ ] Network interruptions handled.
-- [ ] Authentication timeouts handled.
-- [ ] Concurrent login and logout handled.
-- [ ] Concurrent logout and refresh handled.
-- [ ] Stale responses cannot restore older session state.
-- [ ] Old account requests cannot replay under another identity.
-
-### Multi-tab behavior
-
-- [ ] Concurrent refresh across tabs coordinated.
-- [ ] Logout synchronized across tabs.
-- [ ] Account changes handled across tabs.
-- [ ] Stale tab authentication state handled correctly.
-
-### Authorization
+## Route Guard Acceptance Tests
 
 - [ ] Anonymous users cannot access protected routes.
-- [ ] Authenticated users cannot access guest-only routes.
-- [ ] Standard users cannot access admin routes.
-- [ ] Admin users can access admin resources.
-- [ ] Backend role revocation is enforced.
-- [ ] Forged client-side roles cannot grant admin access.
+- [ ] Authenticated users can access protected routes.
+- [ ] Authenticated users are redirected from guest routes.
+- [ ] Non-admin users cannot access admin routes.
+- [ ] Admin users can access admin routes.
+- [ ] Missing role configuration denies access.
+- [ ] Guards wait for authentication initialization.
 
-### Browser and deployment security
+## Navigation Security
 
-- [ ] Cookie attributes verified in browser developer tools.
-- [ ] Trusted origins and CORS verified.
-- [ ] Invalid CSRF requests rejected.
-- [ ] Sensitive information excluded from logs.
-- [ ] Production HTTPS and cookie configuration verified.
+- [ ] Valid internal return URLs are accepted.
+- [ ] External URLs are rejected.
+- [ ] Protocol-relative URLs are rejected.
+- [ ] Unknown return URLs use the safe fallback.
 
+## Error Page Acceptance Tests
+
+- [ ] All 13 error routes render correctly.
+- [ ] Error-specific icons and colors are displayed.
+- [ ] Error-specific titles and descriptions are displayed.
+- [ ] Navigation actions work correctly.
+- [ ] Unknown routes display the 404 page.
+- [ ] Error pages do not expose sensitive server details.
+
+## HTTP Error Handling
+
+- [ ] Final HTTP errors propagate to callers.
+- [ ] Public authentication errors remain contextual.
+- [ ] 403 responses do not trigger refresh.
+- [ ] Rate-limit errors do not trigger unsafe retries.
+- [ ] Development logs contain no credentials or tokens.
+
+## Verification Commands
+
+Backend:
+
+    python -m pytest tests/ -v
+
+Frontend:
+
+    npx tsc --noEmit -p tsconfig.app.json
+    ng test --watch=false
+    ng build
+
+Full browser integration remains a release requirement.
 ## Automated testing
 
 Planned frontend automated tests:

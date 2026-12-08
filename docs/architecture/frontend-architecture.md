@@ -1,10 +1,25 @@
-# Angular frontend architecture
+# Angular Frontend Architecture
 
-**Status:** Foundation through Step 9 (refresh interceptor) developed in the guided implementation. Build and browser integration have not been independently verified.
+**Last updated:** December 8, 2026
+
+**Status:** Authentication core implemented.
+TypeScript compilation and Angular production build passed.
+Browser integration testing, routing guards and UI are pending.
+
+## Architecture principles
+
+- Feature-based application architecture.
+- Separation of API communication, state and business logic.
+- Angular Signals for reactive authentication state.
+- RxJS for asynchronous workflows and request coordination.
+- In-memory access token storage.
+- Browser-managed HttpOnly refresh cookies.
+- Centralized authentication lifecycle management.
 
 ## Structure
 
-```text
+Current and planned structure:
+
 frontend/src/
 ├── environments/
 └── app/
@@ -13,66 +28,142 @@ frontend/src/
     │   ├── services/
     │   │   ├── auth.service.ts
     │   │   ├── admin.service.ts
-    │   │   └── token-refresh.service.ts
-    │   ├── stores/auth.store.ts
+    │   │   ├── token-refresh.service.ts
+    │   │   └── auth-lifecycle.service.ts
+    │   ├── stores/
+    │   ├── facades/
     │   ├── interceptors/
     │   │   ├── auth.interceptor.ts
     │   │   └── refresh.interceptor.ts
-    │   └── guards/                  (planned)
-    ├── features/                    (planned pages)
+    │   └── guards/       (planned)
+    ├── features/         (planned pages)
+    ├── layouts/          (planned)
     ├── shared/
     └── app.config.ts
-```
+
+Additional lifecycle and tab-coordination files are maintained
+within the authentication core.
 
 ## Responsibilities
 
 | Component | Responsibility |
 |---|---|
-| Environment | Development API URL http://localhost:8000/api/v1; production /api/v1 |
-| AuthService | Typed registration, login, logout, refresh, user and role requests |
-| AdminService | Typed user listing and statistics requests |
-| AuthStore | Signals for access token, user, roles, status and computed authentication state |
-| Auth interceptor | Attach Bearer token to matching API requests, excluding public auth operations |
-| Refresh interceptor | Handle eligible protected GET 401 responses; retry at most once |
-| TokenRefreshService | Share an in-flight refresh, update token, clear local state on failure |
+| Environment | Development and production API configuration |
+| AuthService | Typed authentication, user and role API requests |
+| AdminService | Typed admin user listing and statistics requests |
+| AuthStore | Signal-based authentication state and computed values |
+| AuthFacade | Centralized authentication workflow orchestration |
+| AuthLifecycleService | Authentication lifecycle and session coordination |
+| Auth interceptor | Attach Bearer tokens to eligible API requests |
+| Refresh interceptor | Handle eligible 401 responses and retry once |
+| TokenRefreshService | Coordinate refresh requests and token updates |
+| Startup initialization | Restore an existing session on application startup |
+| Tab coordination | Coordinate authentication events across browser tabs |
 
-```mermaid
-flowchart TD
-    UI[Future pages] --> F[Future AuthFacade]
-    F --> S[AuthService]
-    F --> Store[AuthStore]
-    S --> HTTP[HttpClient]
-    HTTP --> I[Auth interceptor]
-    I --> R[Refresh interceptor]
-    R --> API[FastAPI]
-    R --> T[TokenRefreshService]
-    T --> S
-    T --> Store
-```
+## Authentication state
 
-The interceptor chain is registered in app.config.ts in the order authInterceptor, refreshInterceptor. The access token is stored in memory only. Login, refresh and logout use credentialed HTTP calls; the refresh cookie is browser-managed.
+AuthStore maintains reactive authentication state using Angular,
+Signals, including:
 
-Refresh coordination uses RxJS shareReplay with bufferSize 1 and refCount false. Concurrent 401s share a refresh within an application instance. A late 401 can use a newer token. This mechanism does not coordinate across tabs or protect account-switch races yet.
+- Access token.
+- Current user.
+- User roles.
+- Authentication status.
+- Computed authentication and administrator state.
 
-## Models
+Access tokens are held in memory and are not intentionally
+persisted in localStorage or sessionStorage.
+
+## Authentication lifecycle
+
+AuthFacade provides a centralized interface for authentication
+operations.
+
+The lifecycle coordinates:
+
+- Login.
+- Registration.
+- Logout.
+- Session restoration.
+- Access-token refresh.
+- Authentication state transitions.
+
+Race protection is implemented to prevent stale asynchronous
+responses from overwriting a newer authentication session.
+
+Request timeouts limit indefinite waiting during authentication
+operations.
+
+## HTTP interceptor chain
+
+The authentication interceptor attaches the current access
+token to eligible API requests.
+
+The refresh interceptor handles eligible protected GET requests
+that return HTTP 401.
+
+Refresh behavior includes:
+
+- Shared in-flight refresh requests.
+- Coordinated access-token updates.
+- Handling late 401 responses.
+- Retrying eligible requests at most once.
+- Authentication failure handling.
+- Cross-tab session coordination.
+
+Refresh requests are not blindly retried.
+
+HTTP 403 responses do not initiate token refresh.
+
+Login, refresh and logout use credentialed HTTP requests.
+Refresh cookies remain browser-managed.
+
+## Application startup
+
+The application implements startup session restoration.
+
+When Angular initializes, the authentication lifecycle attempts
+to restore an existing refresh-cookie session and populate
+the authentication state.
+
+Browser testing is still required for valid, expired, revoked
+and unavailable sessions.
+
+## API models
 
 - LoginRequest: email, password.
 - UserRegister: email, password (8–128 characters).
-- TokenResponse: access_token, expires_in, token_type (bearer).
+- TokenResponse: access_token, expires_in, token_type.
 - UserResponse: id, email, is_active, created_at.
-- UserRolesResponse: user_id, roles (string array).
+- UserRolesResponse: user_id, roles.
 - AdminUserResponse: id, email, is_active.
 - AdminStatsResponse: total_users, active_users, admin_users.
 - LogoutResponse: message.
 
-## Next steps
+## Implementation status
 
-- [ ] AuthFacade and serialized authentication lifecycle; guard stale responses from older sessions.
-- [ ] App startup session restoration and initialization state.
-- [ ] Authentication, guest and admin guards.
-- [ ] Login, registration, dashboard, profile and admin pages.
-- [ ] Cross-tab session coordination, logout failure handling and role-state refresh.
-- [ ] Angular tests and browser integration testing.
-- [ ] Production build, deployment configuration and release.
+- [x] Angular environment configuration.
+- [x] Typed API models and HTTP services.
+- [x] Signal-based authentication store.
+- [x] Authentication facade.
+- [x] Authentication and refresh interceptors.
+- [x] Coordinated token refresh.
+- [x] Authentication lifecycle management.
+- [x] Startup session restoration.
+- [x] Cross-tab session coordination.
+- [x] Authentication race protection.
+- [x] Authentication request timeouts.
+- [x] TypeScript compilation.
+- [x] Angular production build.
+- [ ] Authentication guard.
+- [ ] Guest guard.
+- [ ] Role guard.
+- [ ] Global error handling.
+- [ ] Authentication and protected UI pages.
+- [ ] Browser integration testing.
+- [ ] Frontend automated tests.
+- [ ] Production deployment.
 
-See [authentication](../security/authentication.md).
+See [Authentication](../security/authentication.md),
+[Authorization](../security/authorization.md) and
+[Security Testing](../security/security-testing.md).

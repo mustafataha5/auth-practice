@@ -1,43 +1,148 @@
-# Security testing
+# Security Testing
 
-## Backend baseline
+**Last updated:** December 8, 2026
 
-Reported command from backend:
+## Backend test baseline
+
+Run from the backend directory:
 
 ```bash
 python -m pytest tests/*.py -v
 ```
 
-**Result supplied by developer: 30 passed in 3.52s.** Not independently rerun.
+Latest reported result: **30 passed in 3.52 seconds.**
 
 | Test suite | Passed | Coverage |
 |---|---:|---|
-| test_rate_limit.py | 1 | Rate limit exceeded |
-| test_rbac.py | 7 | Anonymous/user denial, user roles, admin users/stats, revocation, forged role |
-| test_refresh_security.py | 3 | Unknown secret, consumed token, concurrent refresh |
-| test_registration.py | 7 | Success, duplicate/case-normalized email, invalid email, weak password, default role |
-| test_sessions.py | 12 | Login success/failure, protected me, missing/invalid JWT, rotation, logout, CSRF and origin checks |
+| test_rate_limit.py | 1 | Rate limiting |
+| test_rbac.py | 7 | Role enforcement and access denial |
+| test_refresh_security.py | 3 | Refresh reuse and concurrency |
+| test_registration.py | 7 | Registration and validation |
+| test_sessions.py | 12 | Login, logout, JWT, rotation and CSRF |
 | **Total** | **30** | |
 
-Passing tests establish the tested behavior, not a complete security audit.
+Individual suite counts should be reconciled with the README
+during the next backend test run.
 
-## Frontend acceptance checklist (pending)
+Passing tests establish tested behavior and do not constitute
+an independent security audit.
 
-- [ ] Build succeeds with ng build.
-- [ ] Registration and duplicate/invalid input errors.
-- [ ] Login success, invalid credentials and rate limiting.
+## Frontend build verification
+
+Reported verification on December 7, 2026:
+
+```bash
+npx tsc --noEmit -p tsconfig.app.json
+ng build
+```
+
+| Verification | Result |
+|---|---|
+| TypeScript compilation | Passed |
+| Angular production build | Passed |
+| Initial raw bundle size | 256.17 kB |
+| Estimated transfer size | 69.64 kB |
+| Build duration | 2.738 seconds |
+
+Successful compilation does not establish runtime
+correctness or security.
+
+## Frontend acceptance checklist
+
+### Build and configuration
+
+- [x] TypeScript compilation succeeds.
+- [x] Angular production build succeeds.
+- [ ] HTTP provider configuration verified at runtime.
+- [ ] Development and production API URLs verified.
+
+### Authentication
+
+- [ ] Registration succeeds.
+- [ ] Invalid registration input rejected.
+- [ ] Duplicate registration handled.
+- [ ] Valid login succeeds.
+- [ ] Invalid credentials handled.
+- [ ] Login rate limiting handled.
+- [ ] Logout revokes server session.
+- [ ] Failed logout handled accurately.
+
+### Token management
+
 - [ ] Access token attached only to intended API endpoints.
-- [ ] Credentialed cookie calls and required CSRF header.
-- [ ] Expired access token triggers one refresh and one retry.
-- [ ] Concurrent 401s share one refresh; late 401 uses current session token.
-- [ ] Refresh failures clear local access and do not loop.
-- [ ] 403 does not trigger refresh.
-- [ ] Reload restores valid session or presents login.
-- [ ] Logout revokes server session; failures handled honestly.
-- [ ] Concurrent logout/login/refresh and multiple browser tabs.
-- [ ] Old account requests cannot replay under a different identity.
-- [ ] User cannot open admin data; admin access and role revocation verified.
-- [ ] No token persistence or sensitive logging.
-- [ ] Cookie flags and CORS checked in browser developer tools.
+- [ ] Refresh cookie managed by the browser.
+- [ ] Required CSRF header included.
+- [ ] Expired access token triggers coordinated refresh.
+- [ ] Eligible requests retried at most once.
+- [ ] Concurrent 401 responses handled correctly.
+- [ ] Late 401 responses handled correctly.
+- [ ] Refresh failures do not cause retry loops.
+- [ ] HTTP 403 does not trigger refresh.
+- [ ] Tokens are not persisted in browser storage.
 
-Future CI should run backend tests and Angular build/tests on pull requests.
+### Session lifecycle
+
+- [ ] Valid session restored after page reload.
+- [ ] Anonymous startup handled.
+- [ ] Expired refresh cookie handled.
+- [ ] Revoked session handled.
+- [ ] Network interruptions handled.
+- [ ] Authentication timeouts handled.
+- [ ] Concurrent login and logout handled.
+- [ ] Concurrent logout and refresh handled.
+- [ ] Stale responses cannot restore older session state.
+- [ ] Old account requests cannot replay under another identity.
+
+### Multi-tab behavior
+
+- [ ] Concurrent refresh across tabs coordinated.
+- [ ] Logout synchronized across tabs.
+- [ ] Account changes handled across tabs.
+- [ ] Stale tab authentication state handled correctly.
+
+### Authorization
+
+- [ ] Anonymous users cannot access protected routes.
+- [ ] Authenticated users cannot access guest-only routes.
+- [ ] Standard users cannot access admin routes.
+- [ ] Admin users can access admin resources.
+- [ ] Backend role revocation is enforced.
+- [ ] Forged client-side roles cannot grant admin access.
+
+### Browser and deployment security
+
+- [ ] Cookie attributes verified in browser developer tools.
+- [ ] Trusted origins and CORS verified.
+- [ ] Invalid CSRF requests rejected.
+- [ ] Sensitive information excluded from logs.
+- [ ] Production HTTPS and cookie configuration verified.
+
+## Automated testing
+
+Planned frontend automated tests:
+
+- AuthStore state transitions.
+- AuthFacade workflows.
+- Authentication lifecycle and race protection.
+- Authentication interceptor.
+- Refresh interceptor.
+- TokenRefreshService.
+- Authentication, guest and role guards.
+
+Prioritize security-critical workflows over broad UI
+test coverage.
+
+## Continuous integration
+
+GitHub Actions should verify pull requests by running:
+
+- Backend automated tests.
+- Frontend TypeScript compilation.
+- Frontend automated tests.
+- Angular production build.
+
+## Release acceptance
+
+V1.0 requires passing automated tests, successful builds,
+verified critical browser authentication workflows and
+documented deployment configuration.

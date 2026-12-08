@@ -1,62 +1,205 @@
-# Authentication and session lifecycle
+# Authentication and Session Lifecycle
 
-## Implemented backend
+**Last updated:** December 8, 2026
 
-Registration validates email and password, normalizes email, hashes passwords with Argon2id and assigns the default user role. Login returns a JWT access token and sets a refresh cookie. The intended access token lifetime is 15 minutes; confirm configured values before deployment.
+## Overview
 
-```mermaid
-sequenceDiagram
-    participant U as Angular
-    participant B as FastAPI
-    participant D as PostgreSQL
-    U->>B: POST /auth/login
-    B->>D: Validate account and create session
-    B-->>U: Access token + refresh cookie
-    U->>B: GET /auth/me with Bearer
-    B-->>U: User profile
-    U->>B: GET /users/me/roles
-    B-->>U: Roles
-```
+Auth Practice uses short-lived JWT access tokens and
+refresh-token rotation to support authenticated sessions.
 
-## Token handling
+The backend manages credentials, session validity and token
+issuance. The Angular frontend manages local authentication
+state, request coordination and session restoration.
 
-| Token | Location | Purpose |
-|---|---|---|
-| Access token | Angular memory via Signals | Bearer authentication |
-| Refresh token | HttpOnly browser cookie | Renew access token through backend |
+## Backend implementation
 
-Do not persist tokens in localStorage or sessionStorage. Cookie Secure, SameSite, path, expiry and production HTTPS settings must be checked against deployment configuration.
+- Email validation and normalization.
+- Argon2id password hashing.
+- Default user role assignment.
+- JWT access-token generation and validation.
+- HttpOnly refresh-token cookies.
+- Refresh-token rotation.
+- Refresh-token reuse detection.
+- Concurrent refresh handling.
+- Session revocation.
+- CSRF and trusted-origin validation.
+- Redis-backed rate limiting.
 
-## Rotation and reuse detection
+The intended access-token lifetime is 15 minutes.
+Verify configured values before deployment.
+
+## Login workflow
 
 ```mermaid
 sequenceDiagram
     participant A as Angular
     participant F as FastAPI
-    A->>F: Protected GET with old access token
-    F-->>A: 401
-    A->>F: POST /auth/refresh with cookie and CSRF header
+    participant D as PostgreSQL
+    A->>F: POST /auth/login
+    F->>D: Validate credentials and create session
+    F-->>A: Access token and refresh cookie
+    A->>F: GET /auth/me
+    F-->>A: User profile
+    A->>F: GET /users/me/roles
+    F-->>A: User roles
+```
+
+The Angular authentication core coordinates the authentication
+workflow and updates the authentication store.
+
+## Token storage
+
+| Token | Location | Purpose |
+|---|---|---|
+| Access token | Angular memory via Signals | Bearer authentication |
+| Refresh token | HttpOnly browser cookie | Renew authenticated session |
+
+Authentication tokens must not be persisted in localStorage
+or sessionStorage.
+
+Production cookie attributes, including Secure, HttpOnly,
+SameSite, Path and expiration, require deployment verification.
+
+## Automatic token refresh
+
+```mermaid
+sequenceDiagram
+    participant A as Angular
+    participant F as FastAPI
+    A->>F: Protected GET request
+    F-->>A: HTTP 401
+    A->>F: POST /auth/refresh
     F-->>A: New access token and rotated cookie
-    A->>F: Retry GET once
+    A->>F: Retry original GET once
     F-->>A: Response
 ```
 
-The reported backend tests establish that consumed-token reuse revokes a session, unknown secrets do not revoke it, and concurrent refresh is tested. Angular uses a shared in-flight refresh request; it must not blindly retry failed refresh requests. No refresh is attempted for 403 or public authentication endpoints.
+The Angular refresh interceptor and TokenRefreshService
+coordinate eligible refresh operations.
+
+Implemented mechanisms include:
+
+- Shared in-flight refresh requests.
+- Concurrent request coordination.
+- Handling late 401 responses.
+- Updating the current access token.
+- Limited request retries.
+- Authentication failure handling.
+- Request timeouts.
+
+No automatic refresh is attempted for HTTP 403 responses
+or excluded public authentication endpoints.
+
+## Rotation and reuse detection
+
+The backend rotates refresh tokens when a valid refresh
+request succeeds.
+
+Reported backend tests cover:
+
+- Consumed-token reuse and session revocation.
+- Unknown refresh-token secrets.
+- Concurrent refresh requests.
+
+The frontend coordinates refresh requests to reduce
+unintended refresh-token reuse.
+
+Actual browser concurrency behavior still requires testing.
+
+## Authentication lifecycle
+
+AuthFacade and AuthLifecycleService provide centralized
+authentication workflow and lifecycle management.
+
+The implementation includes protection against stale
+authentication responses during:
+
+- Login.
+- Logout.
+- Token refresh.
+- Session restoration.
+- Account changes.
+
+Browser tests must confirm that requests belonging to an older
+session cannot update or replay under a newer identity.
+
+## Startup session restoration
+
+Angular implements automatic session restoration during
+application initialization.
+
+The expected workflow is:
+
+1. Application startup begins.
+2. Attempt session recovery using the refresh cookie.
+3. Receive a valid access token when recovery succeeds.
+4. Retrieve the authenticated user and roles.
+5. Update authentication state.
+6. Complete initialization.
+
+Invalid or expired sessions must not grant authenticated
+access.
+
+## Cross-tab coordination
+
+Cross-tab authentication coordination is implemented to
+support consistent session behavior across browser tabs.
+
+Integration tests must verify:
+
+- Concurrent token refresh.
+- Logout synchronization.
+- Account changes.
+- Simultaneous authentication operations.
+- Prevention of stale authentication state.
+
+Implementation does not imply that all browser race
+conditions have been verified.
+
+## Logout
+
+Backend logout revokes the refresh session.
+
+Frontend logout orchestration is implemented as part of
+the authentication lifecycle.
+
+A failed logout request must not be reported as confirmed
+server-side session revocation.
+
+Verify local state clearing, server revocation and cross-tab
+synchronization during integration testing.
 
 ## CSRF and CORS
 
-Refresh and logout are credentialed requests. The backend expects X-CSRF-Intent and validates request origin; verify the exact header value from implementation/tests before integration. Missing or untrusted refresh origins and cross-site logout are covered by backend tests. Configure explicit trusted frontend origins and credential support for development; validate production configuration.
+Refresh and logout use credentialed HTTP requests.
 
-## Logout and session restoration
+The backend expects the X-CSRF-Intent header and validates
+trusted request origins.
 
-Backend logout revokes the refresh session. Frontend logout orchestration and restoring a session on page reload are planned for AuthFacade and startup initialization. A failed logout must not be reported as confirmed server revocation.
+Before deployment, verify:
+
+- Exact CSRF header value.
+- Explicit trusted frontend origins.
+- Credentialed CORS configuration.
+- Cookie attributes.
+- HTTPS configuration.
+- Rejection of unauthorized cross-origin requests.
 
 ## Outstanding security work
 
-- Serialize login/logout with refresh; reject stale responses across account changes.
-- Coordinate refresh across tabs and handle account changes across tabs.
-- Validate behavior after cookie expiry, rejected refresh, network interruption and logout.
-- Verify exact cookie settings, header values, CORS and token lifetime from source.
-- Ensure UI never exposes secrets or raw sensitive errors.
+- [x] Centralized authentication lifecycle.
+- [x] Authentication race protection.
+- [x] Startup session restoration.
+- [x] Cross-tab session coordination.
+- [x] Authentication request timeouts.
+- [ ] Browser concurrency testing.
+- [ ] Account-switch and stale-request testing.
+- [ ] Network interruption and logout failure testing.
+- [ ] Cookie and CORS integration verification.
+- [ ] Production HTTPS configuration.
+- [ ] Sensitive information and logging review.
 
-References: [OWASP Cheat Sheet Series](https://cheatsheetseries.owasp.org/), [RFC 9700](https://www.rfc-editor.org/rfc/rfc9700.html).
+## References
+
+- [OWASP Cheat Sheet Series](https://cheatsheetseries.owasp.org/)
+- [RFC 9700](https://www.rfc-editor.org/rfc/rfc9700.html)

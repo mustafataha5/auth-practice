@@ -155,6 +155,26 @@ The authentication foundation previously passed TypeScript compilation and an An
 
 One reusable standalone component uses route data, Signals, computed state, OnPush change detection and Tailwind CSS. Error routes are generated from the supported codes; unmatched routes display the 404 interface. API failures remain contextual rather than automatically redirecting to full-page errors.
 
+
+### Application Layout and Navigation
+
+- Responsive authenticated application shell.
+- Reusable header, sidebar and footer.
+- Collapsible desktop sidebar (256px / 72px).
+- Mobile sidebar with backdrop and dismissal controls.
+- Persistent non-sensitive sidebar preference.
+- Role-based navigation visibility.
+- Active route highlighting.
+- Dynamic page titles.
+- Dependency-free, reusable SVG icons.
+- Account dropdown with user information and roles.
+- Secure logout orchestration through AuthFacade.
+- Logout failure notification.
+- Session-expiration and cross-tab logout redirection.
+- Keyboard accessibility and reduced-motion support.
+- Lazy-loaded protected dashboard route.
+ 
+ 
 ### Frontend — Planned
 
 - Reactive login and registration forms

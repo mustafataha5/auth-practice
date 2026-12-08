@@ -36,13 +36,15 @@ import {
 import {
   getSafeReturnUrl,
 } from '../../../../core/utils/return-url';
+import { Icon } from '../../../../shared/components/icon/icon';
 
 @Component({
   selector: 'app-login',
   imports: [
     ReactiveFormsModule,
     RouterLink,
-  ],
+    Icon
+],
   templateUrl: './login.html',
   styleUrl: './login.css',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -67,7 +69,10 @@ export class Login {
       this.authFacade.isBusy() ||
       this.authFacade.isLoading(),
   );
-
+  readonly logoutFailed = signal(
+  this.router.currentNavigation()?.extras.state?.['logoutFailed']
+    === true
+);
   // Reactive form
   readonly loginForm = this.fb.nonNullable.group({
     email: [
@@ -156,4 +161,7 @@ export class Login {
       },
     });
   }
+  dismissLogoutWarning(): void {
+  this.logoutFailed.set(false);
+}
 }

@@ -164,6 +164,71 @@ Feature-level errors, authentication failures and form
 validation errors are handled contextually rather than
 automatically redirecting to full-page errors.
 
+
+## Application layout and navigation
+
+The authenticated application uses a reusable AppLayout
+component containing a responsive sidebar, header, footer
+and child router outlet.
+
+| Component | Responsibility |
+|---|---|
+| AppLayout | Responsive layout state, page titles and logout |
+| Sidebar | Role-based navigation and collapse controls |
+| Header | Account information, mobile navigation and logout events |
+| Icon | Reusable dependency-free SVG icons |
+| Navigation configuration | Typed navigation groups, roles and destinations |
+| RouterOutlet | Rendering protected feature pages |
+| AuthFacade | Authentication and session lifecycle |
+
+### Layout state
+
+AppLayout owns the following signals:
+
+- sidebarOpen: mobile navigation visibility.
+- sidebarCollapsed: desktop collapse preference.
+- isDesktop: current responsive breakpoint.
+- effectiveCollapsed: desktop-only collapsed presentation.
+- pageTitle: active route title.
+- isLoggingOut: logout operation and navigation state.
+
+The desktop sidebar supports expanded and collapsed widths
+of 256px and 72px respectively.
+
+The mobile sidebar always uses its expanded presentation
+and is controlled independently from desktop preferences.
+
+Only the non-sensitive sidebar preference is stored in
+localStorage. Authentication tokens are never stored there.
+
+### Navigation
+
+Navigation groups are declared using typed configuration.
+
+Items may specify required roles and a disabled state for
+features that are still under development.
+
+Navigation visibility is a presentation concern and does
+not replace backend authorization or route guards.
+
+### Logout
+
+The header emits a logout request to AppLayout.
+
+AppLayout delegates session termination to AuthFacade and
+waits for the logout navigation to complete.
+
+If server-side revocation cannot be confirmed, the login
+page displays a dismissible warning.
+
+### Icons
+
+A shared SVG Icon component provides type-safe icon names,
+configurable sizes and stroke widths.
+
+No external Angular icon library is required.
+
+
 ## Implementation status
 
 - [x] Angular environment configuration.

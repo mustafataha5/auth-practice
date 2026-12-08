@@ -1,0 +1,48 @@
+:host {
+  display: block;
+}
+
+.form-input {
+  width: 100%;
+  padding: 0.75rem 1rem;
+  border: 1px solid #cbd5e1;
+  border-radius: 0.75rem;
+  background-color: transparent;
+  outline: none;
+  transition:
+    border-color 150ms,
+    box-shadow 150ms;
+}
+
+.form-input:focus {
+  border-color: #2563eb;
+  box-shadow: 0 0 0 3px rgb(37 99 235 / 15%);
+}
+
+.form-input.invalid {
+  border-color: #dc2626;
+}
+
+.form-input.invalid:focus {
+  box-shadow: 0 0 0 3px rgb(220 38 38 / 15%);
+}
+
+.form-input:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.form-input::placeholder {
+  color: #94a3b8;
+}
+
+.form-input.pr-12 {
+  padding-right: 3rem;
+}
+
+@media (prefers-color-scheme: dark) {
+  .form-input {
+    border-color: #475569;
+    color: #f8fafc;
+  }
+}

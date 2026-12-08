@@ -17,6 +17,7 @@ import { routes } from './app.routes';
 import { authInterceptor } from './core/interceptors/auth.interceptor';
 import { refreshInterceptor } from './core/interceptors/refresh.interceptor';
 import { AuthFacade } from './core/facades/auth.facade';
+import { errorInterceptor } from './core/interceptors/errorInterceptor';
 
 export const appConfig: ApplicationConfig = {
   providers: [
@@ -26,6 +27,7 @@ export const appConfig: ApplicationConfig = {
 
     provideHttpClient(
       withInterceptors([
+        errorInterceptor,
         authInterceptor,
         refreshInterceptor,
       ]),

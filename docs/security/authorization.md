@@ -101,3 +101,51 @@ but backend authorization remains authoritative.
 
 Dynamic permissions, role creation, role assignment and
 administrative user modification are outside V1.0 scope.
+
+## Frontend Authorization
+
+Angular provides navigation-level authorization
+through functional route guards.
+
+| Guard | Responsibility |
+|---|---|
+| authGuard | Require authentication |
+| guestGuard | Restrict guest pages to anonymous users |
+| roleGuard | Require one of the configured roles |
+
+AuthStore exposes roles, isAuthenticated and isAdmin.
+
+AuthFacade exposes the authentication state to
+components and guards.
+
+Authorization decisions use roles obtained from
+the backend.
+
+Unauthorized navigation is redirected to login.
+Authenticated users without the required roles
+are redirected to the 403 error page.
+
+## Security Boundaries
+
+Frontend route guards are not security boundaries.
+
+The FastAPI backend must enforce authorization
+on every protected endpoint.
+
+Client-side role manipulation must not provide
+access to protected resources.
+
+A 403 response must not trigger token refresh.
+
+Role changes on the server may make the frontend
+role state stale. Backend authorization remains
+decisive.
+
+## Outstanding Work
+
+- [ ] Connect guards to feature routes.
+- [ ] Restrict admin navigation visibility.
+- [ ] Implement admin dashboard and users page.
+- [ ] Verify direct navigation to protected routes.
+- [ ] Verify immediate server-side role revocation.
+- [ ] Implement role-state refresh when appropriate.

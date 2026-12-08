@@ -1,6 +1,27 @@
-# Role-based access control (RBAC)
+# Role-Based Access Control (RBAC)
 
-The backend is the authority for authorization. Angular roles and guards are for navigation and presentation only.
+**Last updated:** December 8, 2026
+
+## Overview
+
+Auth Practice implements role-based access control using
+User and Admin roles.
+
+FastAPI is the authoritative security boundary.
+
+Angular roles and route guards are used for navigation and
+presentation, not as a substitute for backend authorization.
+
+## Roles
+
+| Role | Responsibility |
+|---|---|
+| User | Access authenticated user resources |
+| Admin | Access administrative resources |
+
+New accounts receive the default user role.
+
+## Endpoint authorization
 
 | Endpoint | Anonymous | User | Admin |
 |---|---|---|---|
@@ -9,10 +30,74 @@ The backend is the authority for authorization. Angular roles and guards are for
 | GET /api/v1/admin/users | Denied | Denied | Allowed |
 | GET /api/v1/admin/stats | Denied | Denied | Allowed |
 
-New accounts receive the user role. Role assignments are obtained from GET /api/v1/users/me/roles. The backend tests cover forged admin roles and immediate role revocation.
+The backend must enforce authorization for every protected
+endpoint.
 
-## Frontend
+## Frontend authorization state
 
-AuthStore holds roles and exposes computed isAdmin and authentication state. AdminService provides typed calls to users and statistics endpoints. Admin guards, forbidden page and admin UI are pending.
+AuthStore maintains user roles and exposes computed
+authentication and administrator state.
 
-Do not interpret client-side role manipulation as permission. The backend must enforce access on every protected endpoint. A 403 response should not trigger token refresh. A stale client role display may need reloading after a denial; server authorization remains decisive.
+AuthFacade coordinates authentication workflows and
+user-role retrieval.
+
+AdminService provides typed API access to:
+
+- Admin user listing.
+- Admin statistics.
+
+Roles are retrieved from the backend through:
+
+GET /api/v1/users/me/roles
+
+## Planned route guards
+
+| Guard | Responsibility |
+|---|---|
+| Auth Guard | Restrict routes to authenticated users |
+| Guest Guard | Restrict authentication pages to anonymous users |
+| Role Guard | Restrict routes based on required roles |
+
+Route guards must account for application initialization
+and session restoration before making access decisions.
+
+An unauthorized user should be redirected to login.
+
+An authenticated user without the required role should be
+redirected to the forbidden page.
+
+## Authorization errors
+
+- HTTP 401 indicates missing or invalid authentication.
+- HTTP 403 indicates denied access to a resource.
+
+A 403 response must not initiate access-token refresh.
+
+Client-side role manipulation must never grant access to
+protected backend resources.
+
+Stale frontend role state may require synchronization,
+but backend authorization remains authoritative.
+
+## Implementation status
+
+- [x] User and Admin roles.
+- [x] Default user role assignment.
+- [x] Backend role enforcement.
+- [x] Current-user roles endpoint.
+- [x] Admin users endpoint.
+- [x] Admin statistics endpoint.
+- [x] Frontend role state.
+- [x] Typed administration API service.
+- [x] Backend RBAC tests.
+- [ ] Authentication guard.
+- [ ] Guest guard.
+- [ ] Role guard.
+- [ ] Forbidden page.
+- [ ] Admin dashboard.
+- [ ] Browser authorization testing.
+
+## Future scope
+
+Dynamic permissions, role creation, role assignment and
+administrative user modification are outside V1.0 scope.

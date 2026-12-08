@@ -4,7 +4,9 @@
 
 Auth Practice explores secure authentication, role-based authorization, and modern web application security, guided by OWASP recommendations. The goal is to build a reusable authentication reference implementation before integrating similar features into larger applications.
 
-> **Project Status:** 🚧 V1.0.0 — Backend implemented (30/30 tests passing) | Angular frontend in development
+> **Project Status:** 🚧 V1.0.0 — Backend implemented
+> (30/30 tests passing) | Angular authentication core
+> implemented | Frontend UI and integration testing in progress
 >
 > **Backend API version:** 0.1.0
 
@@ -26,7 +28,7 @@ Auth Practice explores secure authentication, role-based authorization, and mode
 | Layer | Technologies |
 |---|---|
 | Frontend | Angular, TypeScript, Tailwind CSS |
-| Frontend state | Angular Signals, RxJS (planned integration) |
+| Frontend state | Angular Signals, RxJS |
 | Backend | Python, FastAPI, Pydantic |
 | ORM | SQLAlchemy 2.x |
 | Database | PostgreSQL 17 |
@@ -119,17 +121,28 @@ The directory structure may evolve during implementation.
 - CSRF protection and trusted-origin validation
 - Redis-backed rate limiting
 
-### Frontend — In Development
+### Frontend — Authentication Core Implemented
 
 - Angular environment configuration and typed API models
 - Authentication and administration HTTP services
-- Signal-based authentication state (planned)
-- Reactive login and registration forms (planned)
-- HTTP interceptors and coordinated automatic refresh (planned)
-- Authentication, guest, and role guards (planned)
-- User profile and read-only admin dashboard (planned)
-- Secure error handling and session restoration (planned)
+- Signal-based authentication state
+- Centralized authentication facade
+- Authentication and refresh interceptors
+- Coordinated automatic token refresh
+- Session lifecycle management
+- Startup session restoration
+- Cross-tab session coordination
+- Authentication race protection and request timeouts
+- Successful TypeScript compilation and production build
 
+### Frontend — Planned
+
+- Authentication, guest and role guards
+- Reactive login and registration forms
+- Protected dashboard and user profile
+- Read-only admin dashboard and user listing
+- Global error handling
+- Full-stack integration and browser security testing
 ## 🔌 API Reference
 
 API base path: `/api/v1`
@@ -235,56 +248,19 @@ Proposed local origins: Angular at `http://localhost:4200` and FastAPI at `http:
 
 ## 🗺️ Development Roadmap
 
-### Phase 1 — Project Setup
-- [x] Initialize GitHub repository
-- [x] Create GitHub Project board
-- [x] Initialize Angular application
-- [x] Initialize FastAPI backend
-- [x] Configure PostgreSQL and Redis using Docker Compose
+| Phase | Status |
+|---|---|
+| Project Setup | Completed |
+| Database & Architecture | Implemented |
+| Backend Authentication | Completed |
+| Backend Authorization & Security | Completed |
+| Angular Authentication Core | Implemented |
+| Angular Routing & UI | Pending |
+| Full-Stack Integration Testing | Pending |
+| Deployment & Release | Pending |
 
-### Phase 2 — Database & Architecture
-- [x] Design ER diagram
-- [x] Implement SQLAlchemy models
-- [ ] Verify Alembic migration workflow and documentation
-- [x] Implement database connection
-
-### Phase 3 — Backend Authentication
-- [x] Implement user registration and login
-- [x] Implement password hashing
-- [x] Generate and validate JWTs
-- [x] Implement refresh rotation and reuse detection
-- [x] Implement logout and session revocation
-
-### Phase 4 — Angular Authentication
-- [x] Define API contracts
-- [x] Implement authentication and administration services
-- [ ] Verify frontend build and HTTP provider configuration
-- [ ] Manage authentication state using Signals
-- [ ] Implement HTTP interceptors and coordinated refresh
-- [ ] Implement authentication and guest guards
-- [ ] Build login and registration pages
-- [ ] Implement session restoration
-- [ ] Build protected dashboard and profile
-
-### Phase 5 — Authorization & Security
-- [x] Implement backend role enforcement
-- [x] Implement admin-only API endpoints
-- [x] Implement backend CSRF and trusted-origin checks
-- [x] Implement rate limiting
-- [x] Test backend security scenarios
-- [ ] Implement frontend role guards
-- [ ] Build read-only admin dashboard and user listing
-- [ ] Verify browser cookie behavior and full-stack security
-
-### Phase 6 — Testing & Release
-- [x] Write backend authentication and authorization tests
-- [x] Pass backend test suite (30/30)
-- [ ] Write Angular tests for critical authentication flows
-- [ ] Complete full-stack integration testing
-- [ ] Configure GitHub Actions
-- [ ] Dockerize frontend and backend
-- [ ] Complete documentation
-- [ ] Release V1.0.0
+See [TODO.md](TODO.md) for the detailed V1.0
+completion checklist and future development plans.
 
 ## 📋 Project Management
 

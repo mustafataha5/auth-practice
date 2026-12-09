@@ -8,6 +8,7 @@ import {
 
 import { guestGuard } from './core/guards/guest.guard';
 import { authGuard } from './core/guards/auth.guard';
+import { roleGuard } from './core/guards/role.guard';
 
 // Shared error page loader
 const loadErrorPage = () =>
@@ -87,8 +88,47 @@ export const routes: Routes = [
       },
 
       // Profile route (upcoming)
-
+      // User profile
+      {
+        path: 'profile',
+        title: 'My Profile - Auth Practice',
+        data: {
+          title: 'My Profile',
+        },
+        loadComponent: () =>
+          import('./features/profile/pages/profile/profile')
+            .then(m => m.Profile),
+      },
       // Admin routes (upcoming)
+      // Administration overview
+      // Administration users
+      {
+        path: 'admin/users',
+        canActivate: [roleGuard],
+
+        data: {
+          title: 'Users',
+          roles: ['admin'],
+        },
+
+        title: 'Users - Auth Practice',
+
+        loadComponent: () =>
+          import('./features/admin/users/users')
+            .then(m => m.AdminUsers),
+      },
+      {
+        path: 'admin',
+        canActivate: [roleGuard],
+        data: {
+          title: 'Administration',
+          roles: ['admin'],
+        },
+        title: 'Administration - Auth Practice',
+        loadComponent: () =>
+          import('./features/admin/dashboard/dashboard')
+            .then(m => m.AdminDashboard),
+      },
 
     ],
   },

@@ -1,0 +1,219 @@
+
+<section class="space-y-6" aria-label="Administration users">
+
+  <!-- Page heading -->
+  <div class="flex flex-wrap items-center justify-between gap-4">
+
+    <div>
+      <h1 class="text-2xl font-bold text-slate-900 sm:text-3xl">
+        Users
+      </h1>
+
+      <p class="mt-2 text-slate-500">
+        View registered accounts and their activation status.
+      </p>
+    </div>
+
+    @if (isAdmin()) {
+
+      <button
+        type="button"
+        (click)="loadPage()"
+        [disabled]="isLoading()"
+        class="rounded-xl border border-slate-200 bg-white
+               px-4 py-2 text-sm font-medium hover:bg-slate-100
+               disabled:opacity-50"
+      >
+        Refresh
+      </button>
+
+    }
+
+  </div>
+
+  @if (!isAdmin()) {
+
+    <!-- Unauthorized -->
+    <p
+      role="alert"
+      class="rounded-xl bg-red-50 p-5 text-red-700"
+    >
+      Administration access is unavailable.
+    </p>
+
+  } @else {
+
+    <article
+      class="space-y-4 rounded-2xl border border-slate-200
+             bg-white p-4 shadow-sm sm:p-6"
+    >
+
+      <!-- Filters -->
+      <div class="grid gap-4 sm:grid-cols-2">
+
+        <label class="text-sm font-medium text-slate-700">
+
+          Search email (current page)
+
+          <input
+            type="search"
+            [value]="search()"
+            (input)="search.set($any($event.target).value)"
+            placeholder="Search email"
+            class="mt-1 block w-full rounded-lg
+                   border border-slate-300 p-2"
+          />
+
+        </label>
+
+        <label class="text-sm font-medium text-slate-700">
+
+          Account status (current page)
+
+          <select
+            [value]="status()"
+            (change)="status.set($any($event.target).value)"
+            class="mt-1 block w-full rounded-lg
+                   border border-slate-300 p-2"
+          >
+            <option value="all">All accounts</option>
+            <option value="active">Active</option>
+            <option value="inactive">Inactive</option>
+          </select>
+
+        </label>
+
+      </div>
+
+      <!-- Loading -->
+      @if (isLoading()) {
+
+        <p role="status" class="py-6 text-slate-500">
+          Loading users…
+        </p>
+
+      <!-- Error -->
+      } @else if (error(); as message) {
+
+        <p
+          role="alert"
+          class="rounded-lg bg-red-50 p-4 text-red-700"
+        >
+          {{ message }}
+        </p>
+
+      <!-- Empty state -->
+      } @else if (filteredUsers().length === 0) {
+
+        <p role="status" class="py-6 text-slate-500">
+          No users match on this page.
+        </p>
+
+      } @else {
+
+        <!-- Users table -->
+        <div class="overflow-x-auto">
+
+          <table class="w-full text-left text-sm">
+
+            <thead class="border-b border-slate-200 text-slate-500">
+
+              <tr>
+                <th scope="col" class="p-3">Email</th>
+                <th scope="col" class="p-3">Account ID</th>
+                <th scope="col" class="p-3">Status</th>
+              </tr>
+
+            </thead>
+
+            <tbody>
+
+              @for (user of filteredUsers(); track user.id) {
+
+                <tr class="border-b border-slate-100">
+
+                  <td class="break-all p-3 font-medium text-slate-900">
+                    {{ user.email }}
+                  </td>
+
+                  <td class="break-all p-3 font-mono text-xs text-slate-600">
+                    {{ user.id }}
+                  </td>
+
+                  <td class="p-3">
+
+                    <span
+                      class="whitespace-nowrap rounded-full
+                             px-3 py-1 text-xs font-medium"
+
+                      [class.bg-green-100]="user.is_active"
+                      [class.text-green-700]="user.is_active"
+
+                      [class.bg-red-100]="!user.is_active"
+                      [class.text-red-700]="!user.is_active"
+                    >
+                      {{ user.is_active ? 'Active' : 'Inactive' }}
+                    </span>
+
+                  </td>
+
+                </tr>
+
+              }
+
+            </tbody>
+
+          </table>
+
+        </div>
+
+      }
+
+      <!-- Pagination -->
+      <div
+        class="flex flex-wrap items-center justify-between
+               gap-3 border-t border-slate-100 pt-4"
+      >
+
+        <p class="text-sm text-slate-500">
+          Page {{ page() }} ·
+          {{ filteredUsers().length }} of
+          {{ users().length }} on this page
+        </p>
+
+        <div class="flex gap-2">
+
+          <button
+            type="button"
+            (click)="previous()"
+            [disabled]="isLoading() || offset() === 0"
+            class="rounded-lg border border-slate-200
+                   px-3 py-2 text-sm disabled:opacity-40"
+          >
+            Previous
+          </button>
+
+          <button
+            type="button"
+            (click)="next()"
+            [disabled]="isLoading() || !hasNext()"
+            class="rounded-lg border border-slate-200
+                   px-3 py-2 text-sm disabled:opacity-40"
+          >
+            Next
+          </button>
+
+        </div>
+
+      </div>
+
+    </article>
+
+    <p class="text-sm text-slate-500">
+      Read-only user listing. Search and status filters
+      apply to the current page only.
+    </p>
+
+  }
+
+</section>

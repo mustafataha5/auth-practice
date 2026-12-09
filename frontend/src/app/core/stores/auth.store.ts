@@ -84,12 +84,12 @@ export class AuthStore {
   setSession(
     accessToken: string,
     user: UserResponse,
-    roles: string[]
+    roles: string[],
   ): void {
     this.state.set({
       accessToken,
       user,
-      roles: [...roles],
+      roles: roles.map(role => role.toLowerCase()),
       status: 'authenticated',
     });
   }
@@ -97,18 +97,17 @@ export class AuthStore {
   setRoles(roles: string[]): void {
     this.state.update(state => ({
       ...state,
-      roles: [...roles],
+      roles: roles.map(role => role.toLowerCase()),
     }));
   }
-
   clearSession(): void {
-  this.state.set({
-    accessToken: null,
-    user: null,
-    roles: [],
-    status: 'anonymous',
-  });
-}
+    this.state.set({
+      accessToken: null,
+      user: null,
+      roles: [],
+      status: 'anonymous',
+    });
+  }
 
   hasRole(role: string): boolean {
     return (

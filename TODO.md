@@ -1,6 +1,6 @@
 # Auth Practice — V1.0.0 Roadmap
 
-Last updated: December 8, 2026.
+Last updated: December 9, 2026.
 
 ## Phase 1 — Backend Foundation
 
@@ -43,7 +43,15 @@ Last updated: December 8, 2026.
 Implementation checklist reflects the guided
 development work. Latest local verification pending.
 
+## Authentication UI — Implemented
+
+- [x] Login page (PR #5).
+- [x] Registration page (PR #6).
+- [ ] Browser acceptance testing for both forms.
+
 ## Step 16 — Application Layout
+
+Implementation merged in PR #7; build and browser verification remain pending.
 
 - [x] Typed navigation models and configuration.
 - [x] Shared SVG icon component.
@@ -65,11 +73,13 @@ development work. Latest local verification pending.
 ## Step 17 — User Dashboard
 
 - [ ] Complete authenticated user dashboard.
-- [ ] Display account information.
-- [ ] Display account status and roles.
+- [x] Display account email.
+- [x] Display current roles and session status.
+- [ ] Display account active/inactive status.
 - [ ] Display account creation date.
 - [ ] Add profile and administration quick links.
-- [ ] Responsive dashboard design.
+- [x] Initial responsive dashboard design.
+- [ ] Verify completed dashboard across viewport sizes.
 
 ## Step 18 — Profile Page
 

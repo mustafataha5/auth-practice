@@ -1,3 +1,4 @@
+
 import { NavigationGroup } from '../models/navigation.model';
 
 export const NAVIGATION_GROUPS: readonly NavigationGroup[] = [
@@ -14,7 +15,7 @@ export const NAVIGATION_GROUPS: readonly NavigationGroup[] = [
         label: 'My Profile',
         route: '/profile',
         icon: 'user-round',
-        disabled: true,
+        disabled: false,
       },
     ],
   },
@@ -26,14 +27,14 @@ export const NAVIGATION_GROUPS: readonly NavigationGroup[] = [
         route: '/admin',
         icon: 'chart-bar',
         roles: ['admin'],
-        disabled: true,
+        disabled: false,
       },
       {
         label: 'Users',
         route: '/admin/users',
         icon: 'users',
         roles: ['admin'],
-        disabled: true,
+        disabled: false,
       },
     ],
   },

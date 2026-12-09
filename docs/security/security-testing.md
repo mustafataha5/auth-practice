@@ -1,6 +1,6 @@
 # Security Testing
 
-**Last updated:** December 8, 2026
+**Last updated:** December 9, 2026
 
 ## Backend test baseline
 
@@ -49,7 +49,9 @@ correctness or security.
 
 ## Frontend Implementation Checkpoint
 
-Date: December 8, 2026.
+Date: December 9, 2026.
+
+Login, registration and the authenticated layout are merged. Latest build, automated tests and browser results remain unverified.
 
 The authentication foundation includes session
 lifecycle coordination, startup restoration,
@@ -71,6 +73,17 @@ that the latest test suite passes.
 - [ ] Admin users can access admin routes.
 - [ ] Missing role configuration denies access.
 - [ ] Guards wait for authentication initialization.
+
+## Authentication UI and layout acceptance
+
+- [ ] Login and registration validation, success and contextual errors.
+- [ ] Duplicate submission prevention.
+- [ ] Desktop sidebar collapse and preference restoration.
+- [ ] Mobile sidebar dismissal via backdrop, Escape and navigation.
+- [ ] Responsive layout and active page title.
+- [ ] Role-based navigation visibility; unfinished routes remain disabled.
+- [ ] Logout success, failure warning, session expiry and cross-tab synchronization.
+- [ ] Protected content disappears after local authentication loss.
 
 ## Navigation Security
 

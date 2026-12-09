@@ -4,7 +4,7 @@
 
 Auth Practice explores secure authentication, role-based authorization, and modern web application security, guided by OWASP recommendations. The goal is to build a reusable authentication reference implementation before integrating similar features into larger applications.
 
-> **Project Status:** 🚧 Target v1.0.0 — Backend implemented (30 reported passing tests) | Angular authentication core, guards, error pages, login, registration and responsive application layout implemented | Latest build and browser verification pending
+> **Project Status:** 🚧 Target v1.0.0 — Backend and planned v1 frontend pages implemented through PR #9 | Integration testing, deployment and release pending
 >
 > **Backend API version:** 0.1.0
 >
@@ -64,10 +64,10 @@ PostgreSQL uses a persistent volume. Redis persistence is disabled for temporary
 
 ## 📁 Project Structure
 
-Current and planned layout:
+Simplified repository layout:
 
 ```text
-auth-prcatice/
+auth-practice/
 ├── backend/
 │   ├── app/
 │   │   ├── api/
@@ -94,6 +94,8 @@ auth-prcatice/
 │       │   │   ├── dashboard/
 │       │   │   ├── profile/
 │       │   │   └── admin/
+│       │   │       ├── dashboard/
+│       │   │       └── users/
 │       │   ├── shared/
 │       │   │   ├── layouts/app-layout/
 │       │   │   ├── components/
@@ -105,7 +107,6 @@ auth-prcatice/
 │       └── environments/
 ├── docs/
 ├── compose.yaml
-├── .env.example
 ├── .gitignore
 ├── TODO.md
 └── README.md
@@ -147,7 +148,7 @@ The directory structure may evolve during implementation.
 - Global HTTP error interceptor with non-sensitive development logging
 - Configuration-driven, lazy-loaded error pages with error-specific icons, themes, messages and actions
 
-The authentication foundation previously passed TypeScript compilation and an Angular production build (December 7, 2026). The latest routing, authentication UI and application layout changes still require local build and browser verification.
+The authentication foundation previously passed TypeScript compilation and an Angular production build (December 7, 2026). On December 9, the developer reported successful builds and manual authentication, RBAC and responsive layout checks. A fresh build and complete acceptance run against the merged PR #9 baseline remain pending.
 
 ### Dynamic Error Pages
 
@@ -185,12 +186,30 @@ One reusable standalone component uses route data, Signals, computed state, OnPu
 - Contextual errors, submission state and safe return URL handling.
 - Registration success state with navigation to login.
 
-### Frontend — Planned
+### Protected Workspace and Administration — Implemented
 
-- Complete the initial dashboard with account status, creation date and quick links.
-- Protected user profile
-- Read-only admin dashboard and user listing
-- Full-stack integration and browser security testing
+| Route | Access | Functionality |
+|---|---|---|
+| `/dashboard` | Authenticated | Account and session status, creation date, roles and quick links |
+| `/profile` | Authenticated | Read-only account details and roles |
+| `/admin` | Admin | Total, active and administrator user statistics |
+| `/admin/users` | Admin | Read-only user listing with offset pagination and page-local email/status filters |
+
+- Workspace and administration links are enabled in the navigation configuration.
+- Admin pages use typed API services, loading/error states, request timeouts and lifecycle-aware subscription cleanup.
+- Backend role names are normalized in the frontend authentication store.
+- Admin routes require both authentication and the admin role; backend endpoints independently enforce authorization.
+
+These pages are implemented and merged into main through PR #9. Their complete integration and security acceptance tests remain pending.
+
+### Remaining v1.0.0 Work
+
+- Verify the merged frontend with unit tests, TypeScript compilation and a production build.
+- Complete full-stack browser integration and security acceptance testing.
+- Prepare full-stack containerization, deployment configuration and CI checks.
+- Resolve release-blocking findings before tagging v1.0.0.
+
+Profile editing, user mutation and role assignment are outside the current v1 scope.
 
 ## 🔌 API Reference
 
@@ -220,11 +239,11 @@ Interactive API documentation is available at `/docs` if enabled; the OpenAPI co
 - CSRF intent header and trusted-origin checks
 - Server-side validation and role enforcement
 - Rate limiting and least-privilege authorization
-- No secrets committed to Git
+- Keep real credentials and secrets out of Git
 
 The SPA keeps access tokens in memory and leaves refresh tokens under browser-managed HttpOnly cookies. Refresh requests must be coordinated to avoid unintended reuse detection. Production cookie attributes, CORS, and HTTPS configuration require integration verification.
 
-> Angular route guards improve navigation and user experience; FastAPI remains responsible for enforcing authorization. Passing automated tests does not constitute an independent security audit.
+> Angular route guards improve navigation and user experience; FastAPI remains responsible for enforcing authorization. OWASP Top 10, ASVS and Cheat Sheet Series serve as security references. Passing automated tests does not establish OWASP compliance or constitute an independent security audit.
 
 ## 🗄️ Database Design
 
@@ -259,7 +278,7 @@ python -m pytest tests/*.py -v
 
 ## 🧪 Frontend Verification
 
-Core unit test files exist for authentication and admin services, AuthStore, lifecycle coordination and token refresh. Latest results are not yet confirmed.
+Unit test files exist for authentication and admin services, AuthStore, lifecycle coordination, token refresh and frontend pages. Test coverage and passing results for the merged baseline are not yet confirmed.
 
 Run from the frontend directory:
 
@@ -269,11 +288,11 @@ ng test --watch=false
 ng build
 ```
 
-Browser acceptance testing must cover session restoration, refresh failures, concurrent operations, cross-tab account changes, logout revocation, guard navigation, safe return URLs and all 13 error interfaces. See [Security Testing](docs/security/security-testing.md).
+Browser acceptance testing must cover session restoration, refresh failures, concurrent operations, cross-tab account changes, logout revocation, guard navigation, safe return URLs all 13 error interfaces, protected profile access, admin statistics, user pagination, page-local filtering, and direct URL access by non-admin users. See [Security Testing](docs/security/security-testing.md).
 
 ## 🚀 Local Development
 
-Configure local environment variables using the project's example configuration. Do not commit real credentials.
+Configure local environment variables for Docker Compose and the backend. A tracked .env.example is not yet present; consult the current application settings. Do not commit real credentials.
 
 Start PostgreSQL and Redis from the repository root:
 
@@ -318,10 +337,10 @@ Proposed local origins: Angular at `http://localhost:4200` and FastAPI at `http:
 | Backend Authentication | Completed |
 | Backend Authorization & Security | Completed |
 | Angular Authentication Core | Implemented |
-| Angular Guards & Error Pages | Developed; verification pending |
-| Angular Authentication UI | Implemented; verification pending |
-| Application Layout (Step 16) | Implemented and merged in PR #7; verification pending |
-| Dashboard, Profile & Admin UI | Initial dashboard implemented; remaining features pending |
+| Angular Guards & Error Pages | Implemented; full acceptance verification pending |
+| Angular Authentication UI | Implemented; manual checks reported |
+| Application Layout (Step 16) | Implemented and merged in PR #7; responsive checks reported |
+| Dashboard, Profile & Admin UI | Implemented and merged through PR #9; full acceptance verification pending |
 | Full-Stack Integration Testing | Pending |
 | Deployment & Release | Pending |
 
@@ -337,7 +356,7 @@ Development uses GitHub Projects with a Kanban workflow.
 
 Each development task should be tracked through a GitHub Issue and implemented on a dedicated branch.
 
-Suggested frontend feature branches:
+Branch naming examples:
 
 ```text
 feat/angular-authentication
@@ -345,6 +364,7 @@ feat/angular-route-guards
 feat/angular-auth-pages
 feat/angular-dashboard
 feat/angular-admin
+docs/update-v1-documentation
 test/frontend-auth
 chore/docker-deployment
 ```

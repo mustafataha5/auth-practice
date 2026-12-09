@@ -8,6 +8,7 @@ import {
 
 import { guestGuard } from './core/guards/guest.guard';
 import { authGuard } from './core/guards/auth.guard';
+import { roleGuard } from './core/guards/role.guard';
 
 // Shared error page loader
 const loadErrorPage = () =>
@@ -99,6 +100,19 @@ export const routes: Routes = [
             .then(m => m.Profile),
       },
       // Admin routes (upcoming)
+      // Administration overview
+{
+  path: 'admin',
+  canActivate: [roleGuard],
+  data: {
+    title: 'Administration',
+    roles: ['admin'],
+  },
+  title: 'Administration - Auth Practice',
+  loadComponent: () =>
+    import('./features/admin/dashboard/dashboard')
+      .then(m => m.AdminDashboard),
+},
 
     ],
   },

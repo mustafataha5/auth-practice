@@ -27,7 +27,7 @@ export const NAVIGATION_GROUPS: readonly NavigationGroup[] = [
         route: '/admin',
         icon: 'chart-bar',
         roles: ['admin'],
-        disabled: true,
+        disabled: false,
       },
       {
         label: 'Users',

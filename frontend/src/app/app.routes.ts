@@ -87,7 +87,17 @@ export const routes: Routes = [
       },
 
       // Profile route (upcoming)
-
+      // User profile
+      {
+        path: 'profile',
+        title: 'My Profile - Auth Practice',
+        data: {
+          title: 'My Profile',
+        },
+        loadComponent: () =>
+          import('./features/profile/pages/profile/profile')
+            .then(m => m.Profile),
+      },
       // Admin routes (upcoming)
 
     ],

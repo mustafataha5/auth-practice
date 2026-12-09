@@ -1,3 +1,4 @@
+
 import { NavigationGroup } from '../models/navigation.model';
 
 export const NAVIGATION_GROUPS: readonly NavigationGroup[] = [
@@ -14,7 +15,7 @@ export const NAVIGATION_GROUPS: readonly NavigationGroup[] = [
         label: 'My Profile',
         route: '/profile',
         icon: 'user-round',
-        disabled: true,
+        disabled: false,
       },
     ],
   },

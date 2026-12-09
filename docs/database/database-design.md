@@ -1,35 +1,932 @@
-# Database design
 
-PostgreSQL 17 stores identity, role assignments and refresh session data. SQLAlchemy models and Alembic migrations are the authoritative physical schema.
+# Database Design
 
-## Logical entities
+**Last updated:** December 9, 2026
+
+**Database:** PostgreSQL 17
+
+**ORM:** SQLAlchemy 2.x
+
+**Migration management:** Alembic
+
+**Status:** Database models and migrations are implemented.
+Final regression testing and production database readiness
+verification remain pending.
+
+## Overview
+
+PostgreSQL is the authoritative data store for user identities,
+role assignments, authentication sessions and refresh token
+reuse detection.
+
+The database design supports:
+
+- User registration and authentication.
+- Role-based access control.
+- Multiple authentication sessions per user.
+- Database-backed access token validation.
+- Refresh token rotation.
+- Refresh token reuse detection.
+- Session expiration and revocation.
+- Read-only administration queries.
+
+SQLAlchemy models and Alembic migrations are the authoritative
+definitions of the intended physical database schema.
+
+## Design Principles
+
+- Relational data integrity.
+- Explicit primary and foreign keys.
+- UUID-based entity identifiers.
+- Unique normalized user email addresses.
+- Normalized role assignments.
+- Database-enforced uniqueness constraints.
+- Transactional authentication operations.
+- Password hash storage instead of plaintext passwords.
+- Refresh token hash storage instead of raw tokens.
+- Timezone-aware timestamps.
+- Least-privilege database access.
+- Version-controlled schema migrations.
+
+## Logical Entities
 
 | Entity | Responsibility |
 |---|---|
-| users | Unique normalized email, password hash, account status and timestamps |
-| roles | Role definitions, including user and admin |
+| users | User identity, password hash and account status |
+| roles | Supported role definitions |
 | user_roles | Many-to-many user-role associations |
-| refresh_tokens | Refresh session information, token verification and revocation |
-| refresh_token_history | Previously consumed tokens used in reuse detection |
+| refresh_sessions | Active, expired and revoked authentication sessions |
+| refresh_token_history | Previously consumed refresh token hashes |
+
+The physical table name for authentication sessions is
+`refresh_sessions`.
+
+Redis is not the authoritative identity or session database.
+
+## Entity Relationship Diagram
 
 ```mermaid
 erDiagram
     USERS ||--o{ USER_ROLES : assigned
     ROLES ||--o{ USER_ROLES : defines
-    USERS ||--o{ REFRESH_TOKENS : owns
-    REFRESH_TOKENS ||--o{ REFRESH_TOKEN_HISTORY : history
+    USERS ||--o{ REFRESH_SESSIONS : owns
+    REFRESH_SESSIONS ||--o{ REFRESH_TOKEN_HISTORY : records
+
+    USERS {
+        uuid id PK
+        varchar email UK
+        varchar password_hash
+        boolean is_active
+        timestamptz created_at
+        timestamptz updated_at
+    }
+
+    ROLES {
+        uuid id PK
+        varchar name UK
+    }
+
+    USER_ROLES {
+        uuid user_id PK,FK
+        uuid role_id PK,FK
+    }
+
+    REFRESH_SESSIONS {
+        uuid id PK
+        uuid user_id FK
+        varchar token_hash UK
+        timestamptz expires_at
+        boolean revoked
+        timestamptz created_at
+    }
+
+    REFRESH_TOKEN_HISTORY {
+        uuid id PK
+        uuid session_id FK
+        varchar token_hash UK
+        timestamptz consumed_at
+    }
 ```
 
-This is a conceptual ER diagram, not a migration specification. Exact column names, foreign keys, indexes, constraints and history ownership must be checked against the actual models and migrations. Existing ER artwork should be retained.
+### Original Entity Relationship Diagram
 
-## Design requirements
+The original project ER artwork is retained for reference.
 
-- Normalized email uniqueness; registration assigns the default user role.
-- Store password hashes, not plaintext passwords.
-- Track session revocation and consumed refresh tokens.
-- Make rotation and reuse detection consistent under concurrent requests.
-- Do not include real credentials or tokens in examples, logs or diagrams.
+![Original Entity Relationship Diagram](../../imgs/ER.png)
 
-## Persistence
+The current SQLAlchemy models and Alembic migrations take
+precedence if the original artwork differs from the
+implemented schema.
 
-PostgreSQL uses the postgres_data Docker volume. Redis stores temporary rate-limit counters and is not the authoritative identity database.
+## SQLAlchemy Models
+
+Location:
+
+```text
+backend/app/models/
+```
+
+| Model file | SQLAlchemy model | Database table |
+|---|---|---|
+| user.py | User | users |
+| role.py | Role | roles |
+| user_role.py | UserRole | user_roles |
+| refresh_session.py | RefreshSession | refresh_sessions |
+| refresh_token_history.py | RefreshTokenHistory | refresh_token_history |
+
+## Physical Database Schema
+
+All columns in the current authentication tables are
+defined as non-nullable.
+
+UUID primary keys are generated by the application or
+SQLAlchemy rather than by a PostgreSQL server-default
+UUID generator.
+
+### Table: users
+
+Stores registered user accounts.
+
+| Column | PostgreSQL type | Constraints | Default |
+|---|---|---|---|
+| id | UUID | Primary key | Application-generated UUID |
+| email | VARCHAR(255) | Unique, indexed | None |
+| password_hash | VARCHAR(255) | Not null | None |
+| is_active | BOOLEAN | Not null | true |
+| created_at | TIMESTAMP WITH TIME ZONE | Not null | now() |
+| updated_at | TIMESTAMP WITH TIME ZONE | Not null | now() |
+
+### Responsibilities
+
+- Identify registered accounts.
+- Store unique normalized email addresses.
+- Store Argon2id password hashes.
+- Track whether an account is active.
+- Record account creation and update timestamps.
+
+### Constraints and Behavior
+
+- Email uniqueness is enforced through a unique index.
+- Email normalization is performed by application validation.
+- The database does not independently enforce lowercase emails.
+- Password hashes are never included in public user responses.
+- Inactive users cannot authenticate successfully.
+- SQLAlchemy configures automatic updated_at updates for
+  applicable ORM-generated updates.
+
+The updated_at column does not currently use a PostgreSQL
+update trigger.
+
+## Table: roles
+
+Stores supported authorization role definitions.
+
+| Column | PostgreSQL type | Constraints | Default |
+|---|---|---|---|
+| id | UUID | Primary key | Application-generated UUID |
+| name | VARCHAR(50) | Unique, not null | None |
+
+### Default Roles
+
+| Role | Description |
+|---|---|
+| USER | Standard registered user |
+| ADMIN | Administrator |
+
+Backend role names are uppercase.
+
+The Angular authentication store normalizes received role
+names to lowercase for frontend authorization checks.
+
+Frontend normalization does not modify the stored database
+role definitions.
+
+The implemented database schema enforces role-name
+uniqueness but does not restrict role names through a
+database enum or check constraint.
+
+## Table: user_roles
+
+Implements the many-to-many relationship between users
+and roles.
+
+| Column | PostgreSQL type | Constraints |
+|---|---|---|
+| user_id | UUID | Primary key component, foreign key |
+| role_id | UUID | Primary key component, foreign key |
+
+### Composite Primary Key
+
+```sql
+PRIMARY KEY (user_id, role_id)
+```
+
+The composite primary key prevents duplicate assignment
+of the same role to the same user.
+
+### Foreign Keys
+
+| Column | Referenced column | Delete behavior |
+|---|---|---|
+| user_id | users.id | CASCADE |
+| role_id | roles.id | CASCADE |
+
+A user may have multiple roles.
+
+A role may be assigned to multiple users.
+
+Newly registered users are assigned the USER role through
+the registration service.
+
+The public registration API does not allow callers to
+select an administrative role.
+
+## Table: refresh_sessions
+
+Stores database-backed authentication sessions.
+
+| Column | PostgreSQL type | Constraints | Default |
+|---|---|---|---|
+| id | UUID | Primary key | Application-generated UUID |
+| user_id | UUID | Foreign key, indexed | None |
+| token_hash | VARCHAR(255) | Unique, not null | None |
+| expires_at | TIMESTAMP WITH TIME ZONE | Not null | None |
+| revoked | BOOLEAN | Not null | false |
+| created_at | TIMESTAMP WITH TIME ZONE | Not null | now() |
+
+### Foreign Key
+
+```text
+refresh_sessions.user_id → users.id
+```
+
+Delete behavior: CASCADE.
+
+### Responsibilities
+
+- Associate an authentication session with a user.
+- Store the current refresh secret hash.
+- Track the session expiration time.
+- Track session revocation.
+- Support access token session validation.
+- Support refresh token rotation.
+
+Each successful login creates a new authentication
+session record.
+
+A user may own multiple sessions.
+
+The session ID remains stable during refresh token
+rotation, while token_hash changes.
+
+### Refresh Secret Storage
+
+Refresh tokens use the following logical format:
+
+```text
+session_id.secret
+```
+
+Only the SHA-256 hash of the randomly generated secret
+is stored in the database.
+
+The raw refresh secret is not persisted.
+
+Although token_hash is defined as VARCHAR(255), the
+current SHA-256 hexadecimal representation contains
+64 characters.
+
+Refresh secrets are verified using constant-time hash
+comparison in the token utilities.
+
+### Session Expiration
+
+The expires_at value is assigned during login according
+to the configured refresh token lifetime.
+
+Successful token rotation does not currently extend
+the existing session expiration timestamp.
+
+The session therefore has a fixed expiration boundary.
+
+### Session Revocation
+
+Revoked sessions cannot be used for authentication.
+
+The backend checks the corresponding session when
+validating protected Bearer requests.
+
+This allows revoked sessions to invalidate subsequent
+protected API requests even when a previously issued
+JWT access token has not yet expired.
+
+## Table: refresh_token_history
+
+Stores hashes of previously consumed refresh secrets.
+
+| Column | PostgreSQL type | Constraints | Default |
+|---|---|---|---|
+| id | UUID | Primary key | Application-generated UUID |
+| session_id | UUID | Foreign key, indexed | None |
+| token_hash | VARCHAR(64) | Unique, not null | None |
+| consumed_at | TIMESTAMP WITH TIME ZONE | Not null | now() |
+
+### Foreign Key
+
+```text
+refresh_token_history.session_id → refresh_sessions.id
+```
+
+Delete behavior: CASCADE.
+
+### Responsibilities
+
+- Record previously valid refresh secret hashes.
+- Associate consumed refresh tokens with their session.
+- Support refresh token reuse detection.
+- Record the time when a refresh secret was consumed.
+
+When a valid refresh token is rotated, its previous
+hash is inserted into this table.
+
+If a previously consumed token is later presented,
+the backend can recognize it as a known replay and
+revoke the associated session.
+
+The table is not a general-purpose audit log.
+
+History records are removed if their owning session
+is deleted through the foreign key cascade.
+
+## Relationships and Referential Integrity
+
+| Parent | Child | Relationship | Delete behavior |
+|---|---|---|---|
+| users | user_roles | One-to-many | CASCADE |
+| roles | user_roles | One-to-many | CASCADE |
+| users | refresh_sessions | One-to-many | CASCADE |
+| refresh_sessions | refresh_token_history | One-to-many | CASCADE |
+
+### User and Role Relationship
+
+Users and roles have a many-to-many relationship
+through user_roles.
+
+### User and Session Relationship
+
+A user can own zero or more authentication sessions.
+
+Each session belongs to exactly one user.
+
+### Session and History Relationship
+
+A session can have zero or more consumed-token
+history records.
+
+Each history record belongs to exactly one session.
+
+### Cascade Implications
+
+Deleting a user at the database level removes:
+
+- Associated user-role records.
+- Associated refresh sessions.
+- Associated refresh token history records.
+
+Deleting a role removes its user-role assignments.
+
+Deleting a refresh session removes its consumed-token
+history.
+
+Application-level user and role deletion endpoints
+are not implemented in the current v1 API.
+
+## Constraints and Indexes
+
+### Primary Keys
+
+| Table | Primary key |
+|---|---|
+| users | id |
+| roles | id |
+| user_roles | user_id, role_id |
+| refresh_sessions | id |
+| refresh_token_history | id |
+
+### Unique Constraints and Indexes
+
+| Table | Column or columns | Purpose |
+|---|---|---|
+| users | email | Prevent duplicate registered emails |
+| roles | name | Prevent duplicate role definitions |
+| user_roles | user_id, role_id | Prevent duplicate role assignments |
+| refresh_sessions | token_hash | Prevent duplicate current refresh secret hashes |
+| refresh_token_history | token_hash | Prevent duplicate consumed refresh secret hashes |
+
+### Explicit Database Indexes
+
+| Index | Table | Column | Unique |
+|---|---|---|---|
+| ix_users_email | users | email | Yes |
+| ix_refresh_sessions_user_id | refresh_sessions | user_id | No |
+| ix_refresh_token_history_session_id | refresh_token_history | session_id | No |
+
+PostgreSQL also maintains indexes associated with
+primary key and unique constraints.
+
+Additional indexes should be introduced only when
+supported by query patterns and performance analysis.
+
+Potential future performance improvements include:
+
+- An index supporting role-based user lookup.
+- An index supporting session expiration cleanup.
+- An index supporting deterministic admin user pagination.
+
+These are recommendations, not currently implemented
+database indexes.
+
+## Transaction Management
+
+SQLAlchemy transactions protect authentication-related
+changes that must remain consistent.
+
+### User Registration
+
+Registration creates a user and assigns the USER role
+within the same transaction.
+
+```mermaid
+flowchart TD
+    Request["Registration Request"] --> Check["Check Email and Default Role"]
+    Check --> Hash["Hash Password"]
+    Hash --> User["Insert User"]
+    User --> Role["Insert USER Role Assignment"]
+    Role --> Commit["Commit Transaction"]
+```
+
+If user creation or role assignment fails, the
+transaction is rolled back.
+
+The database unique email index provides protection
+against duplicate registration during concurrent
+requests.
+
+The registration service translates recognized email
+uniqueness violations into an appropriate conflict
+response.
+
+### Refresh Token Rotation
+
+Refresh token rotation uses a PostgreSQL row-level lock
+on the corresponding session.
+
+The SQLAlchemy query uses:
+
+```python
+select(RefreshSession).where(
+    RefreshSession.id == session_id
+).with_for_update()
+```
+
+The resulting PostgreSQL SELECT FOR UPDATE operation
+serializes concurrent rotation operations targeting
+the same session row.
+
+The rotation workflow:
+
+1. Parse the refresh token.
+2. Retrieve and lock the corresponding session.
+3. Verify that the session is not revoked.
+4. Verify the presented refresh secret.
+5. Check token history when the secret does not match.
+6. Verify the session expiration.
+7. Verify the owning user account.
+8. Insert the previous token hash into history.
+9. Generate a replacement refresh secret.
+10. Update the session token hash.
+11. Commit the history and session changes together.
+
+The previous token hash and replacement token hash
+are persisted within the same transaction.
+
+```mermaid
+flowchart TD
+    Request["Refresh Request"] --> Lock["Lock Session Row"]
+    Lock --> Validate["Validate Current Secret"]
+    Validate --> History["Insert Consumed Token Hash"]
+    History --> Update["Replace Session Token Hash"]
+    Update --> Commit["Commit Transaction"]
+    Commit --> Response["Issue New Tokens"]
+```
+
+The diagram represents the successful rotation path.
+
+Invalid, expired, revoked or unauthorized sessions
+are handled by the session service.
+
+### Refresh Token Reuse Detection
+
+If the incoming refresh secret does not match the
+current stored hash, the backend checks consumed-token
+history for that session.
+
+| Condition | Database behavior |
+|---|---|
+| Current valid refresh secret | Rotate the token |
+| Previously consumed valid secret | Revoke the affected session |
+| Unknown incorrect secret | Reject without revoking the session |
+| Expired session with valid secret | Revoke and reject |
+| Inactive or missing user with valid secret | Revoke and reject |
+| Already revoked session | Reject |
+
+An unknown incorrect secret is not treated as proof
+that a valid refresh token was previously consumed.
+
+This distinction helps prevent an attacker from
+revoking another user's session merely by presenting
+an incorrect secret with a known session ID.
+
+Concurrent use of the same valid refresh token can
+cause replay detection after the first request
+successfully rotates it.
+
+The frontend coordinates refresh operations to reduce
+this risk.
+
+### Logout
+
+Logout uses a row-level lock on the target session.
+
+The backend verifies the supplied refresh secret before
+marking the session as revoked.
+
+The session record is retained rather than immediately
+deleted.
+
+A missing, malformed or incorrect refresh token does
+not revoke an unrelated session.
+
+## Access Token and Database Relationship
+
+JWT access tokens are not stored as database records.
+
+An issued access token contains identifiers linking it
+to the authenticated user and refresh session.
+
+Relevant JWT claims:
+
+| Claim | Meaning |
+|---|---|
+| sub | User identifier |
+| sid | Refresh session identifier |
+| jti | Unique access token identifier |
+
+Protected API requests validate the JWT and then verify:
+
+- The referenced session exists.
+- The session belongs to the referenced user.
+- The session has not expired.
+- The session is not revoked.
+- The referenced user exists and is active.
+
+Database session validation provides an additional
+security boundary beyond JWT signature and expiration
+validation.
+
+## Administration Queries
+
+### User Listing
+
+The read-only administration endpoint queries the
+users table.
+
+The current implementation supports:
+
+- Offset pagination.
+- A default limit of 50.
+- A maximum limit of 100.
+- Non-negative offsets.
+- Ordering by created_at and id.
+
+The deterministic ordering uses the user ID as a
+secondary ordering field.
+
+The response schema exposes only:
+
+- id.
+- email.
+- is_active.
+
+Password hashes and authentication session data are
+not included in the admin user listing.
+
+### Administration Statistics
+
+The administration statistics endpoint calculates:
+
+| Statistic | Database operation |
+|---|---|
+| total_users | Count all user accounts |
+| active_users | Count users where is_active is true |
+| admin_users | Count distinct users assigned the ADMIN role |
+
+The administrator count includes assigned administrators
+regardless of account activation status.
+
+The counts are calculated through separate queries.
+
+No dedicated materialized view, statistics table or
+cached aggregate is currently implemented.
+
+## Database Migrations
+
+Database schema migrations are maintained using Alembic.
+
+Location:
+
+```text
+backend/alembic/versions/
+```
+
+### Migration History
+
+| Revision | Previous revision | Responsibility |
+|---|---|---|
+| 1d0ff501848c | None | Create authentication tables |
+| d723f7e6d4cc | 1d0ff501848c | Add refresh token replay history |
+
+### Initial Migration
+
+```text
+1d0ff501848c_create_authentication_tables.py
+```
+
+Creates:
+
+- users.
+- roles.
+- user_roles.
+- refresh_sessions.
+- Associated indexes and constraints.
+
+### Refresh Token History Migration
+
+```text
+d723f7e6d4cc_add_refresh_token_replay_history.py
+```
+
+Creates:
+
+- refresh_token_history.
+- Session foreign key.
+- Unique token hash constraint.
+- Session lookup index.
+
+### Migration Commands
+
+Run from the backend directory with the appropriate
+Python environment and database configuration.
+
+Check available migration heads:
+
+```bash
+alembic heads
+```
+
+Check the configured database revision:
+
+```bash
+alembic current
+```
+
+Review migration history:
+
+```bash
+alembic history
+```
+
+Apply pending migrations:
+
+```bash
+alembic upgrade head
+```
+
+Review model and migration consistency:
+
+```bash
+alembic check
+```
+
+Production migrations must be reviewed and backed up
+before execution.
+
+## Default Role Seeding
+
+Default role definitions are initialized through:
+
+```text
+backend/app/db/seed_roles.py
+```
+
+From the backend directory:
+
+```bash
+python -m app.db.seed_roles
+```
+
+The seed operation initializes:
+
+- USER.
+- ADMIN.
+
+The implementation uses PostgreSQL INSERT with
+ON CONFLICT DO NOTHING for role-name conflicts.
+
+This allows repeated seed execution without
+creating duplicate role definitions.
+
+Role seeding must be performed after the required
+database migrations have been applied.
+
+Creating an ADMIN role definition does not
+automatically grant administrator permissions to
+registered users.
+
+## Persistence and Infrastructure
+
+### PostgreSQL
+
+Docker Compose runs PostgreSQL using:
+
+```text
+postgres:17
+```
+
+| Property | Configuration |
+|---|---|
+| Host address | 127.0.0.1 |
+| Host port | 5433 |
+| Container port | 5432 |
+| Persistent volume | postgres_data |
+| Health check | pg_isready |
+
+The persistent Docker volume retains database data
+across ordinary container restarts and recreation.
+
+Deleting the volume removes the persisted database
+contents.
+
+Database credentials are supplied through environment
+variables.
+
+### Redis
+
+Docker Compose runs Redis using:
+
+```text
+redis:7-alpine
+```
+
+| Property | Configuration |
+|---|---|
+| Host address | 127.0.0.1 |
+| Host port | 6379 |
+| Container port | 6379 |
+| Snapshot persistence | Disabled |
+| Append-only persistence | Disabled |
+| Health check | redis-cli ping |
+
+Redis stores temporary rate-limit counters.
+
+Redis is not currently used to store:
+
+- User identities.
+- Password hashes.
+- Role assignments.
+- Authoritative authentication sessions.
+- Refresh token history.
+
+Rate-limit counters are lost when the Redis
+instance restarts.
+
+## Data Security
+
+### Sensitive Data
+
+| Data | Storage approach |
+|---|---|
+| User email | PostgreSQL user record |
+| Password | Argon2id password hash only |
+| Refresh secret | SHA-256 hash only |
+| Consumed refresh secret | SHA-256 hash only |
+| JWT access token | Not stored in database |
+| JWT signing key | Environment-based secret configuration |
+| Database credentials | Environment-based configuration |
+
+### Security Requirements
+
+- Never store plaintext passwords.
+- Never persist raw refresh secrets.
+- Never commit real database credentials.
+- Never commit JWT signing keys.
+- Restrict access to production database services.
+- Apply least-privilege database permissions.
+- Avoid sensitive data in logs and examples.
+- Review database backup protection.
+- Verify data access and migration procedures.
+
+Production encryption, backup protection and
+database permissions require deployment verification.
+
+The current implementation does not claim formal
+OWASP compliance.
+
+## Data Lifecycle and Retention
+
+The database currently retains:
+
+- Registered user accounts.
+- User-role associations.
+- Authentication sessions.
+- Revoked authentication sessions.
+- Expired authentication sessions.
+- Consumed refresh token history.
+
+Session expiration prevents an expired session from
+being accepted for authentication.
+
+Expiration does not automatically delete the
+corresponding database record.
+
+An automated database cleanup and retention policy
+for expired sessions and consumed-token history
+is not currently implemented.
+
+Any future cleanup policy must preserve replay
+detection and session integrity for the required
+lifetime of valid authentication sessions.
+
+### Production Readiness Considerations
+
+- Define session and token history retention.
+- Review database growth.
+- Review relevant query execution plans.
+- Define database backup and restore procedures.
+- Verify production database account permissions.
+- Verify secure database connectivity.
+- Verify migrations against the deployment database.
+
+These considerations do not represent completed
+production functionality.
+
+## Implementation Status
+
+### Completed Implementation
+
+- [x] PostgreSQL 17 integration.
+- [x] SQLAlchemy models.
+- [x] UUID primary keys.
+- [x] Unique email index.
+- [x] Unique role names.
+- [x] Many-to-many user-role associations.
+- [x] Composite user-role primary key.
+- [x] Foreign key constraints.
+- [x] Cascade delete relationships.
+- [x] Argon2id password hash storage.
+- [x] Refresh session records.
+- [x] Refresh secret hash storage.
+- [x] Session expiration.
+- [x] Session revocation.
+- [x] Refresh token history.
+- [x] Refresh token reuse detection.
+- [x] Transactional user registration.
+- [x] Row-level session locking.
+- [x] Transactional refresh token rotation.
+- [x] Default role seeding.
+- [x] Alembic migration history.
+- [x] PostgreSQL persistent Docker volume.
+- [x] Read-only administration queries.
+
+### Pending Verification and Production Readiness
+
+- [ ] Verify database revision against Alembic head.
+- [ ] Review model and migration consistency.
+- [ ] Run final database-related regression tests.
+- [ ] Verify concurrent registration behavior.
+- [ ] Verify concurrent refresh operations.
+- [ ] Verify session revocation and replay detection.
+- [ ] Review production database permissions.
+- [ ] Document session retention requirements.
+- [ ] Define database backup and restore procedures.
+- [ ] Verify production migration procedures.
+- [ ] Verify production database connectivity.
+
+## Related Documentation
+
+- [Backend Architecture](../architecture/backend-architecture.md)
+- [Frontend Architecture](../architecture/frontend-architecture.md)
+- [Authentication](../security/authentication.md)
+- [Authorization](../security/authorization.md)
+- [Security Testing](../security/security-testing.md)
+- [Project Roadmap](../../TODO.md)

@@ -101,18 +101,34 @@ export const routes: Routes = [
       },
       // Admin routes (upcoming)
       // Administration overview
-{
-  path: 'admin',
-  canActivate: [roleGuard],
-  data: {
-    title: 'Administration',
-    roles: ['admin'],
-  },
-  title: 'Administration - Auth Practice',
-  loadComponent: () =>
-    import('./features/admin/dashboard/dashboard')
-      .then(m => m.AdminDashboard),
-},
+      // Administration users
+      {
+        path: 'admin/users',
+        canActivate: [roleGuard],
+
+        data: {
+          title: 'Users',
+          roles: ['admin'],
+        },
+
+        title: 'Users - Auth Practice',
+
+        loadComponent: () =>
+          import('./features/admin/users/users')
+            .then(m => m.AdminUsers),
+      },
+      {
+        path: 'admin',
+        canActivate: [roleGuard],
+        data: {
+          title: 'Administration',
+          roles: ['admin'],
+        },
+        title: 'Administration - Auth Practice',
+        loadComponent: () =>
+          import('./features/admin/dashboard/dashboard')
+            .then(m => m.AdminDashboard),
+      },
 
     ],
   },

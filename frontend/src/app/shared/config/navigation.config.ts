@@ -34,7 +34,7 @@ export const NAVIGATION_GROUPS: readonly NavigationGroup[] = [
         route: '/admin/users',
         icon: 'users',
         roles: ['admin'],
-        disabled: true,
+        disabled: false,
       },
     ],
   },

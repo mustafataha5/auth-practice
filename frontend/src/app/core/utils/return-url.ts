@@ -1,7 +1,9 @@
+
 const ALLOWED_RETURN_URLS = new Set([
   '/dashboard',
   '/profile',
   '/admin',
+  '/admin/users',
 ]);
 
 const DEFAULT_RETURN_URL = '/dashboard';

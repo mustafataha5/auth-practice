@@ -1,6 +1,6 @@
 # Role-Based Access Control (RBAC)
 
-**Last updated:** December 8, 2026
+**Last updated:** December 9, 2026
 
 ## Overview
 
@@ -50,7 +50,7 @@ Roles are retrieved from the backend through:
 
 GET /api/v1/users/me/roles
 
-## Planned route guards
+## Implemented route guards
 
 | Guard | Responsibility |
 |---|---|
@@ -90,10 +90,10 @@ but backend authorization remains authoritative.
 - [x] Frontend role state.
 - [x] Typed administration API service.
 - [x] Backend RBAC tests.
-- [ ] Authentication guard.
-- [ ] Guest guard.
-- [ ] Role guard.
-- [ ] Forbidden page.
+- [x] Authentication guard.
+- [x] Guest guard.
+- [x] Role guard implementation; admin route wiring pending.
+- [x] Forbidden page.
 - [ ] Admin dashboard.
 - [ ] Browser authorization testing.
 
@@ -162,8 +162,9 @@ remain pending.
 
 ## Outstanding Work
 
-- [ ] Connect guards to feature routes.
-- [ ] Restrict admin navigation visibility.
+- [x] Connect authentication and guest guards to existing routes.
+- [ ] Connect role guard to future admin routes.
+- [x] Restrict admin navigation visibility; admin entries remain disabled.
 - [ ] Implement admin dashboard and users page.
 - [ ] Verify direct navigation to protected routes.
 - [ ] Verify immediate server-side role revocation.

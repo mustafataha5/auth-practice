@@ -4,11 +4,11 @@
 
 Auth Practice explores secure authentication, role-based authorization, and modern web application security, guided by OWASP recommendations. The goal is to build a reusable authentication reference implementation before integrating similar features into larger applications.
 
-> **Project Status:** 🚧 Target v1.0.0 — Backend implemented (30 reported passing tests) | Angular authentication core, guards and dynamic error pages developed | Authentication UI and integration verification pending
+> **Project Status:** 🚧 Target v1.0.0 — Backend implemented (30 reported passing tests) | Angular authentication core, guards, error pages, login, registration and responsive application layout implemented | Latest build and browser verification pending
 >
 > **Backend API version:** 0.1.0
 >
-> **Last updated:** December 8, 2026
+> **Last updated:** December 9, 2026
 
 ## 🎯 Project Objectives
 
@@ -94,8 +94,11 @@ auth-prcatice/
 │       │   │   ├── dashboard/
 │       │   │   ├── profile/
 │       │   │   └── admin/
-│       │   ├── layouts/
 │       │   ├── shared/
+│       │   │   ├── layouts/app-layout/
+│       │   │   ├── components/
+│       │   │   ├── config/
+│       │   │   ├── models/
 │       │   │   └── pages/error-page/
 │       │   ├── app.config.ts
 │       │   └── app.routes.ts
@@ -144,7 +147,7 @@ The directory structure may evolve during implementation.
 - Global HTTP error interceptor with non-sensitive development logging
 - Configuration-driven, lazy-loaded error pages with error-specific icons, themes, messages and actions
 
-The authentication foundation previously passed TypeScript compilation and an Angular production build (December 7, 2026). The latest routing and error page changes still require local build and browser verification.
+The authentication foundation previously passed TypeScript compilation and an Angular production build (December 7, 2026). The latest routing, authentication UI and application layout changes still require local build and browser verification.
 
 ### Dynamic Error Pages
 
@@ -159,7 +162,7 @@ One reusable standalone component uses route data, Signals, computed state, OnPu
 ### Application Layout and Navigation
 
 - Responsive authenticated application shell.
-- Reusable header, sidebar and footer.
+- Reusable header and sidebar, with an inline layout footer.
 - Collapsible desktop sidebar (256px / 72px).
 - Mobile sidebar with backdrop and dismissal controls.
 - Persistent non-sensitive sidebar preference.
@@ -175,11 +178,17 @@ One reusable standalone component uses route data, Signals, computed state, OnPu
 - Lazy-loaded protected dashboard route.
  
  
+### Authentication UI — Implemented
+
+- Guest-only reactive login and registration forms.
+- Password confirmation and length validation during registration.
+- Contextual errors, submission state and safe return URL handling.
+- Registration success state with navigation to login.
+
 ### Frontend — Planned
 
-- Reactive login and registration forms
-- Application layout and role-based navigation
-- Protected dashboard and user profile
+- Complete the initial dashboard with account status, creation date and quick links.
+- Protected user profile
 - Read-only admin dashboard and user listing
 - Full-stack integration and browser security testing
 
@@ -310,8 +319,9 @@ Proposed local origins: Angular at `http://localhost:4200` and FastAPI at `http:
 | Backend Authorization & Security | Completed |
 | Angular Authentication Core | Implemented |
 | Angular Guards & Error Pages | Developed; verification pending |
-| Angular Authentication UI | Next: login and registration |
-| Dashboard, Profile & Admin UI | Pending |
+| Angular Authentication UI | Implemented; verification pending |
+| Application Layout (Step 16) | Implemented and merged in PR #7; verification pending |
+| Dashboard, Profile & Admin UI | Initial dashboard implemented; remaining features pending |
 | Full-Stack Integration Testing | Pending |
 | Deployment & Release | Pending |
 

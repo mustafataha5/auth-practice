@@ -1,10 +1,8 @@
 # Angular Frontend Architecture
 
-**Last updated:** December 8, 2026
+**Last updated:** December 9, 2026
 
-**Status:** Authentication core implemented.
-TypeScript compilation and Angular production build passed.
-Browser integration testing, routing guards and UI are pending.
+**Status:** Authentication core, guards, error pages, login, registration and application layout implemented. Initial dashboard exists. The December 7 build passed; latest build and browser integration verification remain pending.
 
 ## Architecture principles
 
@@ -28,17 +26,21 @@ frontend/src/
     │   ├── services/
     │   │   ├── auth.service.ts
     │   │   ├── admin.service.ts
-    │   │   ├── token-refresh.service.ts
+    │   │   ├── token-refresh.ts
     │   │   └── auth-lifecycle.service.ts
     │   ├── stores/
     │   ├── facades/
     │   ├── interceptors/
     │   │   ├── auth.interceptor.ts
     │   │   └── refresh.interceptor.ts
-    │   └── guards/       (planned)
-    ├── features/         (planned pages)
-    ├── layouts/          (planned)
+    │   └── guards/
+    ├── features/         (auth and dashboard implemented)
     ├── shared/
+    │   ├── components/
+    │   ├── config/
+    │   ├── models/
+    │   ├── layouts/app-layout/
+    │   └── pages/error-page/
     └── app.config.ts
 
 Additional lifecycle and tab-coordination files are maintained
@@ -168,7 +170,7 @@ automatically redirecting to full-page errors.
 ## Application layout and navigation
 
 The authenticated application uses a reusable AppLayout
-component containing a responsive sidebar, header, footer
+component containing a responsive sidebar, header, inline footer
 and child router outlet.
 
 | Component | Responsibility |
@@ -229,6 +231,10 @@ configurable sizes and stroke widths.
 No external Angular icon library is required.
 
 
+## Feature routes
+
+Login and registration are lazy-loaded guest routes. The protected layout uses authGuard on both parent and child navigation. The initial /dashboard page displays email, session status and roles. Profile and administration navigation entries remain disabled until their feature routes are implemented.
+
 ## Implementation status
 
 - [x] Angular environment configuration.
@@ -242,13 +248,16 @@ No external Angular icon library is required.
 - [x] Cross-tab session coordination.
 - [x] Authentication race protection.
 - [x] Authentication request timeouts.
-- [x] TypeScript compilation.
-- [x] Angular production build.
-- [ ] Authentication guard.
-- [ ] Guest guard.
-- [ ] Role guard.
-- [ ] Global error handling.
-- [ ] Authentication and protected UI pages.
+- [x] TypeScript compilation (December 7 baseline).
+- [x] Angular production build (December 7 baseline).
+- [ ] Latest application layout build verification.
+- [x] Authentication guard.
+- [x] Guest guard.
+- [x] Role guard implementation; admin route wiring pending.
+- [x] Global error handling.
+- [x] Login and registration UI.
+- [x] Protected application layout and initial dashboard.
+- [ ] Complete dashboard, profile and admin pages.
 - [ ] Browser integration testing.
 - [ ] Frontend automated tests.
 - [ ] Production deployment.

@@ -1,6 +1,6 @@
 # Authentication and Session Lifecycle
 
-**Last updated:** December 8, 2026
+**Last updated:** December 9, 2026
 
 ## Overview
 
@@ -209,6 +209,10 @@ cannot be confirmed.
 
 Session lifecycle, cross-tab coordination and logout failure
 scenarios must be included in browser integration testing.
+
+## Authentication UI
+
+Login and registration use reactive forms and AuthFacade. Login validates return URLs before navigating. Registration validates email, password length and confirmation, then presents a success state with a link to login. Both forms prevent duplicate submission while busy. The protected layout handles session loss and logout navigation; a failed logout produces a dismissible warning rather than claiming server revocation. Browser verification is pending.
 
 ## Outstanding security work
 

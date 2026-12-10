@@ -1,12 +1,12 @@
 import { TestBed } from '@angular/core/testing';
-import { TokenRefresh } from './token-refresh';
+import { TokenRefreshService } from './token-refresh';
 
-describe('TokenRefresh', () => {
-  let service: TokenRefresh;
+describe('TokenRefreshService', () => {
+  let service: TokenRefreshService;
 
   beforeEach(() => {
     TestBed.configureTestingModule({});
-    service = TestBed.inject(TokenRefresh);
+    service = TestBed.inject(TokenRefreshService);
   });
 
   it('should be created', () => {

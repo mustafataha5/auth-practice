@@ -12,6 +12,9 @@ describe('Icon', () => {
 
     fixture = TestBed.createComponent(Icon);
     component = fixture.componentInstance;
+
+    fixture.componentRef.setInput('name', 'layout-dashboard');
+
     await fixture.whenStable();
   });
 

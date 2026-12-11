@@ -2,11 +2,14 @@ import { inject, Injectable } from '@angular/core';
 
 import {
   Observable,
+  ReplaySubject,
   catchError,
   defer,
+  finalize,
   forkJoin,
   map,
   of,
+  share,
   switchMap,
   tap,
   throwError,
@@ -35,6 +38,8 @@ export class AuthFacade {
   private readonly tokenRefreshService = inject(TokenRefreshService);
   private readonly lifecycle = inject(AuthLifecycleService);
   private readonly authTabService = inject(AuthTabService);
+
+  private initializationRequest$: Observable<void> | null = null;
 
   // Public read-only authentication state
   readonly user = this.authStore.user;
@@ -133,18 +138,27 @@ export class AuthFacade {
   }
 
   // Restore session during application startup
+
+  // Restore session during application startup
   initialize(): Observable<void> {
     return defer(() => {
+      // Share an initialization operation that is already running.
+      if (this.initializationRequest$) {
+        return this.initializationRequest$;
+      }
+
+      // Avoid restoring an already initialized session.
       if (this.authStore.isInitialized()) {
         return of(undefined);
       }
 
-      return this.lifecycle.runExclusive(() => {
-        const generation = this.lifecycle.generation();
+      const generation = this.lifecycle.generation();
 
-        return this.tokenRefreshService
-          .refreshAccessToken(true)
-          .pipe(
+      this.initializationRequest$ = this.lifecycle
+        .runExclusive(() => {
+          return defer(() =>
+            this.tokenRefreshService.refreshAccessToken(true),
+          ).pipe(
             switchMap(accessToken => {
               this.assertSession(generation);
 
@@ -153,16 +167,33 @@ export class AuthFacade {
                 generation,
               );
             }),
-          );
-      });
-    }).pipe(
-      catchError(() => {
-        this.authStore.clearSession();
 
-        return of(undefined);
-      }),
-    );
+            catchError(() => {
+              // Never allow an outdated initialization
+              // operation to clear a newer session.
+              this.clearSessionIfCurrent(generation);
+
+              return of(undefined);
+            }),
+          );
+        })
+        .pipe(
+          finalize(() => {
+            this.initializationRequest$ = null;
+          }),
+
+          share({
+            connector: () => new ReplaySubject<void>(1),
+            resetOnError: false,
+            resetOnComplete: false,
+            resetOnRefCountZero: false,
+          }),
+        );
+
+      return this.initializationRequest$;
+    });
   }
+
 
   // Check user role
   hasRole(role: string): boolean {

@@ -1,3 +1,6 @@
+
+import { DOCUMENT } from '@angular/common';
+
 import {
   HttpErrorResponse,
   HttpInterceptorFn,
@@ -20,6 +23,15 @@ import { TokenRefreshService } from '../services/token-refresh';
 import { AuthLifecycleService } from '../services/auth-lifecycle.service';
 import { AuthTabService } from '../services/auth-tab';
 
+import { getApiRelativePath } from '../utils/api-url.util';
+
+const protectedEndpoints = new Set([
+  '/auth/me',
+  '/users/me/roles',
+  '/admin/users',
+  '/admin/stats',
+]);
+
 export const refreshInterceptor: HttpInterceptorFn = (
   req,
   next,
@@ -28,33 +40,29 @@ export const refreshInterceptor: HttpInterceptorFn = (
   const refreshService = inject(TokenRefreshService);
   const lifecycle = inject(AuthLifecycleService);
   const authTabService = inject(AuthTabService);
+  const document = inject(DOCUMENT);
 
-  const apiUrl = environment.apiUrl.replace(/\/+$/, '');
-  const requestUrl = req.url.split('?')[0];
-
-  const protectedEndpoints = [
-    `${apiUrl}/auth/me`,
-    `${apiUrl}/users/me/roles`,
-    `${apiUrl}/admin/users`,
-    `${apiUrl}/admin/stats`,
-  ];
+  const apiPath = getApiRelativePath(
+    req.url,
+    environment.apiUrl,
+    document.baseURI,
+  );
 
   // Only retry explicitly supported protected GET requests.
   if (
     req.method !== 'GET' ||
-    !protectedEndpoints.includes(requestUrl)
+    apiPath === null ||
+    !protectedEndpoints.has(apiPath)
   ) {
     return next(req);
   }
 
   return defer(() => {
-    // Validate the shared session before sending the request.
     authTabService.assertCurrentSession();
 
     const originalToken = authStore.accessToken();
     const generation = lifecycle.generation();
 
-    // Validate both local and cross-tab session state.
     const assertSession = (): void => {
       authTabService.assertCurrentSession();
 
@@ -88,7 +96,6 @@ export const refreshInterceptor: HttpInterceptorFn = (
 
     return next(req).pipe(
       catchError((error: unknown) => {
-        // Reject errors belonging to a previous session.
         assertSession();
 
         if (
@@ -106,7 +113,7 @@ export const refreshInterceptor: HttpInterceptorFn = (
           return throwError(() => error);
         }
 
-        // Another request may have already refreshed the token.
+        // Another request may already have refreshed the token.
         if (currentToken !== originalToken) {
           return retryRequest(currentToken);
         }
@@ -124,7 +131,7 @@ export const refreshInterceptor: HttpInterceptorFn = (
         return event;
       }),
 
-      // Validate failures from retried requests as well.
+      // Validate failures from retried requests.
       catchError((error: unknown) => {
         assertSession();
 

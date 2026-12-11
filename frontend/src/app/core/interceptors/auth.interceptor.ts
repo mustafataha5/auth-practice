@@ -1,44 +1,54 @@
+
+import { DOCUMENT } from '@angular/common';
 import { HttpInterceptorFn } from '@angular/common/http';
 import { inject } from '@angular/core';
 
 import { AuthStore } from '../stores/auth.store';
 import { environment } from '../../../environments/environment';
+import { getApiRelativePath } from '../utils/api-url.util';
 
-export const authInterceptor: HttpInterceptorFn = (req, next) => {
+const publicEndpoints = new Set([
+  '/auth/register',
+  '/auth/login',
+  '/auth/refresh',
+  '/auth/logout',
+]);
+
+export const authInterceptor: HttpInterceptorFn = (
+  req,
+  next,
+) => {
   const authStore = inject(AuthStore);
+  const document = inject(DOCUMENT);
 
-  const apiUrl = environment.apiUrl.replace(/\/$/, '');
+  const apiPath = getApiRelativePath(
+    req.url,
+    environment.apiUrl,
+    document.baseURI,
+  );
 
-  // Only intercept requests to our backend API
-  if (!req.url.startsWith(`${apiUrl}/`)) {
+  // Never attach the application token outside
+  // the configured backend API.
+  if (apiPath === null) {
     return next(req);
   }
 
-  const publicEndpoints = [
-    `${apiUrl}/auth/register`,
-    `${apiUrl}/auth/login`,
-    `${apiUrl}/auth/refresh`,
-    `${apiUrl}/auth/logout`,
-  ];
-
-  // Exclude public and cookie-based authentication endpoints
-  if (publicEndpoints.includes(req.url.split('?')[0])) {
+  // Exclude public and cookie-based endpoints.
+  if (publicEndpoints.has(apiPath)) {
     return next(req);
   }
 
   const accessToken = authStore.accessToken();
 
-  // Continue without modification if no access token exists
   if (!accessToken) {
     return next(req);
   }
 
-  // Attach the JWT access token
-  const authRequest = req.clone({
-    setHeaders: {
-      Authorization: `Bearer ${accessToken}`,
-    },
-  });
-
-  return next(authRequest);
+  return next(
+    req.clone({
+      setHeaders: {
+        Authorization: `Bearer ${accessToken}`,
+      },
+    }),
+  );
 };

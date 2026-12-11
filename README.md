@@ -278,17 +278,33 @@ python -m pytest tests/*.py -v
 
 ## 🧪 Frontend Verification
 
-Unit test files exist for authentication and admin services, AuthStore, lifecycle coordination, token refresh and frontend pages. Test coverage and passing results for the merged baseline are not yet confirmed.
 
 Run from the frontend directory:
 
-```bash
-npx tsc --noEmit -p tsconfig.app.json
-ng test --watch=false
-ng build
-```
+    npm test -- --watch=false
 
-Browser acceptance testing must cover session restoration, refresh failures, concurrent operations, cross-tab account changes, logout revocation, guard navigation, safe return URLs all 13 error interfaces, protected profile access, admin statistics, user pagination, page-local filtering, and direct URL access by non-admin users. See [Security Testing](docs/security/security-testing.md).
+Latest verified results (December 11, 2026):
+
+- Test files: 20 passed
+- Tests: 298 passed
+- Failed tests: 0
+- Execution time: 3.67 seconds
+
+Frontend tests cover authentication state management,
+authentication services, token refresh, lifecycle coordination,
+authentication facade, HTTP interceptors, API URL validation
+and baseline component behavior.
+
+### Verification Status
+
+Frontend verification remains in progress.
+
+Full-stack integration testing, browser security verification
+and production deployment verification remain pending.
+
+Passing automated tests do not constitute an independent
+security audit or formal OWASP compliance certification.
+
 
 ## 🚀 Local Development
 

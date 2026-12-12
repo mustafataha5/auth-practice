@@ -81,7 +81,10 @@ def client(db_session):
     app.dependency_overrides[registration_rate_limit] = lambda: None
 
     try:
-        with TestClient(app) as test_client:
+        with TestClient(
+            app,
+            base_url="https://testserver",
+        ) as test_client:
             yield test_client
 
     finally:

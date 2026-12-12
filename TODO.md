@@ -1,19 +1,46 @@
 
 # Auth Practice — V1.0.0 Roadmap
 
-Last updated: December 9, 2026.
+Last updated: December 12, 2026.
 
 ## Current Development Status
 
 - Target release: v1.0.0
 - Backend API version: 0.1.0
-- Backend implementation: Completed
-- Frontend feature implementation: Completed through PR #9
-- Integration and security verification: Pending
+- Backend feature implementation: Completed
+- Frontend feature implementation: Completed
+- Backend corrections: Completed through PR #14
+- Frontend automated verification: Completed through PR #15
+- Documentation synchronization: In progress
+- Full-stack integration testing: Pending
+- Final security verification: Pending
 - Deployment and release: Pending
 
-Checked implementation tasks indicate completed development work,
-not necessarily completed security or acceptance testing.
+### Latest Verification Baseline
+
+Reported development results on December 12, 2026:
+
+| Verification | Result |
+|---|---|
+| Backend test files | 6 |
+| Backend tests | 33 passed |
+| Frontend test files | 24 |
+| Frontend tests | 522 passed |
+| Total automated tests | 555 passed |
+| Backend test configuration | DEBUG=false |
+| TypeScript application compilation | Passed |
+| TypeScript test compilation | Passed |
+| Angular production build | Passed |
+| npm audit | 0 vulnerabilities reported |
+| Initial production bundle | 330.12 kB |
+| Estimated initial transfer size | 87.05 kB |
+
+Frontend automated verification was merged through PR #15.
+
+Passing automated tests establish the verified behavior
+of the tested workflows. Full-stack browser acceptance,
+production security verification and deployment validation
+remain pending.
 
 ## Phase 1 — Backend Foundation
 
@@ -31,8 +58,58 @@ not necessarily completed security or acceptance testing.
 - [x] Redis-backed rate limiting
 - [x] Role-based authorization
 - [x] Read-only admin endpoints
-- [x] Backend test baseline: 30 reported passing
-- [ ] Final backend regression testing
+- [x] Initial backend test baseline
+- [x] Backend correction regression testing
+- [ ] Final release-candidate backend regression testing
+
+### Backend Corrections — Phase A
+
+Completed on December 12, 2026.
+
+#### A.1 — Backend Dependencies
+
+- [x] Declare PyJWT in requirements.txt
+- [x] Declare redis in requirements.txt
+- [x] Verify clean dependency installation
+- [x] Verify dependency consistency
+- [x] Verify database migrations
+- [x] Verify PostgreSQL and Redis connectivity
+
+#### A.2 — HTTPS Test Configuration
+
+- [x] Configure the backend TestClient to use HTTPS
+- [x] Preserve production Secure cookie behavior
+- [x] Verify refresh token rotation with DEBUG=false
+- [x] Verify logout and session revocation with DEBUG=false
+- [x] Run the complete backend regression suite
+
+#### A.3 — Login Timing Protection
+
+- [x] Generate a dummy password hash once per process
+- [x] Verify passwords for unknown accounts
+- [x] Verify passwords for inactive accounts
+- [x] Perform one password verification per login attempt
+- [x] Preserve generic invalid-credential responses
+- [x] Add unknown-account regression tests
+- [x] Add inactive-account regression tests
+- [x] Add incorrect-password regression tests
+- [x] Verify rejected logins issue no refresh cookie
+- [x] Verify rejected logins create no session
+- [x] Run backend regression tests with DEBUG=false
+- [x] Merge backend corrections
+
+Latest reported backend result:
+
+- Test files: 6
+- Tests passed: 33
+- Tests failed: 0
+- Execution time: 4.04 seconds
+
+Login timing protection reduces potential account
+enumeration through password verification timing.
+
+Identical response timing across all login scenarios
+has not been established.
 
 ## Phase 2 — Angular Authentication Core
 
@@ -56,8 +133,11 @@ not necessarily completed security or acceptance testing.
 - [x] Dynamic error pages
 - [x] Backend role-name normalization
 
-Implementation completed. Final verification against the merged
-frontend baseline remains pending.
+Implementation and automated authentication-core
+verification are completed.
+
+Real browser session behavior remains subject to
+full-stack integration and security acceptance testing.
 
 ## Authentication UI — Implemented
 
@@ -69,6 +149,8 @@ frontend baseline remains pending.
 - [x] Safe return URL handling
 - [x] Registration success state
 - [x] Manual authentication checks reported
+- [x] Automated login behavior testing
+- [x] Automated registration behavior testing
 - [ ] Complete browser acceptance testing
 
 ## Step 16 — Application Layout
@@ -90,7 +172,10 @@ Implementation merged in PR #7.
 - [x] Initial dashboard page
 - [x] Documentation updates
 - [x] Manual desktop and mobile verification reported
-- [ ] Final build and browser regression testing
+- [x] Automated logout behavior testing
+- [x] Automated role-based navigation testing
+- [x] Production build verification
+- [ ] Final browser regression testing
 
 ## Step 17 — User Dashboard
 
@@ -155,6 +240,8 @@ Implementation merged through PR #9.
 
 ## Step 21 — Documentation
 
+Status: Completed.
+
 Branch: docs/update-v1-documentation
 
 - [x] Update README.md
@@ -170,13 +257,24 @@ Branch: docs/update-v1-documentation
 
 ## Step 22 — Frontend Verification
 
-Status: In progress
+Status: Completed.
 
-Latest verified results: December 11, 2026
+Completed on December 12, 2026.
 
-- Test files: 20 passed
-- Tests: 298 passed
+Branch: test/frontend-verification-final
+
+Merged through PR #15.
+
+### Latest Verification Results
+
+- Test files: 24 passed
+- Tests: 522 passed
 - Failed tests: 0
+- Execution time: 14.49 seconds
+- TypeScript application compilation: Passed
+- TypeScript test compilation: Passed
+- Angular production build: Passed
+- npm audit: 0 vulnerabilities reported
 
 ### Baseline Verification
 
@@ -196,44 +294,185 @@ Latest verified results: December 11, 2026
 - [x] AuthInterceptor unit tests
 - [x] RefreshInterceptor unit tests
 - [x] API URL validation utility tests
-- [ ] AuthTabService unit tests
 
-### Authorization and Routing
+### Step 22.1 — Cross-Tab Session Coordination
 
-- [ ] Authentication guard tests
-- [ ] Guest guard tests
-- [ ] Role guard tests
-- [ ] Safe return URL validation tests
-- [ ] Global error interceptor tests
+- [x] AuthTabService unit tests
+- [x] Session revision publication
+- [x] BroadcastChannel synchronization
+- [x] Storage event synchronization
+- [x] Stale session invalidation
+- [x] Exclusive Web Locks acquisition
+- [x] Lock acquisition timeout
+- [x] Missing Web Locks handling
+- [x] Operation error propagation
+- [x] Timer and listener cleanup
 
-### Critical UI Behavior
+### Step 22.2 — Authorization and Routing
 
-- [ ] Login behavior tests
-- [ ] Registration behavior tests
-- [ ] Logout failure handling tests
-- [ ] Role-based navigation tests
-- [ ] Administration access behavior tests
+- [x] Authentication guard tests
+- [x] Guest guard tests
+- [x] Role guard tests
+- [x] Authentication readiness tests
+- [x] Unauthorized route redirection
+- [x] Protected return URL preservation
+- [x] Invalid role configuration rejection
 
-### Final Verification
+### Step 22.3 — Safe Return URL Validation
 
-- [ ] Run final TypeScript application compilation
-- [ ] Run final TypeScript test compilation
-- [ ] Run final Angular production build
-- [ ] Run complete frontend regression suite
-- [ ] Resolve outstanding release-blocking defects
-- [ ] Update frontend security testing documentation
-- [ ] Review and merge frontend verification pull request
+- [x] Allowlisted internal route validation
+- [x] Missing and invalid return URL handling
+- [x] External URL rejection
+- [x] Encoded and malformed URL rejection
+- [x] Non-allowlisted route rejection
+- [x] Query string and fragment handling
 
-### Development Checkpoint
+### Step 22.4 — Global Error Interceptor
 
-Next task: AuthTabService unit testing.
+- [x] Successful response forwarding
+- [x] HTTP error propagation
+- [x] Development-only error logging
+- [x] Production logging restrictions
+- [x] Sensitive request information excluded from logs
+- [x] Unexpected error handling
+- [x] Failed request retry prevention
 
-Backend services are not required for isolated frontend
-unit testing.
+### Step 22.5 — Critical Authentication UI Behavior
 
-Full-stack integration and security acceptance testing
-will be performed in Steps 23 and 24.
+#### Login
+
+- [x] Form initialization
+- [x] Form validation
+- [x] Password visibility
+- [x] Credential submission
+- [x] Duplicate submission prevention
+- [x] Authentication busy-state handling
+- [x] Successful authentication redirects
+- [x] Safe return URL integration
+- [x] Password cleanup
+- [x] Authentication error handling
+- [x] Session change handling
+- [x] Logout failure warning dismissal
+- [x] Lifecycle cleanup
+
+#### Registration
+
+- [x] Form initialization
+- [x] Email and password validation
+- [x] Password confirmation validation
+- [x] Password length boundaries
+- [x] Password length feedback
+- [x] Independent password visibility
+- [x] Registration payload validation
+- [x] Duplicate submission prevention
+- [x] Successful registration handling
+- [x] Form cleanup
+- [x] Registration error handling
+- [x] Navigation to login
+- [x] Lifecycle cleanup
+
+#### Logout and Application Layout
+
+- [x] Successful logout behavior
+- [x] Logout navigation
+- [x] Mobile sidebar cleanup
+- [x] Concurrent logout prevention
+- [x] Authentication busy-state handling
+- [x] Pending logout state
+- [x] Pending navigation state
+- [x] Logout failure notification
+- [x] Navigation error and cancellation handling
+
+### Step 22.6 — Role-Based Navigation
+
+- [x] Regular user navigation
+- [x] Administrator navigation
+- [x] Unauthenticated navigation restrictions
+- [x] Dynamic role assignment handling
+- [x] Dynamic role revocation handling
+- [x] Unknown and duplicate role handling
+- [x] Account role labels
+- [x] User avatar initials
+- [x] Sidebar interaction events
+- [x] Sidebar collapsed input
+
+Detailed administration page behavior is scheduled
+for Step 23 full-stack integration testing.
+
+### Step 22.7 — Final Verification
+
+- [x] Run TypeScript application compilation
+- [x] Run TypeScript test compilation
+- [x] Run complete frontend regression suite
+- [x] Run Angular production build
+- [x] Run npm dependency audit
+- [x] Resolve observed frontend test failures
+- [x] Review and merge frontend verification pull request
+
+### Frontend Test Progress
+
+| Verification stage | Passing tests |
+|---|---:|
+| Initial baseline | 298 |
+| AuthTabService | 311 |
+| Route guards | 328 |
+| Safe return URL | 372 |
+| Global error interceptor | 398 |
+| Login behavior | 432 |
+| Registration behavior | 478 |
+| Logout behavior | 492 |
+| Role-based navigation | 522 |
+
+Net new frontend tests: 224.
+
+### Production Build Baseline
+
+| Bundle | Raw size | Estimated transfer size |
+|---|---:|---:|
+| Main JavaScript | 303.69 kB | 82.07 kB |
+| Styles | 26.43 kB | 4.98 kB |
+| Initial total | 330.12 kB | 87.05 kB |
+
+Application bundle generation completed in 6.801 seconds.
+
+Authentication pages, application layout, dashboards,
+profile, administration users and error pages use
+lazy-loaded chunks.
+
+### Step 22 — Verification Limitations
+
+- Frontend tests use simulated browser APIs and dependencies.
+- Real cross-tab coordination requires browser acceptance testing.
+- Frontend route guards supplement backend authorization.
+- Administration pages require final integration testing.
+- npm audit results apply to the dependency state at the time of execution.
+- Automated verification does not constitute a formal security audit.
+
+## Documentation Synchronization
+
+Status: In progress.
+
+Branch: docs/v1-verification-checkpoint
+
+Synchronize documentation after the backend corrections
+and the completed frontend verification phase.
+
+- [x] Update TODO.md
+- [x] Update README.md
+- [x] Review backend architecture documentation
+- [x] Update frontend architecture documentation
+- [x] Review database design documentation
+- [x] Update authentication documentation
+- [x] Update authorization documentation
+- [x] Update security testing documentation
+- [x] Reconcile test counts and verification results
+- [x] Document known security limitations
+- [x] Review documentation consistency
+- [x] Merge documentation pull request
+
 ## Step 23 — Full-Stack Integration Testing
+
+Status: Pending.
 
 ### Authentication
 
@@ -242,6 +481,7 @@ will be performed in Steps 23 and 24.
 - [ ] Duplicate email registration
 - [ ] Successful login
 - [ ] Invalid credential handling
+- [ ] Inactive account login rejection
 - [ ] Logout and session revocation
 - [ ] Session restoration after page reload
 - [ ] Automatic access token refresh
@@ -261,6 +501,7 @@ will be performed in Steps 23 and 24.
 - [ ] Administrators can access user listings
 - [ ] Direct URL navigation respects authorization rules
 - [ ] User role names are handled consistently
+- [ ] Role revocation takes effect on protected API requests
 
 ### Application UI
 
@@ -275,7 +516,18 @@ will be performed in Steps 23 and 24.
 - [ ] Unknown route handling
 - [ ] Logout failure notification
 
+### Integration Acceptance
+
+- [ ] Verify frontend and backend API compatibility
+- [ ] Verify browser cookie behavior
+- [ ] Verify real browser cross-tab locking
+- [ ] Verify application behavior after API interruption
+- [ ] Record integration acceptance results
+- [ ] Resolve release-blocking integration defects
+
 ## Step 24 — Security Verification
+
+Status: Pending.
 
 Use OWASP Top 10, ASVS and the OWASP Cheat Sheet Series
 as reference guidelines.
@@ -283,6 +535,7 @@ as reference guidelines.
 ### Authentication and Session Security
 
 - [ ] Verify password hashing configuration
+- [ ] Review login timing protection
 - [ ] Verify JWT signature and expiration validation
 - [ ] Verify refresh token rotation
 - [ ] Verify refresh token reuse detection
@@ -306,16 +559,21 @@ as reference guidelines.
 ### Security Review
 
 - [ ] Review backend and frontend dependencies
+- [ ] Review backend dependency vulnerabilities
+- [ ] Review frontend dependency audit results
 - [ ] Review environment variable handling
 - [ ] Review security-related configuration
 - [ ] Run backend security regression tests
+- [ ] Review frontend security regression tests
 - [ ] Document known security limitations
 - [ ] Resolve release-blocking security findings
 
-Completion of this checklist does not constitute formal OWASP
-compliance or an independent security audit.
+Completion of this checklist does not constitute formal
+OWASP compliance or an independent security audit.
 
 ## Step 25 — Deployment Preparation
+
+Status: Pending.
 
 ### Docker
 
@@ -324,8 +582,10 @@ compliance or an independent security audit.
 - [ ] Nginx configuration for the Angular application
 - [ ] Angular client-side routing fallback
 - [ ] Full-stack Docker Compose configuration
-- [ ] Service health checks
-- [ ] Database volume persistence
+- [ ] Backend and frontend service health checks
+- [x] PostgreSQL and Redis development health checks
+- [x] PostgreSQL named volume configuration
+- [ ] Verify database persistence after container recreation
 - [ ] Environment variable configuration
 - [ ] Tracked .env.example without real secrets
 - [ ] Database migration procedure
@@ -334,20 +594,27 @@ compliance or an independent security audit.
 
 ## Step 26 — CI/CD
 
+Status: Pending.
+
 - [ ] GitHub Actions workflow
 - [ ] Automated backend regression tests
 - [ ] Automated frontend tests
+- [ ] TypeScript application compilation
+- [ ] TypeScript test compilation
 - [ ] Angular production build validation
 - [ ] Docker build validation
 - [ ] Prevent release with failing required checks
 
 ## Step 27 — Final Release
 
+Status: Pending.
+
 - [ ] Confirm all v1 acceptance criteria
 - [ ] Confirm backend test results
 - [ ] Confirm frontend test results
 - [ ] Confirm full-stack integration results
 - [ ] Confirm deployment verification
+- [ ] Confirm CI validation
 - [ ] Review unresolved security risks
 - [ ] Finalize README.md
 - [ ] Finalize technical documentation
@@ -368,8 +635,8 @@ compliance or an independent security audit.
 - Advanced security monitoring
 - Audit logging
 
-Future features should not delay v1.0.0 unless required to resolve
-a release-blocking security or correctness issue.
+Future features should not delay v1.0.0 unless required
+to resolve a release-blocking security or correctness issue.
 
 ## Development Principles
 
@@ -383,3 +650,32 @@ a release-blocking security or correctness issue.
 - No unsupported security compliance claims
 - Feature branches and Conventional Commits
 - Documentation synchronized with implementation
+- Distinguish implementation from verification
+
+## Current Development Checkpoint
+
+Date: December 12, 2026.
+
+Completed:
+
+- Backend foundation
+- Angular authentication core
+- All planned v1 frontend pages
+- Backend corrections
+- Backend regression testing
+- Step 22 frontend automated verification
+- Angular production build
+- Frontend dependency audit
+
+Current task:
+
+- Synchronize project documentation.
+
+Next development task:
+
+- Step 23 — Full-stack integration testing.
+
+Target:
+
+- Complete and release Auth Practice v1.0.0
+  without unnecessary scope expansion.

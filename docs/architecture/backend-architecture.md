@@ -1,21 +1,25 @@
 
 # Backend Architecture
 
-**Last updated:** December 9, 2026
+**Last updated:** December 12, 2026
 
 **API version:** 0.1.0
 
 **Target application release:** v1.0.0
 
-**Status:** Backend authentication, session management,
-role-based authorization and read-only administration
-endpoints are implemented.
+**Status:** Backend feature implementation and Phase A
+corrections are completed through PR #14.
 
-The previous backend test baseline reported 30 passing tests.
-Final regression testing, security verification and production
-deployment remain pending.
+The latest reported backend regression run contains
+33 passing tests with DEBUG=false.
 
-## Architecture Principles
+Frontend automated verification was subsequently
+completed through PR #15.
+
+Full-stack integration, final security verification,
+production deployment and release acceptance remain pending.
+
+## 1. Architecture Principles
 
 - Separation of concerns.
 - Modular API routing.
@@ -27,25 +31,30 @@ deployment remain pending.
 - Secure-by-design and defense-in-depth principles.
 - Least-privilege access control.
 - Environment-based configuration.
-- Maintainability and minimal unnecessary complexity.
+- Maintainability and correctness.
+- Minimal unnecessary complexity.
+- Automated regression testing.
 
-## Technology Stack
+## 2. Technology Stack
 
 | Component | Technology | Responsibility |
 |---|---|---|
+| Programming language | Python | Backend implementation |
 | API framework | FastAPI | REST endpoints and dependency injection |
 | Validation | Pydantic | Request and response schemas |
 | ORM | SQLAlchemy 2.x | Database access and transactions |
+| Database driver | Psycopg | PostgreSQL connectivity |
 | Migrations | Alembic | Database schema versioning |
 | Database | PostgreSQL 17 | Persistent application data |
-| Password hashing | Argon2id | Password protection |
-| Access tokens | JWT | Short-lived authentication credentials |
+| Password hashing | Argon2id, pwdlib | Password protection |
+| Access tokens | JWT, PyJWT | Short-lived authentication credentials |
 | Session management | PostgreSQL | Refresh sessions and token history |
 | Rate limiting | Redis 7 | Temporary request counters |
-| Testing | Pytest and HTTPX | Automated backend verification |
+| Testing | Pytest, FastAPI TestClient | Automated backend verification |
 | Infrastructure | Docker Compose | Local infrastructure management |
+| ASGI server | Uvicorn | Application execution |
 
-## System Architecture
+## 3. System Architecture
 
 ```mermaid
 flowchart TD
@@ -66,7 +75,8 @@ flowchart TD
 ```
 
 HTTPS is the intended production transport.
-Local development currently uses HTTP.
+
+Local development currently uses HTTP with DEBUG=true.
 
 FastAPI is responsible for validating requests,
 authenticating callers and enforcing authorization.
@@ -74,10 +84,11 @@ authenticating callers and enforcing authorization.
 PostgreSQL stores persistent application data and
 authentication sessions.
 
-Redis currently supports rate limiting rather than
-persistent authentication session storage.
+Redis maintains temporary rate-limit counters.
 
-## Project Structure
+Authentication session integrity depends on PostgreSQL.
+
+## 4. Project Structure
 
 Simplified implemented backend structure:
 
@@ -123,6 +134,7 @@ backend/
 │   └── main.py
 ├── tests/
 │   ├── conftest.py
+│   ├── test_login_rejection.py
 │   ├── test_registration.py
 │   ├── test_sessions.py
 │   ├── test_rbac.py
@@ -135,9 +147,9 @@ backend/
 Package initialization files are omitted from this
 simplified structure.
 
-## Architectural Layers
+## 5. Architectural Layers
 
-### Application Entry Point
+### 5.1 Application Entry Point
 
 Location:
 
@@ -153,7 +165,7 @@ Responsibilities:
 - Expose application and database health endpoints.
 - Define application metadata and API version.
 
-### API Layer
+### 5.2 API Layer
 
 Location:
 
@@ -172,13 +184,13 @@ Responsibilities:
 - CSRF validation.
 - HTTP error responses.
 
-Business logic for authentication and session management
+Authentication and session-management business logic
 is delegated to the service layer.
 
 Simple read-only administration queries are currently
 implemented directly within their route handlers.
 
-### Service Layer
+### 5.3 Service Layer
 
 Location:
 
@@ -189,13 +201,15 @@ app/services/
 | Service | Responsibility |
 |---|---|
 | auth_service.py | User registration and default role assignment |
-| session_service.py | Login, refresh rotation and logout |
+| session_service.py | Credential verification, login, refresh rotation and logout |
 
 The service layer centralizes authentication and
-session-management operations to avoid duplicating
-business logic across route handlers.
+session-management operations.
 
-### Core Layer
+Session creation is performed only after successful
+credential and account-state validation.
+
+### 5.4 Core Layer
 
 Location:
 
@@ -212,7 +226,7 @@ app/core/
 | roles.py | Supported backend role definitions |
 | rate_limit.py | Redis-backed rate limiting |
 
-### Database Layer
+### 5.5 Database Layer
 
 Location:
 
@@ -230,26 +244,26 @@ Responsibilities:
 
 Database schema changes are managed using Alembic.
 
-### Models and Schemas
+### 5.6 Models and Schemas
 
 SQLAlchemy models represent persistent database entities.
 
 Pydantic schemas define API request and response contracts.
 
 Separating database models from API schemas helps prevent
-accidental exposure of internal database fields such as
+accidental exposure of internal database fields, including
 password hashes and refresh token information.
 
-## API Architecture
+## 6. API Architecture
 
-All authentication, user and administration endpoints
-use the versioned prefix:
+Authentication, user and administration endpoints use
+the versioned prefix:
 
 ```text
 /api/v1
 ```
 
-### API Contract
+### 6.1 API Contract
 
 | Method | Path | Access | Success response |
 |---|---|---|---|
@@ -264,9 +278,9 @@ use the versioned prefix:
 
 Paths in the table are relative to `/api/v1`.
 
-### Health Endpoints
+### 6.2 Health Endpoints
 
-Health endpoints are not included under the versioned
+Health endpoints are available outside the versioned
 API prefix.
 
 | Method | Path | Responsibility |
@@ -280,7 +294,7 @@ verify all infrastructure dependencies.
 A dedicated Redis health API endpoint is not currently
 implemented.
 
-### API Documentation
+### 6.3 API Documentation
 
 FastAPI exposes interactive API documentation and
 an OpenAPI schema at:
@@ -291,12 +305,12 @@ an OpenAPI schema at:
 /openapi.json
 ```
 
-Production exposure of these endpoints should be
-reviewed during deployment preparation.
+Production exposure of these endpoints will be reviewed
+during deployment preparation.
 
-## Authentication Architecture
+## 7. Authentication Architecture
 
-### Registration
+### 7.1 Registration
 
 The registration endpoint delegates account creation
 to the authentication service.
@@ -312,11 +326,11 @@ Responsibilities include:
 
 Registration is protected by a Redis-backed rate limiter.
 
-The response does not expose the user's password hash.
+The response excludes the user's password hash.
 
-### Login
+### 7.2 Login
 
-The login endpoint delegates credential validation
+The login endpoint delegates credential verification
 and session creation to the session service.
 
 Successful authentication returns:
@@ -336,7 +350,84 @@ Token responses include:
 Cache-Control: no-store
 ```
 
-### Protected Request Validation
+### 7.3 Login Timing Protection
+
+Implemented on December 12, 2026, through PR #14.
+
+Location:
+
+```text
+app/services/session_service.py
+```
+
+The credential verification service performs one
+password verification per login attempt reaching
+`login_user()`.
+
+A dummy password hash is generated once per process.
+
+```python
+_DUMMY_PASSWORD_HASH = hash_password(
+    secrets.token_urlsafe(32)
+)
+```
+
+The hash is used when the requested account does not exist.
+
+```mermaid
+flowchart TD
+    Login["Login request"] --> Lookup["Look up normalized email"]
+    Lookup --> Exists{"Account exists?"}
+
+    Exists -->|Yes| Real["Select stored password hash"]
+    Exists -->|No| Dummy["Select dummy password hash"]
+
+    Real --> Verify["Verify password once"]
+    Dummy --> Verify
+
+    Verify --> Valid{"Existing active account and valid password?"}
+    Valid -->|Yes| Session["Create refresh session"]
+    Valid -->|No| Reject["Return generic HTTP 401"]
+
+    Session --> Issue["Issue access token and refresh cookie"]
+```
+
+| Login scenario | Verification behavior | Result |
+|---|---|---|
+| Unknown account | Verify against dummy hash | HTTP 401 |
+| Inactive account | Verify against stored hash | HTTP 401 |
+| Incorrect password | Verify against stored hash | HTTP 401 |
+| Valid active account | Verify against stored hash | Authenticated session |
+
+Rejected credentials return:
+
+```json
+{
+  "detail": "Invalid email or password"
+}
+```
+
+Rejected login attempts issue no refresh cookie and
+create no authenticated session.
+
+Three dedicated regression cases verify:
+
+- Exactly one password verification.
+- Correct password hash selection.
+- Consistent rejection responses.
+- Absence of refresh cookies.
+- Absence of newly created sessions.
+
+This mitigation reduces potential account enumeration
+through password verification timing.
+
+Database lookup duration, account-specific hashing
+parameters, system load and other processing differences
+may still affect the overall response time.
+
+Identical response timing has not been established.
+
+### 7.4 Protected Request Validation
 
 Protected endpoints use the `get_current_user`
 authentication dependency.
@@ -363,12 +454,14 @@ Invalid authentication returns HTTP 401.
 
 ```mermaid
 flowchart TD
-    Request["Protected API Request"] --> JWT["Validate JWT"]
-    JWT --> Session["Validate Database Session"]
-    Session --> User["Validate Active User"]
+    Request["Protected API request"] --> JWT["Validate JWT"]
+    JWT --> Session["Validate database session"]
+    Session --> User["Validate active user"]
     User --> Permission{"Role required?"}
-    Permission -->|Yes| RBAC["Check Database Roles"]
-    Permission -->|No| Endpoint["Execute Endpoint"]
+
+    Permission -->|Yes| RBAC["Check database roles"]
+    Permission -->|No| Endpoint["Execute endpoint"]
+
     RBAC -->|Allowed| Endpoint
     RBAC -->|Denied| Forbidden["403 Forbidden"]
 ```
@@ -376,16 +469,15 @@ flowchart TD
 Failed JWT, session or user validation returns
 HTTP 401 before endpoint execution.
 
-Access tokens are therefore not treated as completely
-stateless authentication credentials.
+Access tokens are validated against persistent session
+and account state.
 
-The database-backed session check allows session
-revocation to invalidate subsequent protected requests
-even before their JWT expires.
+This allows session revocation to invalidate subsequent
+protected requests before the JWT expires.
 
-## Session Management
+## 8. Session Management
 
-Refresh session operations are maintained in:
+Location:
 
 ```text
 app/services/session_service.py
@@ -404,26 +496,102 @@ Implemented responsibilities include:
 PostgreSQL stores refresh session information and
 consumed-token history.
 
-Refresh token rotation issues a replacement refresh
-cookie after successful validation.
+### 8.1 Session Creation
 
-Invalid refresh sessions return HTTP 401 and clear
-the refresh cookie.
+Following successful credential verification:
+
+1. Generate a unique session identifier.
+2. Generate a refresh token and its hash.
+3. Create a database refresh session.
+4. Store the refresh token hash.
+5. Commit the transaction.
+6. Generate the JWT access token.
+7. Return the access token and raw refresh token
+   to the API layer.
+
+The API layer places the raw refresh token in the
+browser-managed refresh cookie.
+
+### 8.2 Refresh Token Rotation
+
+Refresh operations acquire a PostgreSQL row-level
+lock using `SELECT FOR UPDATE`.
+
+The lock coordinates concurrent refresh operations
+for the same session.
+
+The service:
+
+1. Parses the refresh token.
+2. Retrieves and locks the corresponding session.
+3. Validates the session and refresh secret.
+4. Checks session expiration and account state.
+5. Records the consumed token hash.
+6. Generates a replacement refresh token.
+7. Updates the stored token hash.
+8. Commits the rotation transaction.
+9. Issues a new access token and refresh cookie.
+
+Consumed-token history and the replacement token hash
+are committed within the same transaction.
+
+### 8.3 Refresh Token Reuse Detection
+
+A previously consumed valid refresh token can indicate
+token replay.
+
+When a known consumed token is presented, the service
+revokes the corresponding session.
+
+An unrelated invalid secret does not automatically
+revoke an otherwise valid session.
+
+This distinction prevents an arbitrary invalid secret
+from directly triggering session revocation.
+
+Invalid refresh requests return HTTP 401.
+
+### 8.4 Logout
 
 Logout attempts server-side session revocation and
 clears the browser refresh cookie.
 
-Logout accepts a missing refresh cookie so the
-operation can safely complete without an existing session.
+A missing refresh cookie is accepted so the operation
+can safely complete when no session cookie is available.
+
+A valid refresh token identifies the session to revoke.
+
+Subsequent protected requests are rejected when their
+associated session has been revoked.
+
+### 8.5 Refresh Cookie Configuration
+
+Location:
+
+```text
+app/core/cookies.py
+```
+
+| Attribute | Current configuration |
+|---|---|
+| Name | refresh_token |
+| HttpOnly | true |
+| Secure | true when DEBUG=false |
+| SameSite | Lax |
+| Path | /api/v1/auth |
+| Lifetime | REFRESH_TOKEN_DAYS |
+
+The default refresh token lifetime is seven days.
+
+The default access token lifetime is fifteen minutes.
 
 Login, refresh and logout responses include
 `Cache-Control: no-store`.
 
-Detailed token lifecycle behavior is documented in:
-
+Detailed token lifecycle behavior is documented in
 [Authentication and Session Management](../security/authentication.md).
 
-## Authorization Architecture
+## 9. Authorization Architecture
 
 Location:
 
@@ -434,7 +602,7 @@ app/api/authorization.py
 Backend authorization is implemented using FastAPI
 dependencies.
 
-### Supported Roles
+### 9.1 Supported Roles
 
 | Role | Responsibility |
 |---|---|
@@ -446,10 +614,10 @@ Backend role names use uppercase values.
 The Angular authentication store normalizes role names
 to lowercase for frontend navigation and guard checks.
 
-Frontend role normalization does not change backend
+Frontend normalization does not change backend
 authorization rules.
 
-### Authorization Dependencies
+### 9.2 Authorization Dependencies
 
 | Dependency | Responsibility |
 |---|---|
@@ -458,16 +626,17 @@ authorization rules.
 | require_admin | Require the ADMIN role |
 | require_user | Require USER or ADMIN |
 
-Authorization is based on roles retrieved from the
-database rather than trusting role values supplied
-by the frontend.
+Authorization decisions use roles retrieved from
+the database.
+
+Role values supplied by the frontend are untrusted.
 
 Unauthenticated requests return HTTP 401.
 
 Authenticated users with insufficient permissions
 receive HTTP 403.
 
-### Administration Router
+### 9.3 Administration Router
 
 The administration router applies `require_admin`
 at the router level.
@@ -477,12 +646,26 @@ This protects both current administration endpoints.
 All Angular administration features depend on these
 server-side access controls.
 
-Frontend navigation visibility and route guards do not
-replace backend authorization.
+Frontend navigation visibility and route guards provide
+an additional client-side access-control layer.
 
-## Administration Endpoints
+### 9.4 Role Revocation
 
-### Admin User Listing
+Protected administration requests retrieve current
+database role assignments.
+
+Removing the ADMIN role prevents subsequent requests
+from accessing protected administration endpoints.
+
+Previously issued access tokens do not independently
+grant administrative permissions.
+
+Backend regression tests verify role revocation and
+rejection of forged role information.
+
+## 10. Administration Endpoints
+
+### 10.1 Admin User Listing
 
 Endpoint:
 
@@ -490,7 +673,7 @@ Endpoint:
 GET /api/v1/admin/users
 ```
 
-Required role: ADMIN
+Required role is ADMIN.
 
 Supported query parameters:
 
@@ -522,13 +705,13 @@ Example response:
 ]
 ```
 
-The endpoint returns only the fields defined in
+The endpoint returns only fields defined in
 AdminUserResponse.
 
-Password hashes, refresh tokens and internal session
-records are not included.
+Password hashes, refresh token secrets and internal
+session records are excluded.
 
-### Frontend Pagination Integration
+### 10.2 Frontend Pagination Integration
 
 The Angular administration users page displays
 20 records per page.
@@ -536,11 +719,11 @@ The Angular administration users page displays
 It requests up to 21 records to determine whether
 another page is available.
 
-The current endpoint does not return a total
-record count or pagination metadata.
+The current endpoint does not return a total record
+count or pagination metadata.
 
-Email search and account status filtering currently
-operate on the frontend's loaded page.
+Email search and account status filtering operate
+on the frontend's loaded page.
 
 Server-side search and filtering are outside the
 current API implementation.
@@ -549,7 +732,7 @@ Offset pagination is suitable for the current project
 scope. Concurrent database changes may affect page
 consistency between separate requests.
 
-### Admin Statistics
+### 10.3 Admin Statistics
 
 Endpoint:
 
@@ -557,7 +740,7 @@ Endpoint:
 GET /api/v1/admin/stats
 ```
 
-Required role: ADMIN
+Required role is ADMIN.
 
 Example response:
 
@@ -577,14 +760,15 @@ The statistics are calculated using SQL aggregate queries.
 | active_users | Accounts marked as active |
 | admin_users | Distinct users assigned the ADMIN role |
 
-The administrator count includes users assigned the
-ADMIN role regardless of their active account status.
+The administrator count includes users assigned
+the ADMIN role regardless of account activation status.
 
-The three counts are calculated separately and are not
-guaranteed to represent a single atomic snapshot during
-concurrent database updates.
+The three counts are calculated separately.
 
-### Administration Scope
+They are not guaranteed to represent a single atomic
+snapshot during concurrent database updates.
+
+### 10.4 Administration Scope
 
 Current administration endpoints are read-only.
 
@@ -597,27 +781,44 @@ v1 administration API scope:
 - Changing account activation status.
 - Assigning or removing roles.
 
-## Request Security
+Detailed administration page integration and acceptance
+testing remains scheduled for Step 23.
 
-### Password Security
+## 11. Request Security
+
+### 11.1 Password Security
 
 Passwords are protected using Argon2id hashing.
 
-Stored password hashes must never be included in
-public API responses or application logs.
+Password hashing and verification are centralized in:
 
-### Token Security
+```text
+app/core/security.py
+```
 
-The backend issues short-lived JWT access tokens and
-maintains database-backed refresh sessions.
+Stored password hashes must never be included in public
+API responses or application logs.
+
+Password verification for unknown accounts uses the
+dummy hash maintained by the session service.
+
+### 11.2 Token Security
+
+The backend issues short-lived JWT access tokens
+and maintains database-backed refresh sessions.
+
+Access token validation includes signature verification
+and configured issuer, audience and expiration checks.
+
+Refresh token hashes are stored in PostgreSQL.
 
 Authentication responses are configured to prevent
 token caching.
 
-Signing keys and authentication configuration must
-be supplied securely through environment configuration.
+Signing keys must be supplied securely through
+environment configuration.
 
-### CSRF Protection
+### 11.3 CSRF Protection
 
 The refresh and logout endpoints enforce CSRF
 validation through `require_csrf`.
@@ -643,9 +844,13 @@ The dependency verifies:
 
 Requests that fail CSRF validation receive HTTP 403.
 
-### CORS Configuration
+### 11.4 CORS Configuration
 
-CORS middleware is configured in app/main.py.
+CORS middleware is configured in:
+
+```text
+app/main.py
+```
 
 Current configuration allows:
 
@@ -658,10 +863,10 @@ Current configuration allows:
 
 Production allowed origins must be configured explicitly.
 
-CORS must not be treated as a replacement for
-authentication, authorization or CSRF protection.
+CORS operates alongside authentication, authorization
+and CSRF protection.
 
-### Rate Limiting
+### 11.5 Rate Limiting
 
 Redis-backed rate limiting is currently applied to:
 
@@ -670,13 +875,18 @@ Redis-backed rate limiting is currently applied to:
 
 Rate-limit counters are temporary infrastructure data.
 
-Redis is not currently used as the authoritative
-authentication session store.
+Counter updates and expiration are coordinated through
+an atomic Redis operation.
 
-Additional endpoint-specific limits and Redis failure
-behavior should be reviewed during security verification.
+Requests exceeding the configured rate limit receive
+HTTP 429.
 
-## Database Architecture
+The response includes Retry-After information.
+
+Redis availability and endpoint-specific rate limits
+require final security and deployment verification.
+
+## 12. Database Architecture
 
 Persistent entities include:
 
@@ -685,24 +895,90 @@ Persistent entities include:
 | Users | Account identity and password hashes |
 | Roles | Supported authorization roles |
 | User Roles | User-to-role associations |
-| Refresh Tokens | Authentication sessions |
-| Refresh Token History | Consumed token and replay detection history |
+| Refresh Sessions | Authentication session lifecycle |
+| Refresh Token History | Consumed-token history and replay detection |
 
-SQLAlchemy manages database access.
+SQLAlchemy manages database access and transactions.
 
 Alembic manages schema migrations.
 
-The default roles must be seeded before registration
+Default roles must be seeded before registration
 workflows are used.
 
 Database credentials are supplied through environment
-variables.
+configuration.
 
-Detailed schema documentation is maintained in:
-
+Detailed schema documentation is maintained in
 [Database Design](../database/database-design.md).
 
-## Infrastructure
+The Phase A backend corrections did not introduce
+new database schema requirements.
+
+## 13. Configuration and Dependencies
+
+### 13.1 Environment Configuration
+
+Location:
+
+```text
+app/core/config.py
+```
+
+Application configuration is managed using
+Pydantic settings.
+
+Important configuration variables include:
+
+| Variable | Purpose |
+|---|---|
+| DEBUG | Development behavior and Secure cookie configuration |
+| POSTGRES_USER | Database username |
+| POSTGRES_PASSWORD | Database password |
+| POSTGRES_DB | Database name |
+| DB_HOST | Database host |
+| DB_PORT | Database port |
+| REDIS_URL | Redis connection URL |
+| JWT_SECRET_KEY | JWT signing secret |
+| JWT_ALGORITHM | JWT signing algorithm |
+| JWT_ISSUER | Expected token issuer |
+| JWT_AUDIENCE | Expected token audience |
+| ACCESS_TOKEN_MINUTES | Access token lifetime |
+| REFRESH_TOKEN_DAYS | Refresh session lifetime |
+| CSRF_ALLOWED_ORIGINS | Trusted browser origins |
+
+Passwords, connection credentials and JWT signing keys
+must remain outside tracked source files.
+
+Production environment configuration remains pending.
+
+### 13.2 Dependency Corrections
+
+Phase A identified missing runtime dependency
+declarations for PyJWT and Redis.
+
+The dependency correction introduced:
+
+```text
+PyJWT==2.15.1
+redis==7.4.1
+```
+
+These packages support JWT processing and Redis-backed
+rate limiting.
+
+The following checks were performed during development:
+
+- Installation in a clean Python environment.
+- Dependency consistency using pip check.
+- Database migration execution.
+- Database connectivity.
+- Redis connectivity.
+- Backend regression testing.
+
+The complete production dependency and vulnerability
+review remains scheduled for Step 24.
+
+## 14. Infrastructure
 
 Docker Compose currently manages PostgreSQL and Redis.
 
@@ -711,14 +987,14 @@ Docker Compose currently manages PostgreSQL and Redis.
 | PostgreSQL | postgres:17 | 127.0.0.1:5433 | 5432 |
 | Redis | redis:7-alpine | 127.0.0.1:6379 | 6379 |
 
-### PostgreSQL
+### 14.1 PostgreSQL
 
 - Persistent volume: postgres_data.
 - Environment-based database credentials.
 - Database health check using pg_isready.
 - Host access restricted to loopback.
 
-### Redis
+### 14.2 Redis
 
 - Temporary rate-limit counters.
 - Snapshot persistence disabled.
@@ -726,13 +1002,12 @@ Docker Compose currently manages PostgreSQL and Redis.
 - Health check using redis-cli ping.
 - Host access restricted to loopback.
 
-Redis rate-limit counters are lost after a restart
-because persistence is disabled.
+Redis rate-limit counters are lost after a restart.
 
-This behavior should be considered when preparing
-production rate-limiting infrastructure.
+This behavior must be considered during production
+rate-limiting infrastructure preparation.
 
-### Development Architecture
+### 14.3 Development Architecture
 
 ```mermaid
 flowchart TD
@@ -745,11 +1020,11 @@ flowchart TD
 FastAPI and Angular currently run separately from
 the infrastructure containers during development.
 
-Full-stack containerization remains planned.
+Full-stack containerization remains planned for Step 25.
 
-## Local Development
+## 15. Local Development
 
-### Start Infrastructure
+### 15.1 Start Infrastructure
 
 From the repository root:
 
@@ -761,32 +1036,42 @@ docker compose ps
 Configure the required environment variables before
 starting the services.
 
-### Install Backend Dependencies
+Verify that PostgreSQL and Redis are healthy.
 
-From the backend directory, using an activated
-Python virtual environment:
+### 15.2 Install Backend Dependencies
+
+From the backend directory, create and activate a
+Python virtual environment if needed:
+
+```bash
+python -m venv .venv
+source .venv/bin/activate
+```
+
+Install the declared dependencies:
 
 ```bash
 python -m pip install -r requirements.txt
+python -m pip check
 ```
 
-### Database Migrations
+### 15.3 Database Migrations
 
 After configuring the database connection:
 
 ```bash
-alembic upgrade head
+python -m alembic upgrade head
 ```
 
-Ensure required default roles are seeded using
-the existing role-seeding implementation.
+Ensure required default roles are seeded using the
+existing role-seeding implementation.
 
-### Start the Backend
+### 15.4 Start the Backend
 
 From the backend directory:
 
 ```bash
-python -m uvicorn app.main:app --reload
+python -m uvicorn app.main:app --reload --port 8000
 ```
 
 The conventional local development address is:
@@ -795,43 +1080,163 @@ The conventional local development address is:
 http://localhost:8000
 ```
 
-Actual application configuration determines the
-database connection and allowed browser origins.
+Use DEBUG=true for the existing local HTTP
+development configuration.
 
-Never commit actual environment credentials,
-passwords or JWT signing keys.
+Production deployment requires DEBUG=false, HTTPS
+and appropriate trusted-origin configuration.
 
-## Backend Testing
+Never commit actual credentials, passwords or
+JWT signing keys.
 
-The backend uses Pytest and HTTPX.
+## 16. Backend Testing
 
-The previously reported test baseline:
+The backend uses Pytest and FastAPI TestClient.
 
-| Test suite | Passed |
-|---|---:|
-| Registration | 7 |
-| Sessions | 12 |
-| Role-based authorization | 7 |
-| Refresh security | 3 |
-| Rate limiting | 1 |
-| Total | 30 |
+### 16.1 Latest Verification Baseline
 
-To run the backend tests, activate the existing Python
-environment and prepare the test configuration.
+Reported on December 12, 2026.
+
+| Metric | Result |
+|---|---|
+| Test files | 6 |
+| Tests collected | 33 |
+| Tests passed | 33 |
+| Tests failed | 0 |
+| Execution time | 4.04 seconds |
+| Configuration | DEBUG=false |
+
+### 16.2 Test Suites
+
+| Test file | Passed | Responsibility |
+|---|---:|---|
+| test_login_rejection.py | 3 | Credential rejection and password verification |
+| test_rate_limit.py | 1 | Redis-backed rate limiting |
+| test_rbac.py | 7 | Role-based authorization |
+| test_refresh_security.py | 3 | Refresh replay and concurrent refresh |
+| test_registration.py | 7 | Registration and validation |
+| test_sessions.py | 12 | Authentication and session lifecycle |
+| **Total** | **33** | |
+
+### 16.3 Test Infrastructure
+
+Location:
+
+```text
+backend/tests/conftest.py
+```
+
+The test infrastructure uses:
+
+- A dedicated PostgreSQL test database.
+- SQLAlchemy test sessions.
+- Transaction isolation and cleanup.
+- FastAPI dependency overrides.
+- Default role initialization.
+- FastAPI TestClient.
+- Redis for dedicated rate-limit verification.
+
+The test database is named:
+
+```text
+auth_test_db
+```
+
+Test execution must use a disposable test environment.
+
+Never configure tests against production database
+infrastructure.
+
+Rate limiting is overridden for general API tests.
+
+Dedicated rate-limiting tests exercise the Redis-backed
+implementation separately.
+
+### 16.4 HTTPS Test Configuration
+
+Completed during Phase A.2.
+
+The backend TestClient uses:
+
+```python
+with TestClient(
+    app,
+    base_url="https://testserver",
+) as test_client:
+    yield test_client
+```
+
+This enables the client to send Secure refresh cookies
+when DEBUG=false.
+
+The HTTPS base URL simulates secure request transport
+within the test environment.
+
+It does not verify actual TLS certificates,
+production HTTPS termination or browser behavior.
+
+Production cookie settings remain unchanged.
+
+### 16.5 Login Rejection Regression Tests
+
+Three parameterized cases were added in:
+
+```text
+backend/tests/test_login_rejection.py
+```
+
+The cases cover:
+
+- Unknown account.
+- Inactive account.
+- Incorrect password.
+
+The tests observe the real password verification
+function using a wrapping mock.
+
+This verifies the number of password verification calls
+without relying on unstable wall-clock timing assertions.
+
+Each rejected login must:
+
+- Perform exactly one password verification.
+- Use the expected password hash.
+- Return HTTP 401.
+- Return the generic invalid-credential message.
+- Issue no refresh cookie.
+- Create no session.
+
+### 16.6 Running Backend Tests
+
+Activate the Python virtual environment and prepare
+the PostgreSQL test database and Redis configuration.
 
 From the backend directory:
 
 ```bash
-python -m pytest tests/*.py -v
+DEBUG=false python -m pytest tests/ -v
 ```
 
-The final regression run against the release baseline
-remains pending.
+Run login rejection tests independently:
 
-Previously reported results do not guarantee that
-future changes preserve the same behavior.
+```bash
+DEBUG=false python -m pytest tests/test_login_rejection.py -v
+```
 
-## Production Deployment
+### 16.7 Verification Limitations
+
+The latest reported backend regression suite passed.
+
+A final release-candidate regression run remains
+scheduled before v1.0.0.
+
+Automated tests establish the behavior of tested scenarios.
+
+Full-stack integration, real browser behavior,
+production HTTPS and deployment configuration require
+separate verification.
+
+## 17. Production Deployment
 
 The following deployment work remains pending:
 
@@ -843,17 +1248,17 @@ The following deployment work remains pending:
 - Secure secret management.
 - HTTPS termination.
 - Production CORS settings.
-- Secure refresh cookie configuration.
+- Secure refresh cookie verification.
 - Database migration procedure.
 - Health and readiness checks.
 - Backend and frontend CI verification.
 - Production dependency review.
 - Release acceptance testing.
 
-The current development configuration must not be
-assumed to be production-ready.
+The current development configuration has not yet
+been verified for production deployment.
 
-## Security Standards
+## 18. Security Standards
 
 The project uses the following security references:
 
@@ -863,7 +1268,9 @@ The project uses the following security references:
 
 Implemented controls include:
 
-- Password hashing.
+- Argon2id password hashing.
+- Login timing mitigation.
+- Generic invalid-credential responses.
 - Access token validation.
 - Database-backed session validation.
 - Refresh token rotation.
@@ -871,18 +1278,19 @@ Implemented controls include:
 - Server-side authorization.
 - CSRF protection.
 - Trusted-origin validation.
-- Rate limiting.
+- Redis-backed rate limiting.
 - Restricted response schemas.
+- Environment-based secret configuration.
 
-Security controls require verification through automated
-tests, integration testing and security review.
+Security controls require verification through
+automated tests, integration testing and security review.
 
 The implementation does not claim formal OWASP
 compliance or an independent security audit.
 
-## Implementation Status
+## 19. Implementation Status
 
-### Completed Implementation
+### Completed Backend Implementation
 
 - [x] FastAPI application.
 - [x] Versioned REST API.
@@ -909,21 +1317,58 @@ compliance or an independent security audit.
 - [x] Redis-backed rate limiting.
 - [x] Application health endpoint.
 - [x] Database health endpoint.
-- [x] Backend test baseline: 30 reported passing.
+
+### Completed Backend Corrections
+
+- [x] PyJWT dependency declaration.
+- [x] Redis dependency declaration.
+- [x] Clean dependency installation verification.
+- [x] Dependency consistency verification.
+- [x] HTTPS TestClient configuration.
+- [x] Login timing mitigation.
+- [x] Unknown-account regression test.
+- [x] Inactive-account regression test.
+- [x] Incorrect-password regression test.
+- [x] Backend regression suite with DEBUG=false.
+- [x] Backend baseline of 33 reported passing tests.
+- [x] Backend corrections merged through PR #14.
 
 ### Pending Verification and Deployment
 
-- [ ] Final backend regression testing.
+- [ ] Final release-candidate backend regression testing.
 - [ ] Full-stack integration testing.
 - [ ] Authentication lifecycle security verification.
+- [ ] Real browser refresh cookie verification.
 - [ ] Administration API acceptance testing.
+- [ ] Final backend dependency vulnerability review.
 - [ ] Production environment configuration.
 - [ ] Full-stack containerization.
 - [ ] CI/CD verification.
 - [ ] Production deployment validation.
 - [ ] Final v1.0.0 release.
 
-## Related Documentation
+## 20. Current Development Checkpoint
+
+Date: December 12, 2026.
+
+Backend feature implementation and Phase A corrections
+are completed.
+
+The latest development verification baseline contains:
+
+- 33 passing backend tests.
+- 522 passing frontend tests.
+- 555 passing automated tests in total.
+- Successful frontend TypeScript compilation.
+- Successful Angular production build.
+- Zero vulnerabilities reported by the latest npm audit.
+
+Frontend automated verification was merged through PR #15.
+
+The next development phase is Step 23, full-stack
+integration testing, following documentation synchronization.
+
+## 21. Related Documentation
 
 - [Frontend Architecture](frontend-architecture.md)
 - [Database Design](../database/database-design.md)
@@ -931,3 +1376,4 @@ compliance or an independent security audit.
 - [Authorization](../security/authorization.md)
 - [Security Testing](../security/security-testing.md)
 - [Project Roadmap](../../TODO.md)
+- [Project README](../../README.md)

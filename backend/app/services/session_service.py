@@ -1,27 +1,30 @@
-
+import secrets
 import uuid
 from datetime import timedelta
 
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
-
-from app.models.refresh_token_history import (
-    RefreshTokenHistory,
-)
-
-from app.core.tokens import hash_refresh_token
 from app.core.config import settings
-from app.core.security import verify_password
+from app.core.security import hash_password, verify_password
 from app.core.tokens import (
     create_access_token,
     generate_refresh_token,
+    hash_refresh_token,
     parse_refresh_token,
     utc_now,
     verify_refresh_secret,
 )
-from app.models.user import User
 from app.models.refresh_session import RefreshSession
+from app.models.refresh_token_history import RefreshTokenHistory
+from app.models.user import User
+
+
+# Generate once per process to reduce login timing differences
+# between existing and unknown accounts.
+_DUMMY_PASSWORD_HASH = hash_password(
+    secrets.token_urlsafe(32)
+)
 
 
 class InvalidCredentialsError(Exception):
@@ -30,7 +33,6 @@ class InvalidCredentialsError(Exception):
 
 class InvalidSessionError(Exception):
     pass
-
 
 def build_access_token(
     user_id: uuid.UUID,
@@ -58,13 +60,22 @@ def login_user(
         )
     )
 
+    # Perform password verification even for unknown accounts.
+    password_hash = (
+        user.password_hash
+        if user is not None
+        else _DUMMY_PASSWORD_HASH
+    )
+
+    password_valid = verify_password(
+        password,
+        password_hash,
+    )
+
     if (
         user is None
         or not user.is_active
-        or not verify_password(
-            password,
-            user.password_hash,
-        )
+        or not password_valid
     ):
         raise InvalidCredentialsError()
 
@@ -94,7 +105,6 @@ def login_user(
         build_access_token(user.id, session.id),
         raw_token,
     )
-
 
 
 def refresh_user_session(

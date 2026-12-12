@@ -1,123 +1,176 @@
 
 # Angular Frontend Architecture
 
-**Last updated:** December 9, 2026
+**Last updated:** December 12, 2026
 
-**Status:** Angular authentication core, route guards, error pages,
-authentication UI, application layout, user dashboard, profile,
-admin dashboard and admin user listing are implemented.
+**Target application release:** v1.0.0
 
-Frontend feature implementation is completed through PR #9.
-Final automated testing, browser integration testing, security
-verification and production deployment remain pending.
+**Status:** Frontend feature implementation and automated
+verification are completed through PR #15.
 
-## Architecture Principles
+The latest reported verification baseline contains 522
+passing frontend tests across 24 test files.
 
-- Feature-based application architecture.
+TypeScript application and test compilation, Angular
+production build and npm dependency audit completed
+successfully.
+
+Full-stack integration, browser security acceptance
+testing and production deployment remain pending.
+
+## 1. Architecture Principles
+
 - Standalone Angular components.
-- Separation of API communication, state and business logic.
-- Angular Signals for reactive application state.
-- RxJS for asynchronous workflows and request coordination.
-- In-memory access token storage.
-- Browser-managed HttpOnly refresh cookies.
-- Centralized authentication lifecycle management.
-- Lazy-loaded feature pages.
-- Configuration-driven navigation.
+- Feature-based application organization.
+- Separation of concerns.
+- Centralized authentication state.
+- Authentication workflow orchestration through a facade.
+- Typed API request and response contracts.
+- Functional HTTP interceptors and route guards.
+- Angular Signals for reactive state.
+- RxJS for asynchronous operations.
+- Lazy-loaded feature components.
 - Reusable shared UI components.
-- Backend-enforced authentication and authorization.
-- Minimal external dependencies.
+- OnPush change detection.
+- Secure-by-design and defense-in-depth principles.
+- Responsive and accessible user interfaces.
+- Maintainability and automated verification.
+- Minimal unnecessary dependencies.
 
-## Architecture Overview
+## 2. Technology Stack
+
+| Component | Technology | Responsibility |
+|---|---|---|
+| Framework | Angular | Application architecture and UI |
+| Language | TypeScript | Typed application development |
+| State management | Angular Signals | Reactive synchronous state |
+| Async operations | RxJS | HTTP and asynchronous workflows |
+| HTTP client | Angular HttpClient | Backend communication |
+| Routing | Angular Router | Navigation and route protection |
+| Forms | Reactive Forms | Form state and validation |
+| Styling | Tailwind CSS | Responsive application styling |
+| Icons | Shared SVG component | Dependency-free application icons |
+| Testing | Angular Testing Utilities | Services and component verification |
+| Test runner | Vitest | Automated test execution |
+| Test environment | jsdom | Simulated browser environment |
+
+## 3. Architecture Overview
 
 ```mermaid
 flowchart TD
-    UI["Feature Components"] --> Facade["AuthFacade"]
-    UI --> Admin["AdminService"]
+    Pages["Feature Pages"] --> Facade["AuthFacade"]
+    Pages --> AdminService["AdminService"]
+
     Facade --> Store["AuthStore"]
+    Facade --> AuthService["AuthService"]
     Facade --> Lifecycle["AuthLifecycleService"]
-    Facade --> Auth["AuthService"]
-    Facade --> Tab["AuthTabService"]
-    Auth --> HTTP["HTTP Client"]
-    Admin --> HTTP
+    Facade --> Tabs["AuthTabService"]
+
+    AuthService --> HTTP["HttpClient"]
+    AdminService --> HTTP
+
     HTTP --> Interceptors["HTTP Interceptors"]
     Interceptors --> API["FastAPI Backend"]
-    Interceptors --> Refresh["TokenRefreshService"]
-    Refresh --> Auth
-    Refresh --> Store
 ```
 
-Feature components consume reactive authentication state
-and delegate operations to the appropriate services.
+The frontend separates presentation, authentication
+orchestration, state management and backend communication.
 
-Authentication coordination remains centralized rather than
-being duplicated across feature components.
+Feature components consume authentication state through
+AuthFacade where appropriate.
 
-## Project Structure
+Authentication services manage API communication.
+The authentication store maintains reactive session state.
 
-Simplified implemented directory structure:
+The backend remains responsible for enforcing
+authentication and authorization.
+
+## 4. Project Structure
+
+Simplified implemented frontend structure:
 
 ```text
-frontend/src/
-├── environments/
-└── app/
-    ├── core/
-    │   ├── facades/
-    │   │   └── auth.facade.ts
-    │   ├── guards/
-    │   │   ├── auth-ready.ts
-    │   │   ├── auth.guard.ts
-    │   │   ├── guest.guard.ts
-    │   │   └── role.guard.ts
-    │   ├── interceptors/
-    │   │   ├── auth.interceptor.ts
-    │   │   ├── refresh.interceptor.ts
-    │   │   └── errorInterceptor.ts
-    │   ├── models/
-    │   │   ├── admin.model.ts
-    │   │   ├── auth-state.model.ts
-    │   │   ├── auth.model.ts
-    │   │   ├── error.model.ts
-    │   │   └── user.model.ts
-    │   ├── services/
-    │   │   ├── admin.service.ts
-    │   │   ├── auth.service.ts
-    │   │   ├── auth-lifecycle.service.ts
-    │   │   ├── auth-tab.ts
-    │   │   └── token-refresh.ts
-    │   ├── stores/
-    │   │   └── auth.store.ts
-    │   ├── utils/
-    │   │   ├── auth-error.ts
-    │   │   └── return-url.ts
-    │   └── validators/
-    │       └── password-match.validator.ts
-    ├── features/
-    │   ├── auth/
-    │   │   └── pages/
-    │   │       ├── login/
-    │   │       └── register/
-    │   ├── dashboard/
-    │   │   └── pages/dashboard/
-    │   ├── profile/
-    │   │   └── pages/profile/
-    │   └── admin/
-    │       ├── dashboard/
-    │       └── users/
-    ├── shared/
-    │   ├── components/
-    │   ├── config/
-    │   │   └── navigation.config.ts
-    │   ├── models/
-    │   ├── layouts/app-layout/
-    │   └── pages/error-page/
-    ├── app.config.ts
-    └── app.routes.ts
+frontend/
+├── public/
+├── src/
+│   ├── app/
+│   │   ├── core/
+│   │   │   ├── facades/
+│   │   │   │   ├── auth.facade.ts
+│   │   │   │   └── auth.facade.spec.ts
+│   │   │   ├── guards/
+│   │   │   │   ├── auth-ready.ts
+│   │   │   │   ├── auth.guard.ts
+│   │   │   │   ├── guest.guard.ts
+│   │   │   │   ├── role.guard.ts
+│   │   │   │   └── auth-guards.spec.ts
+│   │   │   ├── interceptors/
+│   │   │   │   ├── auth.interceptor.ts
+│   │   │   │   ├── auth.interceptor.spec.ts
+│   │   │   │   ├── refresh.interceptor.ts
+│   │   │   │   ├── refresh.interceptor.spec.ts
+│   │   │   │   ├── errorInterceptor.ts
+│   │   │   │   └── errorInterceptor.spec.ts
+│   │   │   ├── models/
+│   │   │   ├── services/
+│   │   │   │   ├── auth.service.ts
+│   │   │   │   ├── auth.service.spec.ts
+│   │   │   │   ├── admin.service.ts
+│   │   │   │   ├── admin.service.spec.ts
+│   │   │   │   ├── auth-lifecycle.service.ts
+│   │   │   │   ├── auth-lifecycle.service.spec.ts
+│   │   │   │   ├── auth-tab.ts
+│   │   │   │   ├── auth-tab.spec.ts
+│   │   │   │   ├── token-refresh.ts
+│   │   │   │   └── token-refresh.spec.ts
+│   │   │   ├── stores/
+│   │   │   │   ├── auth.store.ts
+│   │   │   │   └── auth.store.spec.ts
+│   │   │   ├── utils/
+│   │   │   │   ├── api-url.util.ts
+│   │   │   │   ├── api-url.util.spec.ts
+│   │   │   │   ├── auth-error.ts
+│   │   │   │   ├── return-url.ts
+│   │   │   │   └── return-url.spec.ts
+│   │   │   └── validators/
+│   │   ├── features/
+│   │   │   ├── auth/
+│   │   │   │   └── pages/
+│   │   │   │       ├── login/
+│   │   │   │       └── register/
+│   │   │   ├── dashboard/
+│   │   │   │   └── pages/dashboard/
+│   │   │   ├── profile/
+│   │   │   │   └── pages/profile/
+│   │   │   └── admin/
+│   │   │       ├── dashboard/
+│   │   │       └── users/
+│   │   ├── shared/
+│   │   │   ├── components/
+│   │   │   │   ├── header/
+│   │   │   │   ├── sidebar/
+│   │   │   │   └── icon/
+│   │   │   ├── config/
+│   │   │   ├── layouts/app-layout/
+│   │   │   ├── models/
+│   │   │   └── pages/error-page/
+│   │   ├── app.config.ts
+│   │   ├── app.routes.ts
+│   │   └── app.spec.ts
+│   └── environments/
+├── angular.json
+├── openapi.json
+├── package.json
+├── package-lock.json
+├── tsconfig.json
+├── tsconfig.app.json
+└── tsconfig.spec.json
 ```
 
-Associated templates, styles and test files are omitted
-from this simplified directory tree.
+Component templates, styles and selected supporting files
+are omitted from this simplified structure.
 
-## Architectural Responsibilities
+## 5. Architectural Responsibilities
 
 | Component | Responsibility |
 |---|---|
@@ -129,190 +182,437 @@ from this simplified directory tree.
 | AuthLifecycleService | Lifecycle and session generation coordination |
 | AuthTabService | Cross-tab session coordination |
 | AuthInterceptor | Attach Bearer tokens to eligible requests |
-| RefreshInterceptor | Handle eligible 401 responses and retry once |
+| RefreshInterceptor | Handle eligible HTTP 401 responses and retry once |
 | TokenRefreshService | Coordinate refresh requests and token updates |
-| ErrorInterceptor | Centralized HTTP error handling |
-| Route guards | Frontend authentication and authorization navigation |
+| ErrorInterceptor | Centralized HTTP error propagation and restricted logging |
+| Route guards | Authentication and authorization navigation |
+| API URL utilities | Validate eligible API request destinations |
+| Return URL utility | Validate internal post-login destinations |
 | Feature components | Feature-specific presentation and interaction |
 | Shared components | Reusable layout and UI functionality |
 
-## Authentication State
+## 6. Authentication State
+
+Location:
+
+```text
+src/app/core/stores/auth.store.ts
+```
 
 AuthStore maintains reactive authentication state using
 Angular Signals.
 
-### State Properties
+### 6.1 State Properties
 
 - Access token.
 - Current user.
 - User roles.
 - Authentication status.
 
-### Computed State
+### 6.2 Computed State
 
 - isAuthenticated
 - isAdmin
 - isLoading
 - isInitialized
 
-Authentication requires an authenticated status, a current
-access token and current user information.
+Authentication requires:
 
-Administrator state additionally requires the `admin` role.
+- An authenticated status.
+- A current access token.
+- Current user information.
 
-### Role Normalization
+Administrator state additionally requires the admin role.
+
+### 6.3 Role Normalization
 
 Backend role names are normalized to lowercase when
 initializing or updating the authentication store.
 
-For example:
-
 ```text
-Admin → admin
-User  → user
+USER  → user
+ADMIN → admin
 ```
 
-Frontend navigation and role guards use lowercase role names.
+Frontend navigation and role guards use lowercase
+role names.
 
-This normalization is a frontend consistency mechanism.
-It does not modify backend permissions or grant additional
-authorization.
+Role normalization provides a consistent frontend
+representation of backend role information.
 
-### Token Storage
+Backend permissions are enforced independently.
+
+### 6.4 Token Storage
 
 Access tokens are held in memory.
 
-Authentication tokens are not intentionally persisted in
-localStorage or sessionStorage.
+Authentication tokens are not intentionally persisted
+in localStorage or sessionStorage.
 
-Refresh cookies remain under browser management and are
-not accessed directly by Angular.
+Refresh cookies are managed by the browser and remain
+inaccessible to Angular through ordinary JavaScript
+cookie access.
 
-## Authentication Lifecycle
+Non-sensitive UI preferences and session revision
+identifiers may be persisted locally.
 
-AuthFacade provides the centralized interface for
-authentication operations.
+## 7. Authentication Facade
 
-The authentication lifecycle coordinates:
-
-- Login.
-- Registration.
-- Logout.
-- Session restoration.
-- Access-token refresh.
-- Authentication state transitions.
-- Cross-tab authentication events.
-
-AuthLifecycleService tracks operation state and session
-generations.
-
-Race protection is implemented to prevent stale asynchronous
-responses from overwriting a newer authentication session.
-
-Request timeouts limit indefinite waiting during authentication
-operations.
-
-## Cross-Tab Session Coordination
-
-AuthTabService coordinates authentication operations across
-browser tabs.
-
-The implementation uses:
-
-- Web Locks API for exclusive authentication operations.
-- BroadcastChannel for session-change notifications when available.
-- Browser storage events for detecting session revision changes.
-- A non-sensitive session revision identifier in localStorage.
-- Authentication lifecycle generation checks.
-
-Tokens and user credentials are not stored in the shared
-session revision mechanism.
-
-Exclusive session locking fails when the required Web Locks
-API is unavailable rather than proceeding without coordination.
-
-Browser compatibility, secure-context requirements and
-cross-tab race conditions require acceptance testing before
-production deployment.
-
-## HTTP Interceptor Chain
-
-Interceptors are registered in app.config.ts in the following
-request order:
+Location:
 
 ```text
-ErrorInterceptor
-    → AuthInterceptor
-        → RefreshInterceptor
-            → FastAPI
+src/app/core/facades/auth.facade.ts
+```
+
+AuthFacade provides a centralized interface for
+authentication operations.
+
+Responsibilities include:
+
+- Login orchestration.
+- Registration orchestration.
+- Logout orchestration.
+- Startup session restoration.
+- Authentication state updates.
+- Current-user retrieval.
+- Current-role retrieval.
+- Authentication lifecycle coordination.
+- Cross-tab session coordination.
+
+Feature components consume the facade rather than
+coordinating the complete authentication workflow
+independently.
+
+This keeps authentication operations consistent across
+application features.
+
+## 8. Authentication Lifecycle
+
+Location:
+
+```text
+src/app/core/services/auth-lifecycle.service.ts
+```
+
+AuthLifecycleService tracks authentication operation
+state and session generations.
+
+Lifecycle coordination reduces the risk of asynchronous
+responses from older operations overwriting newer
+authentication state.
+
+Implemented behavior includes:
+
+- Authentication busy-state tracking.
+- Operation generation tracking.
+- Session invalidation.
+- Stale operation detection.
+- Authentication race protection.
+- Coordination with token refresh.
+- Coordination with cross-tab session changes.
+
+Request timeouts limit indefinite waiting during
+supported authentication operations.
+
+The frontend regression suite includes lifecycle
+and authentication race-protection tests.
+
+Real browser race conditions require further full-stack
+integration verification.
+
+## 9. Cross-Tab Session Coordination
+
+Location:
+
+```text
+src/app/core/services/auth-tab.ts
+```
+
+AuthTabService coordinates authentication operations
+across browser tabs.
+
+### 9.1 Browser Mechanisms
+
+| Browser mechanism | Responsibility |
+|---|---|
+| Web Locks API | Exclusive authentication operation coordination |
+| BroadcastChannel | Session-change notifications |
+| Storage events | Session revision synchronization |
+| localStorage | Non-sensitive session revision identifier |
+| AbortController | Lock acquisition timeout |
+
+Current coordination identifiers:
+
+| Identifier | Value |
+|---|---|
+| Web Locks name | auth-practice-session-lock |
+| Broadcast channel | auth-practice-session |
+| Storage revision key | auth-practice-session-revision |
+
+Authentication passwords, access tokens and refresh tokens
+are excluded from the session revision mechanism.
+
+### 9.2 Exclusive Authentication Operations
+
+Operations coordinated through AuthTabService request
+an exclusive browser lock.
+
+The service verifies the current session revision
+after acquiring the lock.
+
+The operation remains under the lock until its
+observable completes or fails.
+
+```mermaid
+flowchart TD
+    Operation["Authentication operation"] --> Lock["Request exclusive lock"]
+    Lock --> Acquired{"Lock acquired?"}
+
+    Acquired -->|Yes| Check["Validate session revision"]
+    Acquired -->|No| Reject["Reject operation"]
+
+    Check --> Current{"Revision current?"}
+    Current -->|Yes| Execute["Execute operation"]
+    Current -->|No| Invalidate["Invalidate local session"]
+
+    Execute --> Release["Release lock after completion"]
+```
+
+Lock acquisition is limited by a 30-second timeout.
+
+When the required Web Locks API is unavailable, the
+coordinated operation fails instead of proceeding
+without its required lock.
+
+### 9.3 Session Revision Synchronization
+
+When an authentication session change is published:
+
+1. Generate a new session revision identifier.
+2. Update the local revision value.
+3. Persist the revision in localStorage.
+4. Publish a session-change notification when
+   BroadcastChannel is available.
+
+Other tabs detect revision changes through broadcast
+notifications or browser storage events.
+
+When a different revision is detected, the service:
+
+- Updates its observed revision.
+- Invalidates the authentication lifecycle.
+- Clears the local authentication session.
+
+Repeated notifications for the same revision do not
+repeat session invalidation.
+
+### 9.4 Lifecycle Cleanup
+
+AuthTabService releases its browser event listeners
+when the service is destroyed.
+
+The broadcast channel is closed during destruction.
+
+### 9.5 Automated Verification
+
+The AuthTabService test suite contains 13 tests
+covering:
+
+- Session revision publication.
+- Broadcast synchronization.
+- Duplicate notification handling.
+- Relevant and unrelated storage events.
+- Storage clearing.
+- Stale session rejection.
+- Exclusive lock acquisition.
+- Operation completion under a lock.
+- Session changes while waiting for a lock.
+- Unavailable Web Locks.
+- Lock acquisition timeout.
+- Error propagation and timer cleanup.
+- Listener and channel cleanup.
+
+These tests simulate browser APIs.
+
+Real multi-tab execution, browser compatibility,
+secure-context requirements and concurrent refresh
+behavior remain part of Step 23.
+
+## 10. HTTP Interceptor Architecture
+
+Interceptors are registered in:
+
+```text
+src/app/app.config.ts
+```
+
+Request order:
+
+```mermaid
+flowchart TD
+    Request["HttpClient request"]
+    Request --> Error["ErrorInterceptor"]
+    Error --> Auth["AuthInterceptor"]
+    Auth --> Refresh["RefreshInterceptor"]
+    Refresh --> API["FastAPI"]
 ```
 
 Responses pass back through the interceptor chain.
 
-### Authentication Interceptor
+### 10.1 Authentication Interceptor
 
-The authentication interceptor attaches the current access
-token to eligible API requests using:
+Location:
+
+```text
+src/app/core/interceptors/auth.interceptor.ts
+```
+
+The authentication interceptor attaches the current
+access token to eligible API requests.
 
 ```http
 Authorization: Bearer <access_token>
 ```
 
-Authentication credentials must not be attached to unrelated
-external destinations.
+API destination validation restricts token attachment
+to supported application API destinations.
 
-### Refresh Interceptor
+Authentication credentials must never be attached
+to unrelated external destinations.
+
+This behavior is covered by authentication interceptor
+and API URL utility tests.
+
+### 10.2 Refresh Interceptor
+
+Location:
+
+```text
+src/app/core/interceptors/refresh.interceptor.ts
+```
 
 Automatic refresh is restricted to explicitly supported
 protected GET requests.
 
-Supported API endpoints include:
+Supported endpoints include:
 
-- `/auth/me`
-- `/users/me/roles`
-- `/admin/users`
-- `/admin/stats`
+- /auth/me
+- /users/me/roles
+- /admin/users
+- /admin/stats
 
 Refresh behavior includes:
 
+- Handling eligible HTTP 401 responses.
 - Shared in-flight refresh requests.
 - Coordinated access-token updates.
-- Handling late 401 responses.
+- Handling late HTTP 401 responses.
 - Retrying eligible requests at most once.
 - Authentication lifecycle generation validation.
-- Cross-tab session validation.
+- Cross-tab session revision validation.
 - Authentication failure handling.
 
-Refresh requests are not blindly retried.
+HTTP 403 responses do not initiate automatic token refresh.
 
-HTTP 403 responses do not initiate token refresh.
+Authentication requests are excluded from unsupported
+automatic refresh and retry behavior.
 
-Login, refresh and logout use credentialed HTTP requests.
-Refresh cookies remain browser-managed.
+### 10.3 TokenRefreshService
 
-### Global Error Interceptor
+Location:
 
-The global error interceptor centralizes HTTP error handling.
+```text
+src/app/core/services/token-refresh.ts
+```
 
-Feature components remain responsible for displaying relevant
-contextual errors.
+This service coordinates access-token refresh requests.
 
-Authentication credentials, access tokens and refresh tokens
-must not be exposed through application logs.
+Multiple eligible requests requiring refresh may
+share the same in-flight refresh operation.
 
-## Application Startup
+The resulting access token is integrated with the
+current authentication state.
+
+Refresh coordination works together with authentication
+lifecycle and cross-tab session checks.
+
+The implementation is covered by dedicated service
+and interceptor tests.
+
+### 10.4 Global Error Interceptor
+
+Location:
+
+```text
+src/app/core/interceptors/errorInterceptor.ts
+```
+
+Responsibilities include:
+
+- Forward successful HTTP requests and responses.
+- Propagate HTTP errors.
+- Propagate unexpected errors.
+- Log limited HTTP error information in development.
+
+Development logging contains:
+
+```typescript
+{
+  method: request.method,
+  status: error.status,
+}
+```
+
+Production mode disables this explicit HTTP error logging.
+
+The interceptor does not include the request URL,
+request body, authorization headers or response
+error details in its explicit log message.
+
+The interceptor does not independently retry failed
+HTTP requests.
+
+Feature components retain responsibility for displaying
+appropriate contextual errors.
+
+The dedicated error interceptor suite contains 26 tests
+covering successful responses, development logging,
+production restrictions, HTTP errors, unexpected errors
+and sensitive information exclusion.
+
+## 11. Application Startup
 
 Application startup initialization is registered using
-Angular's `provideAppInitializer`.
+Angular's provideAppInitializer.
 
-The initializer invokes `AuthFacade.initialize()`.
+The initializer invokes:
 
-During startup, the authentication workflow attempts to
-restore an existing refresh-cookie session and populate
-the authentication store.
+```typescript
+AuthFacade.initialize()
+```
 
-Route guards wait for authentication readiness before making
-navigation decisions.
+During startup, the authentication workflow attempts
+to restore an existing refresh-cookie session.
+
+Successful restoration populates the authentication
+store with the current session, user and roles.
+
+Route guards wait for authentication readiness before
+making navigation decisions.
+
+```mermaid
+flowchart TD
+    Start["Application startup"] --> Init["Initialize AuthFacade"]
+    Init --> Restore["Attempt session restoration"]
+    Restore --> Result{"Session restored?"}
+
+    Result -->|Yes| Authenticated["Authenticated state"]
+    Result -->|No| Anonymous["Unauthenticated state"]
+
+    Authenticated --> Ready["Authentication ready"]
+    Anonymous --> Ready
+    Ready --> Guards["Evaluate route guards"]
+```
 
 Browser acceptance testing remains required for:
 
@@ -321,54 +621,78 @@ Browser acceptance testing remains required for:
 - Revoked sessions.
 - Missing refresh cookies.
 - Unavailable backend services.
-- Concurrent startup and authentication operations.
+- Concurrent startup operations.
+- Startup and logout interactions.
 
-## API Models
+## 12. API Models and Communication
 
-| Model | Properties |
-|---|---|
-| LoginRequest | email, password |
-| UserRegister | email, password |
-| TokenResponse | access_token, expires_in, token_type |
-| UserResponse | id, email, is_active, created_at |
-| UserRolesResponse | user_id, roles |
-| AdminUserResponse | id, email, is_active |
-| AdminStatsResponse | total_users, active_users, admin_users |
-| AdminUsersQuery | limit, offset |
-| LogoutResponse | message |
+The frontend maintains explicit TypeScript API models.
 
-Registration passwords are validated against the configured
-8–128 character length requirement.
+Location:
 
-Backend schema validation remains authoritative.
+```text
+src/app/core/models/
+```
 
-## Route Architecture
+Models represent:
 
-Application routes are declared in app.routes.ts.
+- Authentication requests.
+- Access-token responses.
+- User responses.
+- User-role responses.
+- Authentication state.
+- Administration user responses.
+- Administration statistics.
+- Application error information.
+
+AuthService handles authentication, user and role
+API requests.
+
+AdminService handles administration API requests.
+
+The exported backend API contract is maintained in:
+
+```text
+frontend/openapi.json
+```
+
+API compatibility must be reviewed when backend
+request or response contracts change.
+
+Full-stack API compatibility verification remains
+scheduled for Step 23.
+
+## 13. Route Architecture
+
+Application routes are declared in:
+
+```text
+src/app/app.routes.ts
+```
 
 Feature components are lazy-loaded using loadComponent.
 
-### Route Access
+### 13.1 Route Access
 
 | Route | Access | Guard |
 |---|---|---|
-| `/` | Redirect to dashboard | Destination guard |
-| `/login` | Guest | guestGuard |
-| `/register` | Guest | guestGuard |
-| `/dashboard` | Authenticated | authGuard |
-| `/profile` | Authenticated | authGuard |
-| `/admin` | Administrator | authGuard + roleGuard |
-| `/admin/users` | Administrator | authGuard + roleGuard |
+| / | Redirect to dashboard | Destination guard |
+| /login | Guest | guestGuard |
+| /register | Guest | guestGuard |
+| /dashboard | Authenticated | authGuard |
+| /profile | Authenticated | authGuard |
+| /admin | Administrator | authGuard + roleGuard |
+| /admin/users | Administrator | authGuard + roleGuard |
 | Supported error routes | Public | None |
 | Unknown routes | Public 404 page | None |
 
-### Route Hierarchy
+### 13.2 Route Hierarchy
 
 ```mermaid
 flowchart TD
-    Root["Angular Router"] --> Guest["Guest Routes"]
+    Root["Angular Router"] --> Guest["Guest routes"]
     Root --> Protected["Protected AppLayout"]
-    Root --> Errors["Public Error Pages"]
+    Root --> Errors["Public error pages"]
 
     Guest --> Login["Login"]
     Guest --> Register["Register"]
@@ -383,10 +707,11 @@ flowchart TD
     Admin --> Users["Admin Users"]
 ```
 
-The protected layout applies authGuard to both parent
+The protected layout applies authGuard to parent
 and child navigation.
 
-Administration routes additionally apply roleGuard with:
+Administration routes additionally declare role
+requirements through route data.
 
 ```typescript
 data: {
@@ -394,129 +719,223 @@ data: {
 }
 ```
 
-### Authentication Guard
+### 13.3 Authentication Readiness
 
-Prevents unauthenticated users from accessing protected routes.
-
-Unauthenticated navigation is redirected to the login page.
-
-### Guest Guard
-
-Prevents authenticated users from unnecessarily accessing
-login and registration pages.
-
-### Role Guard
-
-The role guard waits for authentication readiness and checks
-the required roles declared in route data.
-
-- Unauthenticated users are redirected to login.
-- Missing or invalid required-role configuration is denied.
-- Users without a required role are redirected to `/403`.
-- Users satisfying at least one required role may proceed.
-
-Return URLs are subject to the application's internal
-return URL validation.
-
-Frontend guards improve navigation and user experience.
-They do not replace backend authorization.
-
-## Dynamic Error Pages
-
-A reusable standalone ErrorPage component supports
-the following HTTP error codes:
-
-- Client errors: 400, 401, 403, 404, 405, 408,
-  409, 422 and 429.
-- Server errors: 500, 502, 503 and 504.
-
-Error configurations define:
-
-- Page titles.
-- Descriptions.
-- SVG icons.
-- Reusable color themes.
-- Navigation actions.
-
-Error routes are generated dynamically.
-
-Examples:
+Location:
 
 ```text
-/401
-/403
-/404
-/500
+src/app/core/guards/auth-ready.ts
 ```
 
-The component uses Angular Signals, computed state,
-OnPush change detection and Tailwind CSS.
+Guard evaluation waits until:
 
-Unknown routes render the 404 error page.
+- Authentication initialization is completed.
+- Authentication is no longer loading.
+- Authentication is no longer busy.
 
-Feature-level errors, authentication failures and form
-validation errors are handled contextually rather than
-automatically redirecting to full-page errors.
+This reduces premature navigation decisions during
+session restoration and authentication operations.
 
-## Application Layout and Navigation
+### 13.4 Authentication Guard
 
-The authenticated application uses a reusable AppLayout
-component containing:
+The authentication guard protects routes requiring
+an authenticated session.
 
-- Responsive sidebar.
-- Application header.
-- Account dropdown.
-- Inline footer.
-- Child router outlet.
+Unauthenticated users are redirected to login.
 
-### Shared Component Responsibilities
+The requested route is preserved as a return URL
+for subsequent validation.
+
+### 13.5 Guest Guard
+
+The guest guard protects login and registration routes
+from already authenticated users.
+
+Authenticated users are redirected to the dashboard.
+
+### 13.6 Role Guard
+
+The role guard checks required roles declared in
+route configuration after authentication readiness.
+
+Implemented behavior:
+
+- Unauthenticated users are redirected to login.
+- Missing role configuration is rejected.
+- Empty role arrays are rejected.
+- Invalid role configuration is rejected.
+- Users without a required role receive a redirect
+  to the 403 error page.
+- Users satisfying at least one required role may proceed.
+
+The guard uses current frontend role information.
+
+Backend authorization remains independently responsible
+for validating access to protected API resources.
+
+### 13.7 Automated Guard Verification
+
+The guard test suite contains 17 tests.
+
+| Category | Tests |
+|---|---:|
+| Authentication guard | 3 |
+| Guest guard | 3 |
+| Role guard | 8 |
+| Authentication readiness | 3 |
+| Total | 17 |
+
+## 14. Safe Return URL Validation
+
+Location:
+
+```text
+src/app/core/utils/return-url.ts
+```
+
+Post-login navigation uses an explicit internal
+route allowlist.
+
+Allowed destinations:
+
+- /dashboard
+- /profile
+- /admin
+- /admin/users
+
+The default destination is:
+
+```text
+/dashboard
+```
+
+Missing or non-allowlisted values use the default
+destination.
+
+The current implementation rejects:
+
+- External HTTP and HTTPS URLs.
+- Protocol-relative URLs.
+- Unsupported URL schemes.
+- Encoded and malformed destinations.
+- Non-allowlisted internal routes.
+- Unexpected query strings.
+- Unexpected fragments.
+
+Return URL validation restricts navigation destinations.
+Access to administration routes remains subject to
+authentication and authorization checks.
+
+The dedicated return URL suite contains 44 tests.
+
+## 15. Dynamic Error Pages
+
+Location:
+
+```text
+src/app/shared/pages/error-page/
+```
+
+A reusable standalone component provides error-specific
+messages, icons, presentation and navigation actions.
+
+Supported error categories:
+
+| Category | HTTP status codes |
+|---|---|
+| Client errors | 400, 401, 403, 404, 405, 408, 409, 422, 429 |
+| Server errors | 500, 502, 503, 504 |
+
+The implementation uses:
+
+- Route data.
+- Angular Signals.
+- Computed state.
+- OnPush change detection.
+- Tailwind CSS.
+- Reusable SVG icons.
+- Lazy-loaded components.
+
+Unknown application routes display the 404 error page.
+
+API failures may be handled contextually within
+feature pages.
+
+The global error interceptor does not automatically
+redirect every HTTP failure to a full-page error route.
+
+Final browser acceptance testing for all supported
+error pages remains pending.
+
+## 16. Application Layout and Navigation
+
+Location:
+
+```text
+src/app/shared/layouts/app-layout/
+```
+
+AppLayout provides the protected application shell.
+
+Implemented responsibilities:
+
+- Authenticated content rendering.
+- Responsive navigation.
+- Header and sidebar coordination.
+- Desktop sidebar collapse.
+- Mobile navigation visibility.
+- Dynamic page titles.
+- Logout orchestration.
+- Authentication-state-based navigation.
+- Shared RouterOutlet integration.
+
+### 16.1 Shared Component Responsibilities
 
 | Component | Responsibility |
 |---|---|
-| AppLayout | Responsive layout state, page titles and logout |
-| Sidebar | Role-based navigation and collapse controls |
-| Header | Account information, mobile navigation and logout events |
-| Icon | Reusable dependency-free SVG icons |
-| Navigation configuration | Typed navigation groups, roles and destinations |
-| RouterOutlet | Rendering protected feature pages |
+| AppLayout | Protected layout and navigation orchestration |
+| Header | Page title, account information and logout requests |
+| Sidebar | Role-aware navigation and responsive controls |
+| Icon | Reusable SVG icon rendering |
+| Navigation configuration | Typed navigation groups and destinations |
+| RouterOutlet | Protected feature page rendering |
 | AuthFacade | Authentication and session lifecycle |
 
-### Layout State
+### 16.2 Layout State
 
-AppLayout manages the following reactive state:
+AppLayout maintains reactive state including:
 
-- sidebarOpen: mobile navigation visibility.
-- sidebarCollapsed: desktop collapse preference.
-- isDesktop: current responsive breakpoint.
-- effectiveCollapsed: desktop-only collapsed presentation.
-- pageTitle: active route title.
-- isLoggingOut: logout operation and navigation state.
+- sidebarOpen
+- sidebarCollapsed
+- isDesktop
+- effectiveCollapsed
+- pageTitle
+- isLoggingOut
 
-The desktop sidebar supports expanded and collapsed widths
-of 256px and 72px respectively.
+The expanded desktop sidebar uses a width of 256px.
 
-The mobile sidebar uses its expanded presentation and is
-controlled independently from desktop preferences.
+The collapsed desktop sidebar uses a width of 72px.
 
-The sidebar preference is stored in localStorage.
+Mobile navigation uses the expanded presentation and
+is controlled independently from desktop preferences.
 
-A separate non-sensitive session revision identifier is
-also maintained for cross-tab coordination.
+The sidebar preference is persisted locally.
 
-Authentication tokens are not stored in either mechanism.
+Authentication tokens are excluded from this preference
+mechanism.
 
-### Navigation Configuration
+### 16.3 Navigation Configuration
 
-Navigation groups are declared in:
+Location:
 
 ```text
-shared/config/navigation.config.ts
+src/app/shared/config/navigation.config.ts
 ```
 
 The navigation model supports:
 
-- Navigation labels.
-- Routes.
+- Labels.
+- Route destinations.
 - Icon names.
 - Required roles.
 - Disabled states.
@@ -525,97 +944,189 @@ Current navigation configuration:
 
 | Group | Item | Route | Required role | Enabled |
 |---|---|---|---|---|
-| Workspace | Dashboard | `/dashboard` | None | Yes |
-| Workspace | My Profile | `/profile` | None | Yes |
-| Administration | Overview | `/admin` | admin | Yes |
-| Administration | Users | `/admin/users` | admin | Yes |
+| Workspace | Dashboard | /dashboard | None | Yes |
+| Workspace | My Profile | /profile | None | Yes |
+| Administration | Overview | /admin | admin | Yes |
+| Administration | Users | /admin/users | admin | Yes |
 
-Workspace navigation requires an authenticated session.
+Workspace navigation requires authentication.
 
-Administration navigation is visible only to administrators.
+Administration links are visible only when the current
+frontend authentication state includes the admin role.
 
-Navigation visibility is a presentation concern and does
-not replace route guards or backend authorization.
+Navigation groups react to authentication and role changes.
 
-### Logout
+### 16.4 Logout Workflow
 
 The header emits a logout request to AppLayout.
 
-AppLayout delegates session termination to AuthFacade and
-waits for the logout navigation to complete.
+AppLayout delegates authentication logout to AuthFacade.
 
-If server-side revocation cannot be confirmed, the login
-page displays a dismissible warning.
+The layout:
 
-### Icons
+1. Rejects duplicate logout operations.
+2. Checks authentication lifecycle busy state.
+3. Marks logout as active.
+4. Closes mobile navigation.
+5. Executes the authentication logout workflow.
+6. Navigates to the login page.
+7. Maintains logout state until navigation completes.
+8. Clears the logout state.
 
-A shared SVG Icon component provides:
+When logout fails, the navigation state carries a
+logout failure indicator.
 
-- Type-safe icon names.
-- Configurable sizes.
-- Configurable stroke widths.
-- Reusable visual definitions.
+The login page displays a dismissible warning when
+server-side session revocation cannot be confirmed.
 
-No external Angular icon library is required.
+Navigation cancellation and navigation errors clear
+the logout operation state.
 
-## Authentication UI
+### 16.5 Layout Verification
 
-### Login Page
+The AppLayout test suite contains 15 tests covering:
+
+- Initialization.
+- Successful logout.
+- Logout navigation.
+- Mobile sidebar cleanup.
+- Authentication busy-state protection.
+- Duplicate logout prevention.
+- Pending logout state.
+- Pending navigation state.
+- Logout failure warnings.
+- Navigation errors and cancellation.
+
+Server-side session revocation is independently tested
+by the backend regression suite.
+
+### 16.6 Sidebar Verification
+
+The Sidebar test suite contains 31 tests covering:
+
+- Initialization.
+- Authentication state.
+- Regular user navigation.
+- Administrator navigation.
+- Dynamic role assignment and revocation.
+- Unknown and duplicate roles.
+- Account role labels.
+- User initials.
+- Sidebar interaction events.
+- Collapsed input behavior.
+
+Frontend role changes are simulated in unit tests.
+
+Actual propagation of backend role changes requires
+full-stack integration verification.
+
+## 17. Authentication UI
+
+### 17.1 Login Page
 
 Location:
 
 ```text
-features/auth/pages/login/
+src/app/features/auth/pages/login/
 ```
 
-Responsibilities:
+Route:
 
-- Reactive login form.
+```text
+/login
+```
+
+The login page uses Reactive Forms and Angular Signals.
+
+Implemented behavior:
+
 - Email and password validation.
-- Submission state.
+- Password visibility control.
 - Contextual authentication errors.
-- Safe return URL handling.
-- Navigation after successful authentication.
-
-### Registration Page
-
-Location:
-
-```text
-features/auth/pages/register/
-```
-
-Responsibilities:
-
-- Reactive registration form.
-- Email and password validation.
-- Password confirmation.
-- Password-match validation.
 - Submission state.
-- Contextual API errors.
-- Registration success state.
-- Navigation to login.
+- Authentication loading-state protection.
+- Duplicate submission prevention.
+- Authentication facade integration.
+- Safe return URL validation.
+- Successful login navigation.
+- Password cleanup after successful authentication.
+- Session-change handling.
+- Logout failure warning.
+- Lifecycle-aware subscription cleanup.
 
-Both authentication pages delegate authentication
-operations to AuthFacade.
+The login page test suite contains 35 tests.
 
-## User Dashboard
+The tests verify form validity, credential submission,
+successful authentication, safe redirects, failure
+handling and lifecycle cleanup.
+
+### 17.2 Registration Page
 
 Location:
 
 ```text
-features/dashboard/pages/dashboard/
+src/app/features/auth/pages/register/
 ```
 
-Route: `/dashboard`
+Route:
 
-The dashboard provides an authenticated workspace overview.
+```text
+/register
+```
 
-Implemented information includes:
+Implemented behavior:
+
+- Email validation.
+- Required password validation.
+- Minimum password length of 8 characters.
+- Maximum password length of 128 characters.
+- Password confirmation validation.
+- Password length feedback.
+- Independent password visibility controls.
+- Registration payload preparation.
+- Submission state.
+- Duplicate submission prevention.
+- Authentication busy-state handling.
+- Contextual registration errors.
+- Registration success state.
+- Form cleanup after success.
+- Navigation to login.
+- Lifecycle-aware subscription cleanup.
+
+Password confirmation is used for frontend validation
+and is excluded from the backend registration request.
+
+Password length feedback describes the current password
+length. It does not establish actual password strength.
+
+The registration page test suite contains 47 tests.
+
+The tests cover form boundaries, password confirmation,
+submission handling, successful registration, errors
+and lifecycle cleanup.
+
+## 18. User Dashboard
+
+Location:
+
+```text
+src/app/features/dashboard/pages/dashboard/
+```
+
+Route:
+
+```text
+/dashboard
+```
+
+The dashboard provides an authenticated workspace
+overview.
+
+Displayed information includes:
 
 - Account email.
 - Session status.
-- Account active/inactive status.
+- Account active or inactive status.
 - Account creation date.
 - Assigned roles.
 - Profile quick link.
@@ -626,21 +1137,24 @@ The dashboard reads authentication state from AuthFacade.
 Quick navigation links are derived from the shared
 navigation configuration.
 
-No duplicate user API request is required simply to
-render the current authentication state.
-
 The component uses OnPush change detection, Angular
 Signals and reusable shared icons.
 
-## User Profile
+Final dashboard browser acceptance testing remains pending.
+
+## 19. User Profile
 
 Location:
 
 ```text
-features/profile/pages/profile/
+src/app/features/profile/pages/profile/
 ```
 
-Route: `/profile`
+Route:
+
+```text
+/profile
+```
 
 The profile page provides a read-only representation
 of the authenticated user's account.
@@ -650,7 +1164,7 @@ Displayed information includes:
 - User ID.
 - Email address.
 - Account creation date.
-- Account active/inactive status.
+- Account active or inactive status.
 - Assigned roles.
 - Account initials.
 
@@ -659,20 +1173,27 @@ User information is obtained through AuthFacade.
 Profile editing, password changes and account deletion
 are outside the current v1 scope.
 
-## Administration Dashboard
+Final profile acceptance testing remains pending.
+
+## 20. Administration Dashboard
 
 Location:
 
 ```text
-features/admin/dashboard/
+src/app/features/admin/dashboard/
 ```
 
-Route: `/admin`
+Route:
 
-Required role: `admin`
+```text
+/admin
+```
 
-The administration dashboard retrieves statistics through
-AdminService.
+Required role:
+
+```text
+admin
+```
 
 Backend endpoint:
 
@@ -680,19 +1201,22 @@ Backend endpoint:
 GET /api/v1/admin/stats
 ```
 
-Displayed statistics include:
+The administration dashboard retrieves statistics
+through AdminService.
+
+Displayed statistics:
 
 - Total users.
 - Active users.
 - Administrator users.
 
-### Component State
+### 20.1 Component State
 
 - stats: current statistics or null.
 - isLoading: request loading state.
 - error: contextual request error.
 
-The component implements:
+Implemented behavior:
 
 - Administrator-state checks.
 - Duplicate request prevention while loading.
@@ -704,22 +1228,30 @@ The component implements:
 Statistics are displayed only when the current frontend
 state still indicates administrator access.
 
-The backend independently enforces administrator permissions.
+Backend permissions remain independently enforced.
 
-## Administration Users
+Detailed administration dashboard behavior will be
+verified during Step 23.
+
+## 21. Administration Users
 
 Location:
 
 ```text
-features/admin/users/
+src/app/features/admin/users/
 ```
 
-Route: `/admin/users`
+Route:
 
-Required role: `admin`
+```text
+/admin/users
+```
 
-The administration users page provides read-only access
-to registered application users.
+Required role:
+
+```text
+admin
+```
 
 Backend endpoint:
 
@@ -727,20 +1259,22 @@ Backend endpoint:
 GET /api/v1/admin/users
 ```
 
-### User Information
+The administration users page provides read-only access
+to registered users.
+
+### 21.1 Displayed Information
 
 - User email.
-- Account active/inactive status.
+- Account active or inactive status.
 
-### Pagination
+### 21.2 Pagination
 
-Pagination is implemented using the backend's `limit`
-and `offset` parameters.
+Pagination uses backend limit and offset parameters.
 
-The frontend displays 20 users per page.
+The frontend displays 20 records per page.
 
-To determine whether another page exists, the component
-requests one additional record.
+An additional record is requested to determine whether
+another page is available.
 
 Example:
 
@@ -748,14 +1282,13 @@ Example:
 GET /api/v1/admin/users?limit=21&offset=0
 ```
 
-If 21 records are returned:
+When 21 records are returned:
 
-- The first 20 records are displayed.
-- The next-page control becomes available.
+- Display the first 20 records.
+- Enable the next-page navigation control.
+- Exclude the additional record from the current page.
 
-The extra record is not displayed on the current page.
-
-### Filtering
+### 21.3 Filtering
 
 Implemented filters include:
 
@@ -764,13 +1297,12 @@ Implemented filters include:
 - Active accounts.
 - Inactive accounts.
 
-Search and status filtering operate on the currently
-loaded page, not the entire database.
+Filtering and search operate on the loaded page.
 
-Server-side global search and filtering are not
-implemented in the current API.
+Global server-side filtering and search are outside
+the current implementation.
 
-### Component State
+### 21.4 Component State
 
 - users: current page of users.
 - isLoading: loading state.
@@ -780,12 +1312,12 @@ implemented in the current API.
 - search: email search value.
 - status: selected account status.
 
-Computed state provides:
+Computed state includes:
 
 - Current page number.
 - Filtered users.
 
-The component implements:
+Implemented behavior:
 
 - Administrator-state checks.
 - Previous and next page navigation.
@@ -796,80 +1328,392 @@ The component implements:
 - General API failure handling.
 
 User creation, editing, deletion, activation changes
-and role management are outside the current admin UI scope.
+and role management are outside the current v1 scope.
 
-## State Management Strategy
+Detailed administration user listing, pagination
+and filtering acceptance testing remains pending.
+
+## 22. State Management Strategy
 
 The application uses Angular Signals for synchronous
 reactive state and RxJS for asynchronous workflows.
 
-### Application-Level State
+### 22.1 Application-Level State
 
 Centralized authentication state is maintained in AuthStore.
 
 Authentication state is consumed through AuthFacade
 where appropriate.
 
-### Feature-Level State
+Application-level state includes:
+
+- Current user.
+- Current access token.
+- Current roles.
+- Authentication status.
+- Authentication-derived permissions.
+
+### 22.2 Feature-Level State
 
 Feature-specific state remains local to feature components.
 
-Examples:
+Examples include:
 
 - Admin statistics.
-- User listing.
+- User listings.
 - Pagination.
 - Search and filtering.
 - Loading indicators.
+- Form state.
 - Contextual errors.
 
-Feature-local state is not unnecessarily added to
-the global authentication store.
+A separate global NgRx store is unnecessary for the
+current application scope.
 
-A separate global NgRx store is not required for
-the current application scope.
+The existing Signals-based architecture remains suitable
+for v1.0.0.
 
-## Security Boundaries
+## 23. Security Boundaries
 
-The frontend is not a trusted authorization boundary.
+The FastAPI backend is the authoritative authentication
+and authorization boundary.
 
-Security-sensitive operations must be validated by
-the FastAPI backend.
+### 23.1 Frontend Security Responsibilities
 
-Frontend controls include:
-
-- In-memory access tokens.
+- In-memory access-token handling.
 - Browser-managed refresh cookies.
 - Authentication and role guards.
+- Authentication readiness checks.
+- Restricted token attachment destinations.
 - Restricted automatic request retries.
 - Authentication lifecycle coordination.
 - Cross-tab session coordination.
-- Internal return URL validation.
+- Safe internal return URL validation.
 - Contextual error handling.
+- Restricted HTTP error logging.
 - Role-aware navigation.
+- Authentication form validation.
 
-Backend responsibilities include:
+### 23.2 Backend Security Responsibilities
 
 - Credential validation.
-- Password hashing.
-- Token validation.
+- Password hashing and verification.
+- JWT signature and claim validation.
+- Session validation.
+- Refresh token rotation.
+- Refresh token reuse detection.
 - Session revocation.
 - CSRF validation.
+- Trusted-origin validation.
 - Rate limiting.
 - Role-based authorization.
 - Database access control.
 
-Production security configuration and browser behavior
-require additional integration verification.
+Frontend navigation restrictions can be bypassed by
+direct API requests.
+
+Every protected backend endpoint must independently
+validate access permissions.
+
+### 23.3 Security Limitations
+
+- Browser APIs are simulated in frontend unit tests.
+- Real multi-tab behavior requires integration testing.
+- Client-side state may become temporarily outdated
+  after backend role changes.
+- Production cookie and HTTPS configuration remain
+  subject to deployment verification.
+- In-memory access tokens remain exposed to malicious
+  JavaScript executing in the same application context.
+- The current npm audit result applies to the dependency
+  state at the time of execution.
 
 OWASP Top 10, ASVS and the OWASP Cheat Sheet Series
-are used as security reference guidelines.
+serve as security references.
 
 No formal OWASP compliance claim is made.
 
-## Implementation Status
+## 24. Frontend Automated Testing
 
-### Completed Implementation
+Step 22 was completed on December 12, 2026.
+
+The frontend verification changes were merged through
+PR #15.
+
+### 24.1 Testing Technology
+
+- Angular Testing Utilities.
+- Angular TestBed.
+- Vitest.
+- jsdom.
+- RxJS observables and subjects.
+- Mocked dependencies.
+- Simulated browser APIs.
+- Controlled timers.
+
+Tests are maintained alongside their corresponding
+services, utilities and components.
+
+### 24.2 Latest Verification Results
+
+| Metric | Result |
+|---|---|
+| Test files | 24 |
+| Tests passed | 522 |
+| Tests failed | 0 |
+| Execution time | 14.49 seconds |
+| Application TypeScript compilation | Passed |
+| Test TypeScript compilation | Passed |
+| Angular production build | Passed |
+| npm audit | 0 vulnerabilities reported |
+
+These are the reported development verification results
+from December 12, 2026.
+
+### 24.3 Authentication Core Test Files
+
+| Test file | Responsibility |
+|---|---|
+| auth.store.spec.ts | Authentication state and role normalization |
+| auth.service.spec.ts | Authentication API communication |
+| admin.service.spec.ts | Administration API communication |
+| auth.facade.spec.ts | Authentication orchestration |
+| auth-lifecycle.service.spec.ts | Authentication lifecycle coordination |
+| token-refresh.spec.ts | Refresh request coordination |
+| auth-tab.spec.ts | Cross-tab session coordination |
+| auth.interceptor.spec.ts | Token attachment |
+| refresh.interceptor.spec.ts | Automatic refresh and retries |
+| api-url.util.spec.ts | API destination validation |
+| auth-guards.spec.ts | Authentication and authorization guards |
+| return-url.spec.ts | Safe internal return URLs |
+| errorInterceptor.spec.ts | HTTP error propagation and logging |
+
+### 24.4 Feature and Shared Component Tests
+
+| Component | Test file |
+|---|---|
+| Application | app.spec.ts |
+| Login | login.spec.ts |
+| Registration | register.spec.ts |
+| User dashboard | dashboard.spec.ts |
+| User profile | profile.spec.ts |
+| Administration dashboard | dashboard.spec.ts |
+| Administration users | users.spec.ts |
+| AppLayout | app-layout.spec.ts |
+| Header | header.spec.ts |
+| Sidebar | sidebar.spec.ts |
+| Icon | icon.spec.ts |
+
+The two dashboard specification files are located in
+their respective feature directories.
+
+### 24.5 Step 22 Test Expansion
+
+| Verification area | Tests in updated suite | Net new tests |
+|---|---:|---:|
+| AuthTabService | 13 | 13 |
+| Route guards | 17 | 17 |
+| Safe return URL | 44 | 44 |
+| Global error interceptor | 26 | 26 |
+| Login behavior | 35 | 34 |
+| Registration behavior | 47 | 46 |
+| Logout behavior | 15 | 14 |
+| Role-based sidebar | 31 | 30 |
+| Total | 228 | 224 |
+
+The difference between suite totals and net new tests
+results from replacing four existing component creation
+tests.
+
+### 24.6 Test Progress
+
+| Verification stage | Passing tests |
+|---|---:|
+| Initial baseline | 298 |
+| Cross-tab coordination | 311 |
+| Route guards | 328 |
+| Safe return URL | 372 |
+| Global error interceptor | 398 |
+| Login behavior | 432 |
+| Registration behavior | 478 |
+| Logout behavior | 492 |
+| Role-based navigation | 522 |
+
+Net increase: 224 frontend tests.
+
+### 24.7 Running Frontend Tests
+
+From the frontend directory:
+
+```bash
+npm test -- --watch=false
+```
+
+Run a specific test suite:
+
+```bash
+npm test -- --watch=false \
+  --include=src/app/core/services/auth-tab.spec.ts
+```
+
+The isolated frontend unit tests do not require running
+backend infrastructure.
+
+### 24.8 TypeScript Verification
+
+Application compilation:
+
+```bash
+npx tsc --noEmit -p tsconfig.app.json
+```
+
+Test compilation:
+
+```bash
+npx tsc --noEmit -p tsconfig.spec.json
+```
+
+Both checks passed in the December 12 verification run.
+
+### 24.9 Dependency Audit
+
+```bash
+npm audit
+```
+
+The December 12 audit reported:
+
+```text
+found 0 vulnerabilities
+```
+
+This result does not establish complete application
+security.
+
+Final dependency and application security review
+remains scheduled for Step 24.
+
+### 24.10 Verification Limitations
+
+The automated test baseline covers specified service,
+utility and component behavior.
+
+Some dashboard, profile and administration component
+tests remain basic creation tests.
+
+Detailed administration page behavior has been assigned
+to Step 23 integration and acceptance testing.
+
+Real browser cookie handling, cross-tab coordination,
+responsive navigation and production deployment require
+separate acceptance verification.
+
+## 25. Production Build
+
+Run from the frontend directory:
+
+```bash
+npm run build -- --configuration production
+```
+
+### 25.1 Latest Production Build
+
+Reported on December 12, 2026.
+
+| Initial bundle | Raw size | Estimated transfer size |
+|---|---:|---:|
+| Main JavaScript | 303.69 kB | 82.07 kB |
+| Styles | 26.43 kB | 4.98 kB |
+| Total | 330.12 kB | 87.05 kB |
+
+Generation time: 6.801 seconds.
+
+### 25.2 Lazy-Loaded Bundles
+
+| Feature | Raw size | Estimated transfer size |
+|---|---:|---:|
+| Application layout | 18.62 kB | 4.77 kB |
+| Registration | 13.02 kB | 3.77 kB |
+| Login | 10.51 kB | 3.47 kB |
+| Administration users | 6.26 kB | 2.12 kB |
+| Dashboard chunk 1 | 6.14 kB | 1.78 kB |
+| Dashboard chunk 2 | 4.16 kB | 1.46 kB |
+| Profile | 3.81 kB | 1.41 kB |
+| Dynamic error page | 3.75 kB | 1.32 kB |
+
+Shared supporting chunks are omitted from the table.
+
+The successful build establishes that the production
+bundle can be generated.
+
+Actual loading performance, production compression
+and deployed browser behavior remain subject to
+deployment verification.
+
+### 25.3 Build Output
+
+```text
+frontend/dist/frontend/
+```
+
+## 26. Development and Production Configuration
+
+### 26.1 Local Development
+
+Install frontend dependencies from the lockfile:
+
+```bash
+npm ci
+```
+
+Start the Angular development server:
+
+```bash
+npm start
+```
+
+Typical local development endpoints:
+
+| Service | Address |
+|---|---|
+| Angular | http://localhost:4200 |
+| FastAPI | http://localhost:8000 |
+
+The development environment must use the configured
+backend API URL and compatible trusted origins.
+
+### 26.2 Production Environment
+
+The production environment uses the relative API base:
+
+```typescript
+export const environment = {
+  production: true,
+  apiUrl: '/api/v1',
+};
+```
+
+Production deployment is expected to route API requests
+to FastAPI through the selected deployment configuration.
+
+### 26.3 Pending Production Deployment
+
+- Multi-stage frontend Dockerfile.
+- Nginx configuration.
+- Angular client-side routing fallback.
+- Backend API reverse proxy configuration.
+- Production HTTPS configuration.
+- Cache and security header review.
+- Container health checks.
+- Full-stack Docker Compose integration.
+- CI production build verification.
+- Production browser acceptance testing.
+
+Deployment implementation remains scheduled for Step 25.
+
+## 27. Implementation Status
+
+### 27.1 Completed Implementation
 
 - [x] Angular environment configuration.
 - [x] Typed API models and HTTP services.
@@ -886,6 +1730,7 @@ No formal OWASP compliance claim is made.
 - [x] Guest guard.
 - [x] Role guard.
 - [x] Backend role-name normalization.
+- [x] Safe return URL validation.
 - [x] Global error handling.
 - [x] Dynamic error pages.
 - [x] Login page.
@@ -901,34 +1746,86 @@ No formal OWASP compliance claim is made.
 - [x] Page-local search and filtering.
 - [x] Admin route protection.
 
-### Reported Verification
+### 27.2 Completed Automated Verification
 
-- [x] TypeScript compilation on December 7 baseline.
-- [x] Angular production build on December 7 baseline.
-- [x] Successful manual authentication checks reported.
-- [x] Responsive desktop and mobile checks reported.
-- [x] Manual role-based access checks reported.
+- [x] Authentication state tests.
+- [x] Authentication service tests.
+- [x] Administration service tests.
+- [x] Authentication facade tests.
+- [x] Authentication lifecycle tests.
+- [x] Token refresh tests.
+- [x] Authentication interceptor tests.
+- [x] Refresh interceptor tests.
+- [x] API URL validation tests.
+- [x] AuthTabService tests.
+- [x] Authentication, guest and role guard tests.
+- [x] Safe return URL tests.
+- [x] Global error interceptor tests.
+- [x] Login behavior tests.
+- [x] Registration behavior tests.
+- [x] Logout behavior tests.
+- [x] Role-based sidebar tests.
+- [x] Application TypeScript compilation.
+- [x] Test TypeScript compilation.
+- [x] Complete frontend regression suite.
+- [x] Angular production build.
+- [x] npm dependency audit.
+- [x] Frontend verification merged through PR #15.
 
-### Pending Verification
+### 27.3 Pending Integration Verification
 
-- [ ] TypeScript compilation against merged PR #9 baseline.
-- [ ] Angular production build against merged PR #9 baseline.
-- [ ] Complete frontend automated test execution.
-- [ ] Authentication and role guard test coverage.
 - [ ] Authentication lifecycle integration testing.
-- [ ] Cross-tab session coordination testing.
-- [ ] Dashboard and profile acceptance testing.
+- [ ] Browser refresh cookie verification.
+- [ ] Real cross-tab session coordination.
+- [ ] Concurrent browser authentication operations.
+- [ ] Dashboard acceptance testing.
+- [ ] Profile acceptance testing.
 - [ ] Admin statistics acceptance testing.
+- [ ] Admin user listing acceptance testing.
 - [ ] Admin pagination and filtering acceptance testing.
 - [ ] Direct API authorization verification.
+- [ ] Backend role-change propagation.
 - [ ] Responsive layout regression testing.
+- [ ] Dynamic error page acceptance testing.
+- [ ] Backend interruption and recovery testing.
+- [ ] Final security verification.
 - [ ] Production deployment verification.
 
-## Related Documentation
+## 28. Current Development Checkpoint
+
+Date: December 12, 2026.
+
+The planned v1 frontend features are implemented.
+
+Step 22 frontend automated verification is completed
+and merged through PR #15.
+
+Current project verification baseline:
+
+- 33 passing backend tests.
+- 522 passing frontend tests.
+- 555 passing automated tests in total.
+- 24 frontend test files.
+- Successful TypeScript application compilation.
+- Successful TypeScript test compilation.
+- Successful Angular production build.
+- Zero vulnerabilities reported by npm audit.
+
+The current development task is documentation
+synchronization.
+
+The next development phase is Step 23, full-stack
+integration testing.
+
+Additional frontend features and unnecessary architecture
+changes are outside the current v1 completion scope.
+
+## 29. Related Documentation
 
 - [Backend Architecture](backend-architecture.md)
+- [Database Design](../database/database-design.md)
 - [Authentication](../security/authentication.md)
 - [Authorization](../security/authorization.md)
 - [Security Testing](../security/security-testing.md)
-- [Database Design](../database/database-design.md)
 - [Project Roadmap](../../TODO.md)
+- [Project README](../../README.md)

@@ -1,57 +1,89 @@
 
 # Role-Based Access Control (RBAC)
 
-**Last updated:** December 9, 2026
+**Last updated:** December 12, 2026
 
-**Target release:** v1.0.0
+**API version:** 0.1.0
 
-**Status:** Backend role-based authorization, Angular role
-guards, role-aware navigation and read-only administration
-features are implemented.
+**Target application release:** v1.0.0
 
-Final authorization regression testing, browser integration
-testing and production security verification remain pending.
+**Status:** Backend and frontend authorization features
+are implemented.
 
-## Overview
+Backend regression verification reported 33 passing tests,
+including seven dedicated RBAC tests.
 
-Auth Practice implements role-based access control using
-standard user and administrator roles.
+Frontend automated verification was completed through PR #15,
+with 522 passing tests across 24 specification files.
 
-The FastAPI backend is the authoritative security boundary.
+Full-stack authorization acceptance testing and production
+security verification remain pending.
 
-The Angular frontend uses authentication state, role information
-and route guards to provide appropriate navigation and
-presentation.
+## 1. Overview
 
-Frontend authorization controls do not replace backend
-authorization enforcement.
+Auth Practice implements role-based access control to
+restrict application functionality according to authenticated
+user permissions.
 
-## Authorization Principles
+The authorization architecture includes:
+
+- Database-backed role definitions.
+- User-role associations.
+- Default role assignment during registration.
+- Server-side authorization dependencies.
+- Protected administration endpoints.
+- Role-aware frontend authentication state.
+- Authentication and authorization route guards.
+- Role-based navigation.
+- Permission-specific error handling.
+- Automated authorization regression tests.
+
+PostgreSQL maintains authoritative role assignments.
+
+FastAPI enforces access permissions for protected
+backend endpoints.
+
+Angular consumes role information to manage navigation
+and feature presentation.
+
+## 2. Authorization Principles
 
 - Least-privilege access control.
-- Deny access when required authorization is missing.
+- Deny access when required permissions are absent.
 - Server-side authorization enforcement.
-- Database-backed role verification.
+- Database-backed permission validation.
+- Explicit role requirements.
 - Separation of authentication and authorization.
 - Defense in depth.
-- Explicit administrative access requirements.
 - Restricted exposure of sensitive information.
-- No trust in client-supplied authorization state.
+- Consistent authorization error responses.
+- Automated access-control verification.
 
-## Authentication vs. Authorization
+Authorization decisions must use trusted backend state.
+
+Role information supplied by a client must not
+independently grant backend permissions.
+
+## 3. Authentication and Authorization
+
+Authentication establishes the identity and validity
+of an application session.
+
+Authorization determines which operations an
+authenticated account may perform.
 
 | Concept | Responsibility |
 |---|---|
-| Authentication | Verify the current user's identity and session |
-| Authorization | Determine whether the authenticated user may access a resource |
+| Authentication | Validate identity and session |
+| Authorization | Determine permitted operations |
+| RBAC | Associate permissions with assigned roles |
+| Frontend route guards | Control application navigation |
+| Backend dependencies | Enforce protected API access |
 
-Successful authentication does not automatically grant
-administrative permissions.
+An authenticated user may still lack the permissions
+required for a particular protected operation.
 
-Administrative access requires an authenticated session
-and the appropriate backend role.
-
-## Supported Roles
+## 4. Supported Roles
 
 Backend role definitions are maintained in:
 
@@ -59,65 +91,88 @@ Backend role definitions are maintained in:
 backend/app/core/roles.py
 ```
 
-| Backend role | Frontend role | Responsibility |
+The current application supports two roles.
+
+| Backend role | Frontend representation | Responsibility |
 |---|---|---|
-| USER | user | Standard authenticated account |
-| ADMIN | admin | Access administrative resources |
+| USER | user | Standard authenticated workspace access |
+| ADMIN | admin | Access to protected administration features |
 
 Backend role names use uppercase values.
 
-The Angular authentication store normalizes role names
-to lowercase for frontend consistency.
+Frontend role names are normalized to lowercase.
 
 A user may have multiple assigned roles.
 
-The current implementation uses explicit role membership
-rather than a configurable role hierarchy or fine-grained
-permission system.
+The current authorization model permits access when
+the account satisfies at least one explicitly allowed
+role.
 
-## Default Role Assignment
+Role hierarchies and configurable fine-grained permissions
+are outside the current v1 scope.
 
-Newly registered accounts receive the USER role.
+## 5. Default Role Assignment
 
-Registration performs user creation and role assignment
-within the same database transaction.
+Registration assigns the USER role to newly created
+accounts.
 
-The public registration request does not allow users
-to select or assign administrative roles.
+The registration service performs user creation and
+default role assignment within the same database
+transaction.
 
-Default role definitions are initialized through:
+The public registration request does not expose
+administrative role assignment.
+
+### 5.1 Registration Workflow
+
+```mermaid
+flowchart TD
+    Request["Registration request"] --> Validate["Validate account data"]
+    Validate --> User["Create user account"]
+    User --> Role["Assign USER role"]
+    Role --> Commit["Commit transaction"]
+    Commit --> Response["Return user response"]
+```
+
+### 5.2 Role Seeding
+
+Default roles are initialized through:
 
 ```text
 backend/app/db/seed_roles.py
 ```
 
-From the backend directory, after applying the required
+Run from the backend directory after applying
 database migrations:
 
 ```bash
 python -m app.db.seed_roles
 ```
 
-This operation initializes the USER and ADMIN role
-definitions.
+The seed operation initializes USER and ADMIN
+role definitions.
 
-Creating the ADMIN role definition does not automatically
-grant administrator privileges to existing or new users.
+Creating an ADMIN role definition does not grant
+administrative permissions to existing accounts.
 
-Administrative role assignment is performed through
-trusted database administration procedures during development.
+Administrative role assignment must occur through
+an authorized operational process.
 
-A public role-management API is not implemented.
+Public role-management endpoints are outside the
+current v1 scope.
 
-## Database Authorization Model
+## 6. Database Authorization Model
 
-Role information is stored in PostgreSQL.
+The authorization model uses three principal
+database tables.
 
 | Table | Responsibility |
 |---|---|
-| users | User accounts |
+| users | Registered account identity and activation state |
 | roles | Role definitions |
-| user_roles | User-to-role assignments |
+| user_roles | User-to-role associations |
+
+### 6.1 Entity Relationships
 
 ```mermaid
 erDiagram
@@ -141,86 +196,112 @@ erDiagram
     }
 ```
 
-The user_roles table uses a composite primary key
-consisting of user_id and role_id.
+The diagram shows the fields relevant to authorization.
+The complete physical schema is documented separately.
 
-This prevents duplicate role assignments.
+### 6.2 Relationship Integrity
 
-Foreign keys enforce the relationship between users
-and role definitions.
+The user_roles table uses a composite primary key:
+
+```sql
+PRIMARY KEY (user_id, role_id)
+```
+
+This prevents duplicate assignment of the same role
+to the same user.
+
+Foreign keys enforce associations between existing
+users and roles.
+
+Deleting an associated user or role removes its
+corresponding user-role assignments through cascading
+foreign keys.
 
 See [Database Design](../database/database-design.md)
-for the complete physical schema.
+for complete schema information.
 
-## Backend Authorization Architecture
+## 7. Backend Authorization Architecture
 
-Backend authorization is implemented in:
+Implementation:
 
 ```text
 backend/app/api/authorization.py
 ```
 
-Authentication dependencies are implemented in:
+Backend authorization uses FastAPI dependency injection.
 
-```text
-backend/app/api/dependencies.py
-```
-
-### Authorization Dependencies
+### 7.1 Authorization Dependencies
 
 | Dependency | Responsibility |
 |---|---|
-| get_current_user | Validate authentication and current session |
-| get_user_roles | Retrieve assigned roles from PostgreSQL |
+| get_current_user | Validate the caller's identity and session |
+| get_user_roles | Retrieve current database role assignments |
 | require_roles | Require at least one permitted role |
 | require_admin | Require the ADMIN role |
 | require_user | Require USER or ADMIN |
 
-### Authentication Dependency
+### 7.2 Authentication Prerequisite
 
-Before role-based authorization is evaluated,
-get_current_user verifies:
+Role-protected endpoints depend on get_current_user.
+
+The authentication dependency verifies:
 
 - Bearer authentication credentials.
 - JWT signature and required claims.
-- Authentication session ownership.
+- Session existence.
+- Session ownership.
 - Session expiration.
 - Session revocation status.
-- User account existence.
-- User account activation status.
+- User existence.
+- User activation status.
 
-Invalid authentication returns HTTP 401.
+Authorization proceeds only after authentication
+validation succeeds.
 
-### Role Retrieval
+### 7.3 Role Retrieval
 
-The get_user_roles function retrieves role names through
-the user_roles and roles tables.
+The get_user_roles function retrieves current role
+names using the relationship between roles and
+user_roles.
 
-Backend authorization decisions use current role records
-from PostgreSQL.
+The implementation returns a set of role names.
 
-Role information supplied by the frontend is not trusted
-as proof of authorization.
+Role information is retrieved from PostgreSQL
+during authorization.
 
-### Role Requirement Dependency
+This ensures backend permission decisions reflect
+current database role assignments.
 
-The require_roles function creates a reusable FastAPI
+### 7.4 Role Requirement Dependency
+
+The require_roles function creates a reusable
 authorization dependency.
 
-The dependency:
+It accepts one or more permitted RoleName values.
+
+An empty allowed-role configuration raises ValueError.
+
+When the dependency executes, it:
 
 1. Retrieves the authenticated user.
-2. Loads the user's current roles.
-3. Compares those roles with the permitted roles.
-4. Allows the request when at least one permitted role exists.
-5. Rejects the request when no permitted role exists.
+2. Loads the user's current database roles.
+3. Determines whether an allowed role is present.
+4. Returns the authenticated user when permitted.
+5. Raises HTTP 403 when permission is insufficient.
 
-The function rejects an empty permitted-role configuration.
+The permission check uses set intersection.
 
-The current implementation uses any-role matching rather
-than requiring every configured role.
+```python
+if not user_roles.intersection(allowed_roles):
+    raise HTTPException(
+        status_code=status.HTTP_403_FORBIDDEN,
+        detail="Insufficient permissions",
+    )
+```
 
-### Predefined Role Requirements
+### 7.5 Predefined Role Requirements
+
+The application defines:
 
 ```python
 require_admin = require_roles(RoleName.ADMIN)
@@ -231,63 +312,73 @@ require_user = require_roles(
 )
 ```
 
-These dependencies can be reused when implementing
-additional protected API resources.
+The require_user dependency explicitly permits both
+USER and ADMIN.
 
-The current-user endpoints require valid authentication
-through get_current_user and do not explicitly require
-USER or ADMIN membership.
+The require_admin dependency permits ADMIN only.
 
-## Backend Authorization Workflow
+## 8. Backend Authorization Workflow
 
 ```mermaid
 flowchart TD
-    Request["Protected API Request"] --> Auth{"Valid Authentication?"}
+    Request["Protected API request"] --> Auth["Validate authentication"]
 
-    Auth -->|No| Unauthorized["401 Unauthorized"]
-    Auth -->|Yes| Required{"Role Requirement?"}
+    Auth --> Valid{"Valid identity and session?"}
+    Valid -->|No| Unauthorized["HTTP 401"]
+    Valid -->|Yes| Roles["Retrieve database roles"]
 
-    Required -->|No| Endpoint["Execute Endpoint"]
-    Required -->|Yes| Roles["Retrieve Database Roles"]
-
-    Roles --> Match{"Required Role Present?"}
-
-    Match -->|No| Forbidden["403 Forbidden"]
-    Match -->|Yes| Endpoint
+    Roles --> Allowed{"Required role present?"}
+    Allowed -->|No| Forbidden["HTTP 403"]
+    Allowed -->|Yes| Endpoint["Execute protected endpoint"]
 ```
 
-Authentication is evaluated before role-based
-authorization.
+Backend authorization is enforced before protected
+endpoint execution.
 
-A valid access token does not bypass role requirements.
+Frontend navigation state does not determine whether
+the backend authorizes a request.
 
-## Endpoint Authorization Matrix
+## 9. Endpoint Authorization Matrix
 
-| Endpoint | Anonymous | USER | ADMIN |
-|---|---|---|---|
-| POST /api/v1/auth/register | Allowed | Allowed | Allowed |
-| POST /api/v1/auth/login | Allowed | Allowed | Allowed |
-| POST /api/v1/auth/refresh | Session credential | Session credential | Session credential |
-| POST /api/v1/auth/logout | CSRF validation | CSRF validation | CSRF validation |
-| GET /api/v1/auth/me | Denied | Allowed | Allowed |
-| GET /api/v1/users/me/roles | Denied | Allowed | Allowed |
-| GET /api/v1/admin/users | Denied | Denied | Allowed |
-| GET /api/v1/admin/stats | Denied | Denied | Allowed |
+API base path:
 
-Public authentication endpoints remain subject to
-their relevant request validation and rate limits.
+```text
+/api/v1
+```
 
-Refresh requires valid refresh credentials and
-CSRF validation.
+| Method | Endpoint | Required access |
+|---|---|---|
+| POST | /auth/register | Public, rate-limited |
+| POST | /auth/login | Public, rate-limited |
+| POST | /auth/refresh | Valid refresh session and CSRF validation |
+| POST | /auth/logout | CSRF validation and refresh cookie when present |
+| GET | /auth/me | Valid authenticated session |
+| GET | /users/me/roles | Valid authenticated session |
+| GET | /admin/users | ADMIN role |
+| GET | /admin/stats | ADMIN role |
 
-Logout requires CSRF validation and revokes the
-associated session when a valid current refresh
-credential is supplied.
+### 9.1 Protected Endpoint Access
 
-Protected endpoints also require valid, non-revoked
-authentication sessions and active user accounts.
+| Caller | Current user | Current roles | Admin users | Admin statistics |
+|---|---|---|---|---|
+| Anonymous | Denied | Denied | Denied | Denied |
+| Authenticated USER | Allowed | Allowed | Denied | Denied |
+| Authenticated ADMIN | Allowed | Allowed | Allowed | Allowed |
+| Inactive account | Denied | Denied | Denied | Denied |
+| Revoked session | Denied | Denied | Denied | Denied |
 
-## Current User Roles Endpoint
+The matrix describes the intended backend behavior.
+
+An account must maintain a valid authenticated session
+even when it has administrative role assignments.
+
+## 10. Current User Roles Endpoint
+
+Implementation:
+
+```text
+backend/app/api/v1/routes/users.py
+```
 
 Endpoint:
 
@@ -295,41 +386,38 @@ Endpoint:
 GET /api/v1/users/me/roles
 ```
 
-Required access: authenticated user.
+The endpoint requires valid Bearer authentication.
+
+It returns the current user's assigned roles.
 
 Example response:
 
 ```json
 {
   "user_id": "00000000-0000-4000-8000-000000000001",
-  "roles": [
-    "ADMIN",
-    "USER"
-  ]
+  "roles": ["USER", "ADMIN"]
 }
 ```
 
-The response contains the authenticated user's own
-identifier and assigned roles.
+The endpoint provides role information for frontend
+navigation and presentation.
 
-The endpoint retrieves roles from PostgreSQL and
-returns them in sorted order.
+Backend role validation remains independently enforced
+on protected endpoints.
 
-It does not accept an arbitrary target user identifier.
+The client cannot use this response to modify server-side
+role assignments.
 
-Angular consumes this endpoint during authentication
-initialization and session loading.
+## 11. Administration API Authorization
 
-## Administration API Authorization
-
-Administration routes are implemented in:
+Implementation:
 
 ```text
 backend/app/api/v1/routes/admin.py
 ```
 
-The administration router applies the administrator
-authorization dependency at router level.
+The administration router applies require_admin
+at the router level:
 
 ```python
 router = APIRouter(
@@ -339,16 +427,10 @@ router = APIRouter(
 )
 ```
 
-This protects all current endpoints registered under
-the administration router.
+Both implemented administration endpoints therefore
+require administrative authorization.
 
-New endpoints added to this router inherit its
-administrator dependency.
-
-Additional resource-specific authorization requirements
-must still be applied when necessary.
-
-### Admin User Listing
+### 11.1 Admin User Listing
 
 Endpoint:
 
@@ -356,26 +438,48 @@ Endpoint:
 GET /api/v1/admin/users
 ```
 
-Required role: ADMIN.
+Required role:
 
-The endpoint provides read-only access to user accounts.
+```text
+ADMIN
+```
 
-Exposed fields:
+The endpoint provides read-only user information.
 
-- User ID.
-- Email address.
-- Account activation status.
+Supported query parameters:
 
-Password hashes, refresh token hashes and internal
-authentication session records are excluded from the
-response schema.
+| Parameter | Default | Enforced behavior |
+|---|---:|---|
+| limit | 50 | Clamped to the range 1–100 |
+| offset | 0 | Clamped to a non-negative value |
 
-Pagination uses the limit and offset parameters.
+The current implementation clamps numeric parameters
+to their permitted ranges.
 
-The existence of pagination does not change the
-authorization requirement.
+User ordering uses account creation timestamp and
+user ID.
 
-### Admin Statistics
+Example response:
+
+```json
+[
+  {
+    "id": "00000000-0000-4000-8000-000000000001",
+    "email": "user@example.com",
+    "is_active": true
+  }
+]
+```
+
+The response excludes:
+
+- Password hashes.
+- Refresh secrets.
+- Session hashes.
+- Internal session records.
+- JWT signing keys.
+
+### 11.2 Admin Statistics
 
 Endpoint:
 
@@ -383,150 +487,133 @@ Endpoint:
 GET /api/v1/admin/stats
 ```
 
-Required role: ADMIN.
+Required role:
 
-The response contains:
+```text
+ADMIN
+```
 
-- Total registered users.
-- Total active users.
-- Total distinct users assigned the ADMIN role.
+Example response:
+
+```json
+{
+  "total_users": 100,
+  "active_users": 85,
+  "admin_users": 3
+}
+```
+
+| Field | Responsibility |
+|---|---|
+| total_users | Count registered accounts |
+| active_users | Count active accounts |
+| admin_users | Count distinct users assigned ADMIN |
 
 The administrator count includes users assigned
-the ADMIN role regardless of account activation status.
+the ADMIN role regardless of account activation
+status.
 
-### Administration Scope
+Statistics are calculated through separate database
+aggregate queries.
+
+### 11.3 Administration Scope
 
 The current administration API is read-only.
 
-The following operations are not implemented:
+The following operations remain outside v1:
 
 - Administrative user creation.
 - User editing.
 - User deletion.
 - Account activation changes.
+- Account suspension.
 - Role assignment.
 - Role removal.
-- Role creation.
-- Dynamic permission management.
+- Session management for other users.
 
-Read-only administration reduces the number of
-privileged operations exposed in v1.
+## 12. Frontend Authorization Architecture
 
-## Frontend Authorization Architecture
-
-Angular authorization functionality is maintained in:
+Main implementation location:
 
 ```text
-frontend/src/app/core/
+frontend/src/app/
 ```
 
-### Relevant Components
+The Angular frontend consumes authentication state
+and role information to control feature navigation
+and presentation.
+
+### 12.1 Relevant Components
 
 | Component | Responsibility |
 |---|---|
-| AuthStore | Store authentication state and normalized roles |
-| AuthFacade | Expose authentication state and role checks |
+| AuthStore | Maintain user and role state |
+| AuthFacade | Provide centralized authentication state |
 | AuthService | Retrieve current user and role information |
-| AdminService | Access protected administration endpoints |
-| authGuard | Restrict protected routes |
+| AdminService | Administration API communication |
+| authGuard | Protect authenticated routes |
 | guestGuard | Restrict guest-only routes |
-| roleGuard | Require configured frontend roles |
-| Navigation configuration | Define role-aware navigation entries |
+| roleGuard | Enforce frontend route role requirements |
+| AppLayout | Protected application shell |
+| Sidebar | Role-based navigation |
+| Dashboard | Role-aware workspace actions |
+| AdminDashboard | Display authorized administration statistics |
+| AdminUsers | Display authorized user listings |
 
-## Frontend Authorization State
+Backend access controls remain authoritative.
 
-AuthStore maintains the current user's roles as
-part of the authenticated session state.
+## 13. Frontend Authorization State
 
-Computed state includes:
+Implementation:
+
+```text
+frontend/src/app/core/stores/auth.store.ts
+```
+
+AuthStore maintains:
+
+- Access token.
+- Current user.
+- Assigned roles.
+- Authentication status.
+
+Computed authentication state includes:
 
 - isAuthenticated.
 - isAdmin.
-- isInitialized.
 - isLoading.
+- isInitialized.
 
-The isAdmin selector requires:
+Administrator state requires:
 
-- A valid authenticated frontend state.
-- The normalized admin role.
+- A valid local authenticated state.
+- The admin role in the current frontend role state.
 
-The hasRole method requires authenticated state
-and membership in the requested role.
+Feature components consume authorization-derived
+state through AuthFacade where appropriate.
 
-Frontend role state is not authoritative evidence
-of backend permissions.
+Frontend state may become temporarily outdated when
+backend role assignments change.
 
-## Role Name Normalization
+Protected API requests still undergo backend
+authorization validation.
 
-Backend roles are represented using uppercase values.
+## 14. Role Name Normalization
 
-Angular navigation and route configuration use
-lowercase role names.
+Backend role names use uppercase values.
 
-AuthStore normalizes roles when establishing a
-session or updating assigned roles.
+The Angular authentication store normalizes received
+role names to lowercase.
 
-```typescript
-roles: roles.map(role => role.toLowerCase())
-```
-
-Examples:
-
-```text
-USER  → user
-ADMIN → admin
-```
-
-Normalization provides consistent frontend role
-comparison.
-
-It does not modify database records, issue new
-permissions or alter backend authorization decisions.
-
-## Angular Route Guards
-
-Guard implementations are located in:
-
-```text
-frontend/src/app/core/guards/
-```
-
-### Implemented Guards
-
-| Guard | Responsibility |
+| Backend value | Frontend value |
 |---|---|
-| authGuard | Require authenticated state |
-| guestGuard | Restrict guest pages to anonymous users |
-| roleGuard | Require at least one configured role |
-| waitForAuthReady | Wait for authentication readiness |
+| USER | user |
+| ADMIN | admin |
 
-Route guards account for application initialization
-and session restoration before evaluating navigation.
+The frontend role guard and navigation configuration
+use lowercase role requirements.
 
-### Authentication Guard
-
-The authentication guard protects authenticated
-application routes.
-
-Unauthenticated users are redirected to login.
-
-The intended destination may be preserved as a
-return URL, subject to internal URL validation.
-
-### Guest Guard
-
-The guest guard protects login and registration
-routes from unnecessary authenticated access.
-
-Authenticated users are redirected away from
-guest-only authentication pages.
-
-### Role Guard
-
-The role guard reads required roles from Angular
-route data.
-
-Example:
+Example route configuration:
 
 ```typescript
 data: {
@@ -534,126 +621,251 @@ data: {
 }
 ```
 
-The guard verifies that:
+Role normalization improves consistency across
+frontend authorization checks.
 
-- Authentication initialization is complete.
-- The user is authenticated.
-- Required roles are configured.
-- Required role configuration is a non-empty array
-  of strings.
-- The authenticated user has at least one required role.
+It does not alter persisted database roles.
 
-Unauthenticated users are redirected to login.
+Normalization and frontend authentication state are
+covered by the AuthStore verification suite.
 
-Missing, empty or invalid required-role configuration
-results in forbidden navigation.
+## 15. Angular Route Guards
 
-Authenticated users without the required role are
-redirected to:
+Implementation:
+
+```text
+frontend/src/app/core/guards/
+```
+
+### 15.1 Implemented Guards
+
+| File | Responsibility |
+|---|---|
+| auth-ready.ts | Wait for authentication readiness |
+| auth.guard.ts | Protect authenticated routes |
+| guest.guard.ts | Restrict guest-only routes |
+| role.guard.ts | Validate required frontend roles |
+
+### 15.2 Authentication Readiness
+
+The shared waitForAuthReady function waits until:
+
+- Authentication initialization is completed.
+- Authentication is no longer loading.
+- Authentication is no longer busy.
+
+This reduces premature authorization decisions during
+session restoration and authentication operations.
+
+### 15.3 Authentication Guard
+
+The authentication guard permits navigation when
+the current user is authenticated.
+
+Unauthenticated navigation redirects to login.
+
+The requested protected route is preserved through
+a returnUrl query parameter.
+
+The login page validates that return URL before
+using it.
+
+### 15.4 Guest Guard
+
+The guest guard permits unauthenticated access
+to login and registration.
+
+Authenticated users are redirected to the dashboard.
+
+### 15.5 Role Guard
+
+The role guard retrieves required roles from
+the route data.
+
+The guard:
+
+1. Waits for authentication readiness.
+2. Redirects unauthenticated users to login.
+3. Validates the required-role configuration.
+4. Checks whether the user has at least one
+   required role.
+5. Permits or denies navigation.
+
+Missing, empty or malformed role configurations
+are rejected.
+
+Users with insufficient roles are redirected to:
 
 ```text
 /403
 ```
 
-## Frontend Route Access Matrix
-
-Application routes are defined in:
-
-```text
-frontend/src/app/app.routes.ts
-```
-
-| Route | Anonymous | USER | ADMIN |
-|---|---|---|---|
-| /login | Allowed | Redirected | Redirected |
-| /register | Allowed | Redirected | Redirected |
-| /dashboard | Denied | Allowed | Allowed |
-| /profile | Denied | Allowed | Allowed |
-| /admin | Denied | Denied | Allowed |
-| /admin/users | Denied | Denied | Allowed |
-| Public error pages | Allowed | Allowed | Allowed |
-
-The root route redirects to /dashboard.
-
-The protected application layout applies authGuard
-to parent and child navigation.
-
-Administration routes additionally apply roleGuard
-with the admin role requirement.
-
-All current administration routes are implemented
-and enabled.
-
-## Frontend Authorization Workflow
+### 15.6 Role Guard Workflow
 
 ```mermaid
 flowchart TD
-    Route["Protected Route"] --> Ready["Wait for Authentication Readiness"]
-
+    Route["Role-protected route"] --> Ready["Wait for authentication readiness"]
     Ready --> Auth{"Authenticated?"}
 
-    Auth -->|No| Login["Redirect to Login"]
-    Auth -->|Yes| Required{"Role Required?"}
+    Auth -->|No| Login["Redirect to login"]
+    Auth -->|Yes| Config{"Valid role configuration?"}
 
-    Required -->|No| Allow["Allow Navigation"]
-    Required -->|Yes| Match{"Matching Role?"}
+    Config -->|No| Forbidden["Redirect to 403"]
+    Config -->|Yes| Role{"Required role present?"}
 
-    Match -->|Yes| Allow
-    Match -->|No| Forbidden["Redirect to /403"]
+    Role -->|No| Forbidden
+    Role -->|Yes| Allow["Allow navigation"]
 ```
 
-Successful frontend navigation does not guarantee
-that a subsequent backend request will be authorized.
+Frontend route guards control application navigation.
 
-The backend independently evaluates every protected
-administration request.
+Backend dependencies independently enforce permissions
+when the frontend requests protected resources.
 
-## Role-Based Navigation
+## 16. Frontend Route Access Matrix
 
-Navigation configuration is maintained in:
+| Route | Required access | Guard |
+|---|---|---|
+| / | Redirect to dashboard | Destination guard |
+| /login | Guest | guestGuard |
+| /register | Guest | guestGuard |
+| /dashboard | Authenticated | authGuard |
+| /profile | Authenticated | authGuard |
+| /admin | Administrator | authGuard + roleGuard |
+| /admin/users | Administrator | authGuard + roleGuard |
+| Supported error routes | Public | None |
+| Unknown routes | Public 404 page | None |
+
+The protected application layout applies authentication
+requirements to its child routes.
+
+Administration feature routes additionally require
+the admin role.
+
+## 17. Safe Return URL Validation
+
+Implementation:
+
+```text
+frontend/src/app/core/utils/return-url.ts
+```
+
+The login workflow uses an explicit internal
+destination allowlist.
+
+Allowed destinations:
+
+- /dashboard
+- /profile
+- /admin
+- /admin/users
+
+The fallback destination is:
+
+```text
+/dashboard
+```
+
+Rejected destinations include:
+
+- External HTTP and HTTPS URLs.
+- Protocol-relative URLs.
+- Unsupported URL schemes.
+- Encoded and malformed destinations.
+- Non-allowlisted internal routes.
+- Unexpected query parameters.
+- Unexpected fragments.
+
+An allowlisted destination does not independently
+grant permission to access that route.
+
+Administrative return destinations remain subject
+to role guard validation.
+
+The return URL verification suite contains
+44 passing tests.
+
+## 18. Role-Based Navigation
+
+Implementation:
 
 ```text
 frontend/src/app/shared/config/navigation.config.ts
 ```
 
-The configuration defines:
+Sidebar implementation:
 
-- Navigation groups.
-- Labels.
+```text
+frontend/src/app/shared/components/sidebar/
+```
+
+Navigation items support:
+
+- Display labels.
 - Route destinations.
 - Icon names.
 - Required roles.
 - Disabled states.
 
-### Current Navigation Configuration
+### 18.1 Navigation Configuration
 
-| Group | Navigation item | Route | Required role | Enabled |
-|---|---|---|---|---|
-| Workspace | Dashboard | /dashboard | None | Yes |
-| Workspace | My Profile | /profile | None | Yes |
-| Administration | Overview | /admin | admin | Yes |
-| Administration | Users | /admin/users | admin | Yes |
+| Group | Item | Route | Required role |
+|---|---|---|---|
+| Workspace | Dashboard | /dashboard | Authenticated |
+| Workspace | My Profile | /profile | Authenticated |
+| Administration | Overview | /admin | admin |
+| Administration | Users | /admin/users | admin |
 
-Workspace navigation is available to authenticated
-users.
+### 18.2 Navigation Behavior
 
-Administration navigation requires the admin role.
+Unauthenticated users receive no protected sidebar
+navigation groups.
 
-The sidebar derives visible navigation entries from
-the authenticated user's roles.
+Authenticated regular users receive workspace
+navigation.
 
-The dashboard also derives quick navigation links
-from the shared navigation configuration.
+Authenticated administrators receive workspace
+and administration navigation.
 
-Hidden navigation items do not constitute an
-authorization control.
+```mermaid
+flowchart TD
+    State["Authentication state"] --> Auth{"Authenticated?"}
 
-Users must not gain backend access merely by
-discovering or directly entering a hidden route.
+    Auth -->|No| Hidden["Hide protected navigation"]
+    Auth -->|Yes| Workspace["Show workspace navigation"]
 
-## Implemented Administration Features
+    Workspace --> Admin{"Admin role present?"}
+    Admin -->|Yes| AdminLinks["Show administration links"]
+    Admin -->|No| WorkspaceOnly["Keep workspace links"]
+```
 
-### Administration Dashboard
+### 18.3 Dynamic Role Changes
+
+Navigation groups are derived from reactive role state.
+
+When the frontend role state changes:
+
+- Newly available administration links can appear.
+- Administration links can disappear after role removal.
+- Empty navigation groups are removed.
+- Account role labels update.
+
+Duplicate roles do not create duplicate navigation
+items.
+
+Unknown roles do not independently grant administrative
+navigation access.
+
+The sidebar suite contains 31 passing tests.
+
+These tests simulate frontend role-state changes.
+
+Actual synchronization of database role changes to
+browser state remains subject to Step 23.
+
+## 19. Implemented Administration Features
+
+### 19.1 Administration Dashboard
 
 Location:
 
@@ -667,22 +879,27 @@ Route:
 /admin
 ```
 
-The component retrieves administrative statistics
-through AdminService.
+The administration dashboard displays:
 
-It includes:
+- Total users.
+- Active users.
+- Administrator users.
 
-- Administrator-state checks.
-- Loading state.
-- Error state.
-- Request timeout.
+Implemented behavior includes:
+
+- Administrator-state validation.
+- Typed AdminService requests.
+- Loading indicators.
+- Duplicate request prevention.
+- Request timeouts.
 - Lifecycle-aware subscription cleanup.
-- Permission-specific error messages.
+- HTTP 403-specific error handling.
+- Contextual error presentation.
 
-Backend authorization is independently enforced
-by the administration router.
+The backend independently requires ADMIN permission
+for statistics retrieval.
 
-### Administration User Listing
+### 19.2 Administration User Listing
 
 Location:
 
@@ -696,434 +913,739 @@ Route:
 /admin/users
 ```
 
-The component provides:
+Implemented behavior includes:
 
 - Read-only user information.
-- Account activation status.
+- Administrator-state validation.
 - Offset-based pagination.
+- Previous and next page navigation.
 - Page-local email search.
 - Page-local account status filtering.
-- Loading state.
-- Error state.
-- Request timeout.
-- Administrator-state checks.
+- Loading and error states.
+- Request timeouts.
+- Lifecycle-aware subscription cleanup.
 
-Both administration components verify administrator
-state before applying successful API responses.
+The frontend displays 20 users per page.
 
-These checks provide an additional presentation-level
-safeguard but do not replace backend access control.
+It requests one additional record to determine whether
+another page is available.
 
-### User Dashboard and Profile
+Search and account status filtering apply to the
+currently loaded page.
 
-The dashboard and profile routes require valid
-authentication.
+Global database search and server-side filtering remain
+outside the current implementation.
 
-They display information belonging to the current
-authenticated user.
+### 19.3 User Dashboard and Profile
 
-The profile page does not currently allow requests
-for another user's account through an arbitrary
-user identifier.
+Authenticated users can access:
 
-Profile editing and administrative modification
-are outside the current v1 scope.
+- /dashboard
+- /profile
 
-## Authorization Errors
+These pages display information associated with the
+current authenticated account.
 
-### HTTP 401 Unauthorized
+The dashboard includes role-aware administration
+quick links.
 
-HTTP 401 indicates missing or invalid authentication.
+The profile remains read-only.
 
-Examples:
+Final browser acceptance testing for all protected
+workspace and administration pages remains pending.
+
+## 20. Authorization Errors
+
+### 20.1 HTTP 401 Unauthorized
+
+HTTP 401 indicates that valid authentication was
+not established.
+
+Examples include:
 
 - Missing Bearer credentials.
-- Invalid JWT signature.
+- Invalid access token.
 - Expired access token.
-- Invalid session ownership.
-- Revoked authentication session.
-- Expired authentication session.
-- Missing or inactive user account.
+- Missing session.
+- Revoked session.
+- Expired session.
+- Missing user account.
+- Inactive user account.
 
-The backend authentication dependency includes
-a Bearer WWW-Authenticate challenge when returning
-an authentication failure.
+Eligible protected GET requests may initiate
+automatic access token refresh.
 
-Eligible protected GET requests may initiate one
-coordinated refresh and retry through the Angular
-refresh interceptor.
+Automatic retries are limited to supported requests
+and occur at most once.
 
-See [Authentication](authentication.md) for the
-complete refresh behavior.
+### 20.2 HTTP 403 Forbidden
 
-### HTTP 403 Forbidden
+HTTP 403 indicates that the request is forbidden.
 
-HTTP 403 indicates that access has been refused.
+For authenticated role-protected endpoints, this
+commonly means the user lacks a required role.
 
-Examples:
+The backend authorization dependency returns:
 
-- An authenticated user requests an admin endpoint
-  without the ADMIN role.
-- A request fails CSRF validation.
-
-HTTP 403 does not initiate automatic access-token
-refresh.
-
-Refreshing authentication credentials must not be
-used to bypass insufficient authorization.
-
-### Error Presentation
-
-Angular provides a reusable 403 error page at:
-
-```text
-/403
+```json
+{
+  "detail": "Insufficient permissions"
+}
 ```
 
-The role guard redirects denied navigation to
-this route.
+HTTP 403 responses may also originate from failed
+CSRF validation or other request restrictions.
 
-Administration API failures are also handled
-contextually within their feature components.
+HTTP 403 does not initiate automatic access token
+refresh.
 
-A backend 403 response does not automatically
-require a full-page error redirect.
+### 20.3 Error Presentation
 
-## Role Changes and Stale Frontend State
+The frontend provides:
 
-The backend retrieves current role information
-from PostgreSQL during administration authorization.
+- Contextual authentication errors.
+- Contextual administration permission errors.
+- Dynamic error pages.
+- Dedicated HTTP 403 presentation.
+- Restricted development HTTP error logging.
 
-If an administrator's role is removed, subsequent
-role-protected requests should be rejected even
-when their JWT remains valid.
+The role guard redirects insufficient frontend
+permissions to /403.
 
-The current Angular implementation loads role
-information during:
+API permission failures may be displayed directly
+within feature pages.
 
-- Successful login.
-- Startup session restoration.
+The global error interceptor propagates failures
+without automatically redirecting every error to
+a full-page error route.
 
-Automatic access-token refresh updates the access
-token but does not independently reload all user
-roles.
+## 21. Role Changes and Stale Frontend State
 
-Consequently, frontend role state may become stale
-when role assignments change on the server.
+Backend permission checks use current database
+role assignments.
 
-A user may temporarily continue to see administration
-navigation entries after their backend administrative
-permissions have been removed.
+### 21.1 Backend Role Revocation
 
-The backend must still reject unauthorized requests.
+When an authorized database operation removes
+a user's ADMIN role:
 
-An in-flight request that was authorized before a
-role change is not necessarily cancelled by that
-subsequent change.
+- Subsequent protected administration requests
+  fail authorization.
+- Previously issued access tokens do not retain
+  independent administrative permissions.
+- The user receives HTTP 403 when current role
+  requirements are not satisfied.
 
-### Future Synchronization Improvements
+This behavior is covered by the backend role
+revocation regression test.
 
-Possible improvements include:
+### 21.2 Frontend Role State
 
-- Refreshing role state after an authorization failure.
-- Explicit role-state synchronization.
-- Updating permissions when an application session
-  is restored or resumed.
-- Clearing administrative feature data when role
-  changes are detected.
+The frontend maintains role information in memory.
 
-These improvements are not currently implemented.
+A database role change does not automatically
+update every open browser tab immediately.
 
-Final security verification should determine whether
-additional synchronization is required for v1 or
-can be deferred.
+Until role state is refreshed, the frontend may
+temporarily display outdated navigation items.
 
-## Security Boundaries
+The backend continues to enforce current permissions.
 
-The browser is not a trusted authorization boundary.
+### 21.3 Role Change Propagation
 
-A user can potentially manipulate:
+```mermaid
+sequenceDiagram
+    participant UI as Angular
+    participant API as FastAPI
+    participant DB as PostgreSQL
 
-- Browser application state.
-- Client-side JavaScript.
-- Frontend role values.
-- Navigation configuration.
-- Route guard behavior.
-- Direct HTTP requests.
+    UI->>API: Administration request
+    API->>DB: Retrieve current roles
+    DB-->>API: ADMIN role absent
+    API-->>UI: HTTP 403 Forbidden
+    UI->>UI: Display permission error
+```
 
-Such manipulation must never grant access to
-protected backend resources.
+The scenario demonstrates backend permission enforcement
+even when frontend role information is outdated.
 
-### Defense-in-Depth Model
+### 21.4 Future Synchronization Improvements
+
+Possible future improvements include:
+
+- Explicit frontend role-state refresh.
+- Permission-change notifications.
+- Centralized permission refresh after HTTP 403.
+- Administrative role-change event propagation.
+- Server-driven session security notifications.
+
+These improvements are outside the current v1 scope
+unless required to resolve a release-blocking issue.
+
+## 22. Authorization Security Boundaries
+
+The backend is the authoritative access-control boundary.
+
+Every protected API endpoint must independently
+validate authentication and required permissions.
+
+### 22.1 Defense-in-Depth Model
 
 ```mermaid
 flowchart TD
-    UI["Role-Aware Navigation"] --> Guard["Angular Route Guards"]
-
-    Guard --> Request["Authenticated API Request"]
-
-    Request --> Auth["Backend Authentication"]
-
-    Auth --> RBAC["Database-Backed Role Check"]
-
-    RBAC --> Resource["Protected Resource"]
+    User["Application user"] --> UI["Role-based navigation"]
+    UI --> Guard["Angular route guards"]
+    Guard --> API["FastAPI protected endpoint"]
+    API --> Auth["Validate identity and session"]
+    Auth --> RBAC["Validate current database roles"]
+    RBAC --> Data[("Protected application data")]
 ```
 
-| Security layer | Responsibility |
+| Layer | Responsibility |
 |---|---|
-| Navigation visibility | User experience |
-| Angular guards | Navigation restrictions |
-| AuthStore | Local authentication presentation |
-| Backend authentication | Verify identity and session |
-| Backend role dependencies | Enforce actual permissions |
-| Response schemas | Restrict returned data |
-| Database constraints | Preserve relational integrity |
+| Navigation | Display relevant application features |
+| Route guards | Restrict unauthorized navigation |
+| Authentication dependency | Establish current authenticated identity |
+| Authorization dependency | Enforce required roles |
+| Database | Maintain authoritative role and session information |
+| Response schemas | Restrict returned fields |
 
-Only trusted backend enforcement determines whether
-access to protected resources is permitted.
+Each layer contributes to the overall access-control
+architecture.
 
-## Access Control Risks and Limitations
+### 22.2 Direct API Requests
 
-The current implementation addresses role-based
-authorization within the defined v1 scope.
+Users can issue API requests independently of Angular.
 
-The following considerations require continued review.
+Removing administration links from the frontend
+cannot prevent direct requests.
 
-### Broken Access Control
+Backend dependencies must reject requests that do
+not satisfy authentication or authorization requirements.
 
-Protected resources must not be accessible through:
+The backend regression suite includes direct
+administration API access tests.
 
-- Direct API requests without authentication.
-- Valid standard-user access tokens.
-- Manipulated frontend roles.
-- Direct navigation to administrative URLs.
-- Missing role configuration.
-- Revoked or expired sessions.
+### 22.3 Client-Supplied Role Information
 
-### Privilege Escalation
+Role information supplied through request headers,
+request bodies or modified frontend state is untrusted.
 
-Public registration must not permit administrative
-role assignment.
+The backend retrieves permissions from PostgreSQL.
 
-Client-supplied role information must not override
-database-defined role membership.
+The dedicated forged-role regression test verifies
+that forged request role information does not grant
+administrative access.
 
-Administrative role assignment must remain limited
-to trusted procedures until dedicated management
-features are implemented.
+## 23. Access-Control Risks and Limitations
 
-### Object-Level Authorization
+### 23.1 Broken Access Control
 
-The current profile endpoint returns the authenticated
-user's own information.
+Potential risks include:
 
-No general user-detail endpoint accepting arbitrary
-user identifiers is currently implemented.
+- Missing authorization dependencies.
+- Unprotected administration endpoints.
+- Incorrect role requirements.
+- Unauthorized direct API requests.
+- Inconsistent access controls across new endpoints.
 
-Future resource-detail endpoints must enforce
-object-level ownership or explicit administrative
-authorization.
+Every new protected endpoint requires explicit
+authorization review and acceptance testing.
 
-Role checks alone are not sufficient for every
-resource-specific authorization requirement.
+### 23.2 Privilege Escalation
 
-### Sensitive Information Exposure
+Privilege escalation must be prevented through:
 
-Administration responses must exclude:
+- Default USER assignment during registration.
+- Restricted administrative role assignment.
+- Server-side role validation.
+- Untrusted client role handling.
+- Least-privilege database access.
 
-- Password hashes.
-- Refresh token hashes.
-- Raw authentication credentials.
-- JWT signing secrets.
-- Internal session records not required by the feature.
+The current public registration endpoint does not
+allow selection of privileged roles.
 
-User email addresses and account status remain
-personal account information and should be exposed
-only to appropriately authorized callers.
+### 23.3 Object-Level Authorization
 
-### Current Limitations
+The current v1 API provides self-account endpoints
+and read-only administration resources.
 
-- Only USER and ADMIN roles are supported by the
-  current application authorization model.
+Future account-specific resources will require ownership
+checks or explicit permission checks for individual
+objects.
+
+Role validation alone may be insufficient for
+object-level access control.
+
+This must be considered when expanding the application
+beyond the current v1 scope.
+
+### 23.4 Sensitive Information Exposure
+
+Authorization must be combined with restricted
+response schemas.
+
+Administrative endpoints should expose only information
+required for their documented functionality.
+
+Password hashes, refresh secrets and internal session
+records must remain excluded from public responses.
+
+### 23.5 Current Limitations
+
+- Only USER and ADMIN roles are implemented.
 - Fine-grained permissions are not implemented.
-- No administrative role-management API exists.
-- No automatic role-change notification mechanism exists.
-- Frontend role state can become stale.
-- No dedicated access-control audit log is implemented.
-- Final browser authorization testing is pending.
+- Configurable role hierarchies are not implemented.
+- Public role-management endpoints are not implemented.
+- Administrative endpoints are read-only.
+- Frontend role state may temporarily become outdated.
+- Automatic real-time backend role synchronization
+  is not implemented.
+- Browser administration acceptance testing remains pending.
+- Production authorization configuration remains pending.
+- Final security review remains pending.
 
-## Authorization Acceptance Testing
+## 24. Backend Authorization Verification
 
-### Backend Authentication and RBAC
+### 24.1 Dedicated RBAC Test Suite
 
-- [ ] Anonymous requests to /auth/me return 401.
-- [ ] Anonymous requests to /users/me/roles return 401.
-- [ ] Anonymous requests to /admin/users return 401.
-- [ ] Anonymous requests to /admin/stats return 401.
-- [ ] Authenticated USER can retrieve their own profile.
-- [ ] Authenticated USER can retrieve their own roles.
-- [ ] Authenticated USER cannot access admin users.
-- [ ] Authenticated USER cannot access admin statistics.
-- [ ] Authenticated ADMIN can access admin users.
-- [ ] Authenticated ADMIN can access admin statistics.
-- [ ] Both USER and ADMIN roles can coexist on an account.
-- [ ] Newly registered accounts receive the USER role.
-- [ ] Public registration cannot assign ADMIN privileges.
-- [ ] Inactive administrator accounts are rejected.
-- [ ] Revoked administrator sessions are rejected.
-- [ ] Expired administrator sessions are rejected.
+Location:
 
-### Role Change Verification
+```text
+backend/tests/test_rbac.py
+```
 
-- [ ] Removing ADMIN prevents subsequent admin API access.
-- [ ] Previously issued JWTs do not bypass removed roles.
-- [ ] Frontend role manipulation does not affect backend permissions.
-- [ ] Stale frontend role state cannot authorize protected requests.
-- [ ] Role changes during active requests are reviewed.
+Latest reported execution:
 
-### Frontend Route Verification
+December 12, 2026.
 
-- [ ] Guests cannot access /dashboard.
-- [ ] Guests cannot access /profile.
-- [ ] Guests cannot access /admin.
-- [ ] Guests cannot access /admin/users.
-- [ ] Standard users can access their dashboard.
-- [ ] Standard users can access their profile.
-- [ ] Standard users are redirected from /admin to /403.
-- [ ] Standard users are redirected from /admin/users to /403.
-- [ ] Administrators can access both administration routes.
-- [ ] Guards wait for authentication initialization.
-- [ ] Missing role configuration is denied.
-- [ ] Empty role configuration is denied.
-- [ ] Invalid role configuration is denied.
-- [ ] Direct URL navigation respects route permissions.
-- [ ] Return URL validation prevents unsafe redirects.
+| Test | Result |
+|---|---|
+| test_anonymous_admin_access_denied | Passed |
+| test_normal_user_cannot_access_admin | Passed |
+| test_normal_user_can_get_roles | Passed |
+| test_admin_can_list_users | Passed |
+| test_admin_can_get_stats | Passed |
+| test_role_revocation_takes_effect | Passed |
+| test_forged_admin_role_in_request_denied | Passed |
 
-### Navigation and UI Verification
+Total dedicated RBAC tests: 7.
 
-- [ ] Workspace navigation is visible to authenticated users.
-- [ ] Administration navigation is hidden from standard users.
-- [ ] Administration navigation is visible to administrators.
-- [ ] Administrator quick links respect role requirements.
-- [ ] Role normalization works consistently.
-- [ ] Admin components display permission errors correctly.
-- [ ] Protected content is removed after session loss.
-- [ ] Cross-tab account changes clear outdated authentication state.
+### 24.2 Related Backend Verification
 
-### API Response Verification
+Other backend suites provide complementary
+authentication and session verification.
 
-- [ ] Administrative responses exclude password hashes.
-- [ ] Administrative responses exclude refresh token hashes.
-- [ ] Admin user pagination remains protected.
-- [ ] HTTP 403 does not initiate token refresh.
-- [ ] Eligible HTTP 401 responses follow restricted retry behavior.
-- [ ] Failed authorization does not expose protected data.
+| Test area | Passed |
+|---|---:|
+| Login rejection | 3 |
+| Rate limiting | 1 |
+| Role-based authorization | 7 |
+| Refresh security | 3 |
+| Registration | 7 |
+| Session management | 12 |
+| Total | 33 |
 
-These acceptance items require verification against
-the final merged release baseline.
+The backend test configuration uses an HTTPS
+TestClient base URL.
 
-## Implementation Status
+The latest reported backend regression run completed
+with DEBUG=false.
 
-### Backend Implementation
+### 24.3 Running RBAC Tests
+
+From the backend directory, with an isolated test
+database and appropriate configuration:
+
+```bash
+DEBUG=false python -m pytest tests/test_rbac.py -v
+```
+
+Run the complete backend regression suite:
+
+```bash
+DEBUG=false python -m pytest tests/ -v
+```
+
+The December 12 backend regression run reported:
+
+```text
+33 passed in 4.04s
+```
+
+Final release-candidate regression testing remains
+scheduled before v1.0.0.
+
+## 25. Frontend Authorization Verification
+
+Step 22 frontend automated verification was completed
+on December 12, 2026.
+
+The verification changes were merged through PR #15.
+
+### 25.1 Authentication and Role Guard Tests
+
+Location:
+
+```text
+frontend/src/app/core/guards/auth-guards.spec.ts
+```
+
+| Category | Tests |
+|---|---:|
+| Authentication guard | 3 |
+| Guest guard | 3 |
+| Role guard | 8 |
+| Authentication readiness | 3 |
+| Total | 17 |
+
+The suite verifies:
+
+- Authenticated route access.
+- Unauthenticated route rejection.
+- Protected return URL preservation.
+- Guest access to authentication pages.
+- Authenticated guest-route rejection.
+- Required-role acceptance.
+- Insufficient-role rejection.
+- Multiple allowed-role handling.
+- Missing role configuration.
+- Empty role arrays.
+- Invalid role configuration.
+- Authentication readiness.
+
+### 25.2 Role-Based Navigation Tests
+
+Location:
+
+```text
+frontend/src/app/shared/components/sidebar/sidebar.spec.ts
+```
+
+| Category | Tests |
+|---|---:|
+| Initialization | 2 |
+| Authentication state | 3 |
+| Regular user navigation | 7 |
+| Administrator navigation | 5 |
+| Dynamic role changes | 4 |
+| Account information | 7 |
+| Sidebar interactions | 3 |
+| Total | 31 |
+
+The tests verify:
+
+- Hidden navigation for unauthenticated users.
+- Workspace navigation for regular users.
+- Hidden administration links for regular users.
+- Administration navigation for administrators.
+- Dynamic administrative role assignment.
+- Dynamic administrative role revocation.
+- Unknown-role handling.
+- Duplicate-role handling.
+- Account role labels.
+- User initials.
+- Sidebar interactions.
+
+The role-based navigation tests replaced one
+existing component creation test.
+
+Net new sidebar tests: 30.
+
+### 25.3 Safe Return URL Tests
+
+Location:
+
+```text
+frontend/src/app/core/utils/return-url.spec.ts
+```
+
+| Category | Tests |
+|---|---:|
+| Allowed internal routes | 4 |
+| Missing and invalid values | 4 |
+| External URL protection | 8 |
+| Encoded and malformed URLs | 10 |
+| Non-allowlisted internal routes | 12 |
+| Query strings and fragments | 6 |
+| Total | 44 |
+
+### 25.4 Additional Authorization-Related Tests
+
+Additional frontend verification covers:
+
+- Authentication state and role normalization.
+- Authentication facade behavior.
+- Administration API service behavior.
+- Access token attachment.
+- Restricted refresh eligibility.
+- HTTP 403 refresh exclusion.
+- Authentication lifecycle coordination.
+- Cross-tab session coordination.
+- Login navigation.
+- Logout behavior.
+- HTTP error propagation.
+- Restricted HTTP error logging.
+
+Detailed administration page acceptance testing
+remains assigned to Step 23.
+
+### 25.5 Running Authorization Tests
+
+From the frontend directory:
+
+```bash
+npm test -- --watch=false \
+  --include=src/app/core/guards/auth-guards.spec.ts
+```
+
+Run the sidebar suite:
+
+```bash
+npm test -- --watch=false \
+  --include=src/app/shared/components/sidebar/sidebar.spec.ts
+```
+
+Run the return URL suite:
+
+```bash
+npm test -- --watch=false \
+  --include=src/app/core/utils/return-url.spec.ts
+```
+
+Run the complete frontend regression suite:
+
+```bash
+npm test -- --watch=false
+```
+
+### 25.6 Latest Frontend Verification Baseline
+
+| Metric | Result |
+|---|---|
+| Test files | 24 passed |
+| Tests | 522 passed |
+| Failed tests | 0 |
+| Execution time | 14.49 seconds |
+| Application TypeScript compilation | Passed |
+| Test TypeScript compilation | Passed |
+| Angular production build | Passed |
+| npm audit | 0 vulnerabilities reported |
+
+These results were reported on December 12, 2026.
+
+## 26. Authorization Acceptance Testing
+
+### 26.1 Completed Backend Development Verification
+
+- [x] Reject anonymous administration requests.
+- [x] Reject standard-user administration requests.
+- [x] Permit authenticated current-role retrieval.
+- [x] Permit authorized administrator user listing.
+- [x] Permit authorized administrator statistics.
+- [x] Enforce administrative role revocation.
+- [x] Reject forged request role information.
+- [x] Verify backend authentication regression tests.
+- [x] Verify database-backed session revocation.
+- [x] Run backend regression tests with DEBUG=false.
+
+### 26.2 Completed Frontend Automated Verification
+
+- [x] Authentication guard acceptance and rejection.
+- [x] Guest guard acceptance and rejection.
+- [x] Role guard acceptance and rejection.
+- [x] Authentication readiness handling.
+- [x] Missing role configuration rejection.
+- [x] Invalid role configuration rejection.
+- [x] Safe return URL validation.
+- [x] Regular user navigation.
+- [x] Administrator navigation.
+- [x] Unauthenticated navigation restrictions.
+- [x] Dynamic frontend role assignment handling.
+- [x] Dynamic frontend role revocation handling.
+- [x] Unknown-role handling.
+- [x] Duplicate-role handling.
+- [x] Contextual HTTP error propagation.
+- [x] HTTP 403 refresh exclusion.
+- [x] Complete frontend regression suite.
+- [x] TypeScript application compilation.
+- [x] TypeScript test compilation.
+- [x] Angular production build.
+
+### 26.3 Pending Full-StackAuthorization Verification
+
+- [ ] Verify actual browser guest-route restrictions.
+- [ ] Verify authenticated workspace access.
+- [ ] Verify regular-user administration route rejection.
+- [ ] Verify administrator route access.
+- [ ] Verify direct protected URL navigation.
+- [ ] Verify direct unauthorized API requests.
+- [ ] Verify actual database role revocation.
+- [ ] Verify stale frontend role-state behavior.
+- [ ] Verify role changes across browser sessions.
+- [ ] Verify administration statistics rendering.
+- [ ] Verify administration user listing.
+- [ ] Verify administration pagination.
+- [ ] Verify page-local search and filtering.
+- [ ] Verify permission-specific error presentation.
+- [ ] Verify loading and empty states.
+- [ ] Verify responsive role-based navigation.
+
+### 26.4 Pending Security Verification
+
+- [ ] Review all endpoint authorization requirements.
+- [ ] Review authentication and authorization dependencies.
+- [ ] Review potential privilege escalation.
+- [ ] Review account-state enforcement.
+- [ ] Review current database role retrieval.
+- [ ] Review object-level authorization requirements.
+- [ ] Review administration response schemas.
+- [ ] Review sensitive information exposure.
+- [ ] Review production database permissions.
+- [ ] Run final release-candidate security regression tests.
+- [ ] Resolve release-blocking authorization findings.
+
+See [Security Testing](security-testing.md) for the
+consolidated security acceptance plan.
+
+## 27. Implementation Status
+
+### 27.1 Backend Implementation
 
 - [x] USER and ADMIN role definitions.
 - [x] Default USER role assignment.
-- [x] Database-backed role associations.
-- [x] Current-user authentication dependency.
-- [x] Database-backed session validation.
+- [x] Database-backed role relationships.
+- [x] Current user authentication dependency.
+- [x] Current database role retrieval.
 - [x] Reusable role requirement dependency.
 - [x] Administrator authorization dependency.
-- [x] Standard-user authorization dependency.
-- [x] Current-user roles endpoint.
-- [x] Router-level administration authorization.
-- [x] Read-only admin users endpoint.
-- [x] Admin user pagination.
-- [x] Admin statistics endpoint.
-- [x] Restricted administrative response schemas.
-- [x] Existing backend RBAC test suite.
+- [x] Standard user authorization dependency.
+- [x] Current user roles endpoint.
+- [x] Protected administration user listing.
+- [x] Protected administration statistics.
+- [x] Role revocation enforcement.
+- [x] Restricted administration response schemas.
+- [x] Dedicated RBAC regression tests.
 
-### Frontend Implementation
+### 27.2 Frontend Implementation
 
-- [x] Signal-based authentication state.
-- [x] Current-user role retrieval.
-- [x] Frontend role-name normalization.
+- [x] Centralized authentication and role state.
+- [x] Backend role-name normalization.
+- [x] Authentication readiness coordination.
 - [x] Authentication guard.
 - [x] Guest guard.
 - [x] Role guard.
-- [x] Authentication readiness coordination.
-- [x] Forbidden error page.
-- [x] Role-aware navigation.
-- [x] Protected user dashboard.
-- [x] Protected profile page.
-- [x] Admin dashboard route.
-- [x] Admin users route.
-- [x] Admin statistics component.
-- [x] Read-only admin user listing.
-- [x] Enabled administrator navigation.
-- [x] Permission-specific API error handling.
+- [x] Safe internal return URL validation.
+- [x] Role-based navigation.
+- [x] Protected workspace routes.
+- [x] Protected administration routes.
+- [x] Administrator statistics page.
+- [x] Read-only administrator user listing.
+- [x] Pagination and page-local filtering.
+- [x] Permission-specific error handling.
+- [x] Dynamic HTTP 403 error page.
 
-### Reported Verification
+### 27.3 Completed Automated Verification
 
-- [x] Backend RBAC baseline: seven reported passing tests.
-- [x] Manual administrator account access reported.
-- [x] Manual role-based access checks reported.
+- [x] Seven backend RBAC tests passed.
+- [x] Seventeen frontend guard tests passed.
+- [x] Thirty-one sidebar tests passed.
+- [x] Forty-four safe return URL tests passed.
+- [x] Backend regression suite of 33 tests passed.
+- [x] Frontend regression suite of 522 tests passed.
+- [x] Frontend verification merged through PR #15.
 
-### Pending Verification
+### 27.4 Remaining Verification
 
-- [ ] Final backend RBAC regression tests.
-- [ ] Frontend route guard automated tests.
-- [ ] Full-stack authorization acceptance testing.
-- [ ] Direct API authorization testing.
-- [ ] Direct URL navigation testing.
-- [ ] Server-side role removal verification.
-- [ ] Stale frontend role-state testing.
-- [ ] Sensitive response-data verification.
-- [ ] Production access-control review.
-- [ ] Resolution of release-blocking authorization findings.
+- [ ] Full-stack browser authorization testing.
+- [ ] Real database role-change propagation.
+- [ ] Administration feature acceptance testing.
+- [ ] Final access-control security review.
+- [ ] Production deployment verification.
+- [ ] Final release-candidate acceptance.
 
-## Future Scope
+## 28. Future Scope
 
-The following features are outside the current
-v1 application scope:
+The following authorization improvements are
+outside the current v1 scope:
 
-- Dynamic permission management.
-- Administrative role creation.
-- Role assignment and removal APIs.
-- User activation and deactivation APIs.
+- Fine-grained permissions.
+- Configurable role hierarchies.
+- Administrative role-management endpoints.
+- User role assignment interfaces.
 - Administrative user editing.
-- Administrative user deletion.
-- Resource-specific permission policies.
-- Multi-tenant authorization.
-- Fine-grained access-control policies.
-- Dedicated administrative audit logging.
+- Account activation management.
+- Resource ownership policies.
+- Attribute-based access control.
+- Permission-change notifications.
+- Authorization audit logging.
+- Organization-level authorization.
 
-Future authorization extensions should preserve
-server-side enforcement, least privilege and
-appropriate resource-level access controls.
+Future features should not delay the v1.0.0 release
+unless required to address a release-blocking security
+or correctness issue.
 
-## Security Standards and References
+## 29. Security Standards and References
 
-Authorization design and verification use the
-following references:
+The authorization architecture uses the following
+security references:
 
 - [OWASP Top 10](https://owasp.org/www-project-top-ten/)
 - [OWASP ASVS](https://owasp.org/www-project-application-security-verification-standard/)
 - [OWASP Authorization Cheat Sheet](https://cheatsheetseries.owasp.org/cheatsheets/Authorization_Cheat_Sheet.html)
 - [OWASP REST Security Cheat Sheet](https://cheatsheetseries.owasp.org/cheatsheets/REST_Security_Cheat_Sheet.html)
-- [OWASP API Security Project](https://owasp.org/www-project-api-security/)
+- [OWASP Authentication Cheat Sheet](https://cheatsheetseries.owasp.org/cheatsheets/Authentication_Cheat_Sheet.html)
 
-These references guide the project's security design
-and acceptance testing.
+Implemented controls and passing automated tests
+provide evidence for tested authorization behavior.
 
-Passing automated tests does not establish formal
-OWASP compliance or constitute an independent
-security audit.
+They do not establish formal OWASP compliance or
+constitute an independent security audit.
 
-## Related Documentation
+## 30. Current Development Checkpoint
 
-- [Authentication](authentication.md)
+Date: December 12, 2026.
+
+Backend and frontend authorization features are
+implemented.
+
+Phase A backend corrections and Step 22 frontend
+verification are completed.
+
+Current reported verification baseline:
+
+| Area | Passing tests |
+|---|---:|
+| Backend | 33 |
+| Frontend | 522 |
+| Total | 555 |
+
+Dedicated authorization-related verification includes:
+
+- Seven backend RBAC tests.
+- Seventeen frontend route guard tests.
+- Thirty-one sidebar tests.
+- Forty-four safe return URL tests.
+
+These counts are included in the overall backend
+and frontend totals.
+
+The current development task is documentation
+synchronization.
+
+The next development phase is Step 23,
+full-stack integration testing.
+
+Final authorization security acceptance, production
+deployment verification and v1.0.0 release remain
+pending.
+
+## 31. Related Documentation
+
+- [Authentication and Session Lifecycle](authentication.md)
 - [Security Testing](security-testing.md)
 - [Backend Architecture](../architecture/backend-architecture.md)
 - [Frontend Architecture](../architecture/frontend-architecture.md)
 - [Database Design](../database/database-design.md)
 - [Project Roadmap](../../TODO.md)
+- [Project README](../../README.md)

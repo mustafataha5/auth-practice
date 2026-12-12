@@ -1,27 +1,61 @@
+
 # 🔐 Auth Practice
 
-**A full-stack authentication and authorization learning project built with Angular, FastAPI, PostgreSQL, Redis, and Docker.**
+**A full-stack authentication and authorization reference application built with Angular, FastAPI, PostgreSQL, Redis, and Docker.**
 
-Auth Practice explores secure authentication, role-based authorization, and modern web application security, guided by OWASP recommendations. The goal is to build a reusable authentication reference implementation before integrating similar features into larger applications.
+Auth Practice explores secure authentication, role-based authorization, session management, and modern web application security, guided by OWASP recommendations.
 
-> **Project Status:** 🚧 Target v1.0.0 — Backend and planned v1 frontend pages implemented through PR #9 | Integration testing, deployment and release pending
+The project aims to establish a reusable, maintainable authentication foundation for future full-stack applications.
+
+> **Project Status:** 🚧 Target v1.0.0 — Backend and frontend implementation completed. Automated verification completed through PR #15. Full-stack integration, final security verification, deployment, and release remain pending.
 >
 > **Backend API version:** 0.1.0
 >
-> **Last updated:** December 9, 2026
+> **Last updated:** December 12, 2026
 
 ## 🎯 Project Objectives
 
-- Understand authentication vs. authorization.
+- Understand authentication and authorization.
 - Build secure registration, login, and logout workflows.
 - Implement JWT access tokens and refresh token rotation.
+- Implement secure session lifecycle management.
 - Apply role-based access control (RBAC).
-- Secure passwords using Argon2.
+- Secure passwords using Argon2id.
 - Protect frontend routes and backend API endpoints.
-- Understand Angular HTTP interceptors, route guards, Signals, and RxJS.
-- Practice OWASP security recommendations.
+- Understand Angular HTTP interceptors, functional guards, Signals, and RxJS.
+- Apply secure-by-design and defense-in-depth principles.
+- Follow relevant OWASP security recommendations.
 - Implement automated security and integration tests.
-- Practice professional GitHub workflows using Issues, Projects, and Pull Requests.
+- Establish a reusable authentication architecture.
+- Practice professional GitHub development workflows.
+
+## 📊 Verification Status
+
+Latest reported development results on December 12, 2026:
+
+| Verification | Result |
+|---|---|
+| Backend automated tests | 33 passed |
+| Frontend automated tests | 522 passed |
+| Total automated tests | 555 passed |
+| Backend test files | 6 |
+| Frontend test files | 24 |
+| Backend test configuration | DEBUG=false |
+| TypeScript application compilation | Passed |
+| TypeScript test compilation | Passed |
+| Angular production build | Passed |
+| npm audit | 0 vulnerabilities reported |
+| Full-stack integration testing | Pending |
+| Final security acceptance testing | Pending |
+| Production deployment verification | Pending |
+
+Backend corrections were completed through PR #14.
+
+Frontend automated verification was completed and merged through PR #15.
+
+The reported results establish the tested behavior at the
+development checkpoint. Final release-candidate verification
+remains necessary.
 
 ## 🛠️ Technology Stack
 
@@ -33,18 +67,21 @@ Auth Practice explores secure authentication, role-based authorization, and mode
 | ORM | SQLAlchemy 2.x |
 | Database | PostgreSQL 17 |
 | Rate limiting | Redis 7 |
-| Migrations | Alembic |
-| Authentication | JWT Bearer tokens, HttpOnly refresh cookies |
-| Password Security | Argon2id |
+| Database migrations | Alembic |
+| Access tokens | JWT, PyJWT |
+| Refresh tokens | HttpOnly cookies |
+| Password security | Argon2id, pwdlib |
 | Infrastructure | Docker, Docker Compose |
-| Backend Testing | Pytest, HTTPX |
-| Frontend Testing | Angular Testing Utilities (core test files exist; integration pending) |
+| Backend testing | Pytest, FastAPI TestClient, HTTPX |
+| Frontend testing | Angular Testing Utilities, Vitest, jsdom |
 | CI/CD | GitHub Actions (planned) |
-| Project Management | GitHub Projects |
+| Project management | GitHub Projects |
 
 ## 🏗️ Architecture
 
-The application separates frontend navigation and state from backend authentication, authorization, and data access.
+The application separates frontend navigation and state
+management from backend authentication, authorization,
+business logic, and database access.
 
 ```mermaid
 flowchart TD
@@ -53,6 +90,36 @@ flowchart TD
     API -->|"Rate limiting"| Redis[("Redis 7")]
 ```
 
+### Backend Responsibilities
+
+- Credential validation.
+- Password hashing and verification.
+- JWT creation and validation.
+- Refresh token lifecycle management.
+- Session creation and revocation.
+- Role-based authorization.
+- Request validation.
+- CSRF protection.
+- Rate limiting.
+- Database persistence.
+
+### Frontend Responsibilities
+
+- Authentication forms and user interaction.
+- Authentication state management.
+- Automatic access token refresh.
+- Cross-tab session coordination.
+- Authentication lifecycle management.
+- Protected navigation.
+- Role-aware user interfaces.
+- Contextual error handling.
+- Administration interfaces.
+
+Backend authorization is enforced independently of frontend
+navigation restrictions.
+
+### Development Infrastructure
+
 PostgreSQL and Redis currently run through Docker Compose.
 
 | Service | Host binding | Container port |
@@ -60,7 +127,15 @@ PostgreSQL and Redis currently run through Docker Compose.
 | PostgreSQL | 127.0.0.1:5433 | 5432 |
 | Redis | 127.0.0.1:6379 | 6379 |
 
-PostgreSQL uses a persistent volume. Redis persistence is disabled for temporary rate-limit counters. FastAPI and Angular run separately during development; full-stack containerization is planned.
+PostgreSQL uses a persistent named volume.
+
+Redis persistence is disabled because Redis currently stores
+temporary rate-limit counters.
+
+Both services include health checks.
+
+FastAPI and Angular run separately during development.
+Full-stack production containerization is planned.
 
 ## 📁 Project Structure
 
@@ -72,83 +147,123 @@ auth-practice/
 │   ├── app/
 │   │   ├── api/
 │   │   ├── core/
+│   │   ├── db/
 │   │   ├── models/
 │   │   ├── schemas/
 │   │   ├── services/
 │   │   └── main.py
 │   ├── alembic/
+│   ├── alembic.ini
+│   ├── requirements.txt
 │   └── tests/
 ├── frontend/
-│   └── src/
-│       ├── app/
-│       │   ├── core/
-│       │   │   ├── models/
-│       │   │   ├── services/
-│       │   │   ├── stores/
-│       │   │   ├── facades/
-│       │   │   ├── guards/
-│       │   │   ├── interceptors/
-│       │   │   └── utils/
-│       │   ├── features/
-│       │   │   ├── auth/
-│       │   │   ├── dashboard/
-│       │   │   ├── profile/
-│       │   │   └── admin/
-│       │   │       ├── dashboard/
-│       │   │       └── users/
-│       │   ├── shared/
-│       │   │   ├── layouts/app-layout/
-│       │   │   ├── components/
-│       │   │   ├── config/
-│       │   │   ├── models/
-│       │   │   └── pages/error-page/
-│       │   ├── app.config.ts
-│       │   └── app.routes.ts
-│       └── environments/
+│   ├── public/
+│   ├── src/
+│   │   ├── app/
+│   │   │   ├── core/
+│   │   │   │   ├── models/
+│   │   │   │   ├── services/
+│   │   │   │   ├── stores/
+│   │   │   │   ├── facades/
+│   │   │   │   ├── guards/
+│   │   │   │   ├── interceptors/
+│   │   │   │   ├── utils/
+│   │   │   │   └── validators/
+│   │   │   ├── features/
+│   │   │   │   ├── auth/
+│   │   │   │   ├── dashboard/
+│   │   │   │   ├── profile/
+│   │   │   │   └── admin/
+│   │   │   │       ├── dashboard/
+│   │   │   │       └── users/
+│   │   │   ├── shared/
+│   │   │   │   ├── layouts/
+│   │   │   │   ├── components/
+│   │   │   │   ├── config/
+│   │   │   │   ├── models/
+│   │   │   │   └── pages/
+│   │   │   ├── app.config.ts
+│   │   │   └── app.routes.ts
+│   │   └── environments/
+│   ├── angular.json
+│   ├── openapi.json
+│   ├── package.json
+│   └── package-lock.json
 ├── docs/
+│   ├── architecture/
+│   ├── database/
+│   └── security/
+├── imgs/
 ├── compose.yaml
 ├── .gitignore
 ├── TODO.md
 └── README.md
 ```
 
-The directory structure may evolve during implementation.
-
 ## 🔑 Features
 
-### Backend — Implemented
+### Backend Authentication
 
-- User registration and email normalization
-- Login and logout
-- Argon2 password hashing
-- Short-lived JWT access tokens
-- Refresh token rotation and reuse detection
-- Concurrent refresh handling
-- Session revocation
-- Current-user and current-role endpoints
-- User and Admin roles with backend RBAC enforcement
-- Read-only admin user listing and statistics
-- CSRF protection and trusted-origin validation
-- Redis-backed rate limiting
+- User registration and email normalization.
+- Login and logout.
+- Argon2id password hashing.
+- Short-lived JWT access tokens.
+- Refresh token rotation.
+- Refresh token reuse detection.
+- Concurrent refresh handling.
+- Session creation and revocation.
+- Current-user and current-role endpoints.
+- Immediate session revocation enforcement on protected requests.
+- Generic invalid-credential responses.
+- Login timing protection through a dummy password hash.
 
-### Frontend — Authentication Core and Routing
+### Backend Authorization
 
-- Angular environment configuration and typed API models
-- Authentication and administration HTTP services
-- Signal-based authentication state
-- Centralized authentication facade
-- Authentication and refresh interceptors
-- Coordinated automatic token refresh
-- Session lifecycle management
-- Startup session restoration
-- Cross-tab session coordination
-- Authentication race protection and request timeouts
-- Functional authentication, guest and role guards that wait for session readiness
-- Allowlisted internal return URLs
-- Global HTTP error interceptor with non-sensitive development logging
-- Configuration-driven, lazy-loaded error pages with error-specific icons, themes, messages and actions
+- User and Admin application roles.
+- Server-side RBAC enforcement.
+- Protected API endpoints.
+- Read-only administration statistics.
+- Read-only administration user listing.
+- Role revocation enforcement.
+- Least-privilege access control.
 
-The authentication foundation previously passed TypeScript compilation and an Angular production build (December 7, 2026). On December 9, the developer reported successful builds and manual authentication, RBAC and responsive layout checks. A fresh build and complete acceptance run against the merged PR #9 baseline remain pending.
+### Backend Request Security
+
+- Request schema validation.
+- CSRF intent header.
+- Trusted-origin validation.
+- CORS configuration.
+- Redis-backed rate limiting.
+- Refresh token cookie protection.
+
+### Frontend Authentication Core
+
+- Angular environment configuration.
+- Typed API models.
+- Authentication and administration HTTP services.
+- Signal-based authentication state.
+- Centralized authentication facade.
+- Authentication interceptor.
+- Refresh interceptor.
+- Coordinated automatic token refresh.
+- Authentication lifecycle management.
+- Startup session restoration.
+- Cross-tab session coordination.
+- Authentication race protection.
+- Request timeouts.
+- In-memory access token management.
+
+### Frontend Routing and Authorization
+
+- Functional authentication guard.
+- Functional guest guard.
+- Functional role guard.
+- Authentication readiness handling.
+- Protected routes.
+- Guest-only routes.
+- Allowlisted internal return URLs.
+- Role-based navigation visibility.
+- Lazy-loaded application routes.
 
 ### Dynamic Error Pages
 
@@ -157,93 +272,241 @@ The authentication foundation previously passed TypeScript compilation and an An
 | Client errors | 400, 401, 403, 404, 405, 408, 409, 422, 429 |
 | Server errors | 500, 502, 503, 504 |
 
-One reusable standalone component uses route data, Signals, computed state, OnPush change detection and Tailwind CSS. Error routes are generated from the supported codes; unmatched routes display the 404 interface. API failures remain contextual rather than automatically redirecting to full-page errors.
+A reusable standalone error component uses route data,
+Signals, computed state, OnPush change detection,
+and Tailwind CSS.
 
+Error routes are generated from the supported codes.
+Unmatched routes display the 404 interface.
+
+API failures are handled contextually where appropriate.
+
+The global HTTP error interceptor propagates errors and
+restricts development logging to the request method and
+HTTP response status.
 
 ### Application Layout and Navigation
 
 - Responsive authenticated application shell.
-- Reusable header and sidebar, with an inline layout footer.
+- Reusable header and sidebar.
+- Inline layout footer.
 - Collapsible desktop sidebar (256px / 72px).
 - Mobile sidebar with backdrop and dismissal controls.
 - Persistent non-sensitive sidebar preference.
 - Role-based navigation visibility.
 - Active route highlighting.
 - Dynamic page titles.
-- Dependency-free, reusable SVG icons.
-- Account dropdown with user information and roles.
+- Dependency-free reusable SVG icons.
+- Account dropdown.
 - Secure logout orchestration through AuthFacade.
 - Logout failure notification.
-- Session-expiration and cross-tab logout redirection.
-- Keyboard accessibility and reduced-motion support.
-- Lazy-loaded protected dashboard route.
- 
- 
-### Authentication UI — Implemented
+- Session-expiration redirection.
+- Cross-tab logout handling.
+- Keyboard accessibility.
+- Reduced-motion support.
+
+### Authentication UI
 
 - Guest-only reactive login and registration forms.
-- Password confirmation and length validation during registration.
-- Contextual errors, submission state and safe return URL handling.
-- Registration success state with navigation to login.
+- Email validation.
+- Password length validation.
+- Password confirmation validation.
+- Password visibility controls.
+- Password length feedback.
+- Contextual error handling.
+- Submission and loading states.
+- Duplicate submission prevention.
+- Safe return URL handling.
+- Registration success state.
+- Navigation to login after registration.
 
-### Protected Workspace and Administration — Implemented
+Password length feedback is a UI indicator and does not
+establish actual password strength.
 
-| Route | Access | Functionality |
+### Protected Workspace and Administration
+
+| Route | Required access | Functionality |
 |---|---|---|
-| `/dashboard` | Authenticated | Account and session status, creation date, roles and quick links |
-| `/profile` | Authenticated | Read-only account details and roles |
-| `/admin` | Admin | Total, active and administrator user statistics |
-| `/admin/users` | Admin | Read-only user listing with offset pagination and page-local email/status filters |
+| /dashboard | Authenticated | Account details, session status, creation date, roles and quick links |
+| /profile | Authenticated | Read-only account details and roles |
+| /admin | Admin | Total, active and administrator user statistics |
+| /admin/users | Admin | Read-only user listing with offset pagination and page-local filtering |
 
-- Workspace and administration links are enabled in the navigation configuration.
-- Admin pages use typed API services, loading/error states, request timeouts and lifecycle-aware subscription cleanup.
-- Backend role names are normalized in the frontend authentication store.
-- Admin routes require both authentication and the admin role; backend endpoints independently enforce authorization.
+Administration pages use typed API services, loading and error
+states, request timeouts, and lifecycle-aware subscription cleanup.
 
-These pages are implemented and merged into main through PR #9. Their complete integration and security acceptance tests remain pending.
+Backend role names are normalized in the frontend
+authentication store.
 
-### Remaining v1.0.0 Work
+Admin routes require authentication and the admin role.
+FastAPI independently enforces permissions on every
+protected administration endpoint.
 
-- Verify the merged frontend with unit tests, TypeScript compilation and a production build.
-- Complete full-stack browser integration and security acceptance testing.
-- Prepare full-stack containerization, deployment configuration and CI checks.
-- Resolve release-blocking findings before tagging v1.0.0.
+All planned v1 frontend pages are implemented.
 
-Profile editing, user mutation and role assignment are outside the current v1 scope.
+Detailed administration page acceptance testing is scheduled
+for Step 23.
+
+## 🔐 Backend Corrections
+
+Completed on December 12, 2026.
+
+### Dependency Corrections
+
+The backend dependency manifest explicitly declares:
+
+```text
+PyJWT==2.15.1
+redis==7.4.1
+```
+
+This resolves the missing runtime dependency declarations.
+
+Clean installation, dependency consistency, database migration,
+and database and Redis connectivity were checked during
+development verification.
+
+### HTTPS Test Configuration
+
+The backend TestClient uses an HTTPS base URL.
+
+This allows automated tests to exercise the production
+Secure refresh cookie configuration with DEBUG=false.
+
+Application cookie security settings remain unchanged.
+
+### Login Timing Protection
+
+Password verification is performed once for every login
+attempt reaching the credential verification service.
+
+Unknown accounts use a dummy password hash generated
+once per process.
+
+Inactive accounts and incorrect credentials also perform
+password verification before being rejected.
+
+Rejected logins:
+
+- Return a generic HTTP 401 response.
+- Perform one password verification.
+- Issue no refresh cookie.
+- Create no authenticated session.
+
+Three dedicated regression tests verify these properties.
+
+The mitigation reduces potential timing-based account
+enumeration. Identical response times across all login
+scenarios have not been established.
 
 ## 🔌 API Reference
 
 API base path: `/api/v1`
 
-| Method | Endpoint | Access |
+| Method | Endpoint | Required access |
 |---|---|---|
 | POST | /auth/register | Public |
 | POST | /auth/login | Public |
 | POST | /auth/refresh | Refresh cookie + CSRF checks |
 | POST | /auth/logout | Refresh cookie + CSRF checks |
-| GET | /auth/me | Bearer token |
-| GET | /users/me/roles | Bearer token |
+| GET | /auth/me | Bearer access token |
+| GET | /users/me/roles | Bearer access token |
 | GET | /admin/users | Admin |
 | GET | /admin/stats | Admin |
 
-Health endpoints: `GET /health` and `GET /health/db`.
+### Health Endpoints
 
-Registration returns a user object; login and refresh return an access token and expiration duration. User roles are retrieved separately. Admin listing supports `limit` and `offset` parameters. User editing and role assignment are outside the current API scope.
+| Method | Endpoint | Purpose |
+|---|---|---|
+| GET | /health | Application health |
+| GET | /health/db | Database connectivity |
 
-Interactive API documentation is available at `/docs` if enabled; the OpenAPI contract is available at `/openapi.json`.
+Registration returns a user object.
+
+Login and refresh return an access token and its expiration
+duration.
+
+User roles are retrieved separately.
+
+Administration user listing supports `limit` and `offset`
+parameters.
+
+User editing and role assignment are outside the current
+v1 API scope.
+
+### API Documentation
+
+- Interactive Swagger UI: `/docs`
+- OpenAPI specification: `/openapi.json`
+- Exported frontend contract: `frontend/openapi.json`
+
+Interactive API documentation is currently available through
+the FastAPI application. Production exposure will be reviewed
+during deployment preparation.
 
 ## 🛡️ Security
 
-- Argon2 password hashing and short-lived JWTs
-- Refresh token cookies, rotation, reuse detection, and revocation
-- CSRF intent header and trusted-origin checks
-- Server-side validation and role enforcement
-- Rate limiting and least-privilege authorization
-- Keep real credentials and secrets out of Git
+The project uses OWASP Top 10, OWASP ASVS, and the OWASP
+Cheat Sheet Series as security references.
 
-The SPA keeps access tokens in memory and leaves refresh tokens under browser-managed HttpOnly cookies. Refresh requests must be coordinated to avoid unintended reuse detection. Production cookie attributes, CORS, and HTTPS configuration require integration verification.
+### Authentication Security
 
-> Angular route guards improve navigation and user experience; FastAPI remains responsible for enforcing authorization. OWASP Top 10, ASVS and Cheat Sheet Series serve as security references. Passing automated tests does not establish OWASP compliance or constitute an independent security audit.
+- Argon2id password hashing.
+- Short-lived JWT access tokens.
+- JWT signature and claim validation.
+- Dummy password verification for unknown accounts.
+- Generic invalid-credential responses.
+- No session creation for rejected credentials.
+
+### Session Security
+
+- Refresh tokens stored as hashes in the database.
+- HttpOnly refresh token cookies.
+- Secure refresh cookies when DEBUG=false.
+- SameSite=Lax refresh cookies.
+- Refresh token rotation.
+- Consumed-token history.
+- Refresh token reuse detection.
+- Database-level synchronization during rotation.
+- Session revocation enforcement.
+- Automatic access token refresh.
+- Cross-tab refresh coordination.
+
+### Request Security
+
+- CSRF intent header and trusted-origin validation.
+- CORS restrictions.
+- Server-side request validation.
+- Redis-backed rate limiting.
+- Backend role enforcement.
+- Safe return URL validation.
+- Restricted HTTP error logging.
+
+### Frontend Credential Handling
+
+Access tokens are retained in memory.
+
+Refresh tokens are managed through HttpOnly cookies.
+
+Non-sensitive session revision identifiers and UI preferences
+may be stored locally.
+
+Cross-tab coordination uses Web Locks, BroadcastChannel,
+and storage events.
+
+### Security Verification Limitations
+
+- Automated tests cover specified implementation behavior.
+- Real browser session coordination requires integration testing.
+- Production HTTPS and cookie settings require deployment verification.
+- Login timing protection does not establish constant-time responses.
+- Dependency audit results reflect the dependency state at execution.
+- A zero-vulnerability npm audit result does not establish complete
+  application security.
+- Final backend and frontend dependency reviews remain pending.
+
+Passing automated tests does not establish OWASP compliance
+or constitute an independent security audit.
 
 ## 🗄️ Database Design
 
@@ -252,80 +515,372 @@ The SPA keeps access tokens in memory and leaves refresh tokens under browser-ma
 | Users | User accounts and password hashes |
 | Roles | Application roles |
 | User Roles | User-to-role associations |
-| Refresh Tokens | Sessions, rotation, and revocation |
-| Refresh Token History | Consumed-token history and reuse detection |
+| Refresh Sessions | Session lifecycle, rotation and revocation |
+| Refresh Token History | Consumed-token history and replay detection |
 
-The ERD and security documentation are maintained as the project evolves.
+Database schema changes are managed using Alembic migrations.
+
+PostgreSQL provides relational integrity and transaction
+support for authentication and session-management operations.
+
+Refresh token rotation uses row-level locking to coordinate
+concurrent requests for the same session.
+
+See the [Database Design](docs/database/database-design.md)
+documentation for detailed schema information.
 
 ## 🧪 Backend Testing
 
-Latest reported run: **30 passed in 3.52 seconds**.
+Latest reported results: December 12, 2026.
+
+**33 passed in 4.04 seconds with DEBUG=false.**
 
 | Test suite | Passed |
 |---|---:|
-| Registration | 7 |
-| Sessions | 12 |
-| RBAC | 7 |
-| Refresh security | 3 |
+| Login rejection | 3 |
 | Rate limiting | 1 |
-| **Total** | **30** |
+| Role-based authorization | 7 |
+| Refresh security | 3 |
+| Registration | 7 |
+| Session management | 12 |
+| **Total** | **33** |
 
-From the backend directory with dependencies and test configuration prepared:
+### Backend Test Files
 
-```bash
-python -m pytest tests/*.py -v
+```text
+backend/tests/
+├── conftest.py
+├── test_login_rejection.py
+├── test_rate_limit.py
+├── test_rbac.py
+├── test_refresh_security.py
+├── test_registration.py
+└── test_sessions.py
 ```
 
-## 🧪 Frontend Verification
+### Backend Test Coverage
 
+- Registration and input validation.
+- Email normalization.
+- Duplicate email handling.
+- Login success and failure.
+- Unknown and inactive account rejection.
+- Password verification call count.
+- JWT validation.
+- Protected API access.
+- Refresh token rotation.
+- Refresh token replay detection.
+- Concurrent refresh requests.
+- Logout and session revocation.
+- Role-based authorization.
+- Role revocation.
+- CSRF protection.
+- Trusted-origin validation.
+- Rate limiting.
 
-Run from the frontend directory:
+### Running Backend Tests
 
-    npm test -- --watch=false
+Prepare the Python environment, PostgreSQL test database,
+Redis, and application configuration.
 
-Latest verified results (December 11, 2026):
+The test infrastructure uses a dedicated PostgreSQL database
+named `auth_test_db`.
 
-- Test files: 20 passed
-- Tests: 298 passed
-- Failed tests: 0
-- Execution time: 3.67 seconds
+Never configure test execution against a production database.
 
-Frontend tests cover authentication state management,
-authentication services, token refresh, lifecycle coordination,
-authentication facade, HTTP interceptors, API URL validation
-and baseline component behavior.
+From the backend directory:
 
-### Verification Status
+```bash
+DEBUG=false python -m pytest tests/ -v
+```
 
-Frontend verification remains in progress.
+The HTTPS TestClient configuration supports verification
+of Secure refresh cookies with DEBUG=false.
 
-Full-stack integration testing, browser security verification
-and production deployment verification remain pending.
+## 🧪 Frontend Testing
 
-Passing automated tests do not constitute an independent
-security audit or formal OWASP compliance certification.
+Frontend automated verification was completed on
+December 12, 2026, and merged through PR #15.
 
+### Latest Results
+
+- Test files: 24 passed.
+- Tests: 522 passed.
+- Failed tests: 0.
+- Execution time: 14.49 seconds.
+- TypeScript application compilation: Passed.
+- TypeScript test compilation: Passed.
+- Angular production build: Passed.
+- npm audit: 0 vulnerabilities reported.
+
+### Frontend Test Coverage
+
+| Area | Verified behavior |
+|---|---|
+| AuthStore | Authentication state and role normalization |
+| AuthService | Authentication API requests |
+| AdminService | Administration API requests |
+| AuthFacade | Authentication orchestration |
+| AuthLifecycleService | Authentication lifecycle and race protection |
+| TokenRefreshService | Refresh coordination and request deduplication |
+| AuthTabService | Cross-tab session coordination and exclusive locking |
+| AuthInterceptor | Access token attachment and API destination validation |
+| RefreshInterceptor | Refresh eligibility and retry behavior |
+| Route guards | Authentication, guest access, roles and readiness |
+| Return URL utility | Internal allowlist and unsafe redirect rejection |
+| Global error interceptor | Error propagation and restricted logging |
+| Login page | Validation, submission, errors and redirects |
+| Registration page | Validation, password feedback and submission |
+| Application layout | Logout, concurrency and failure handling |
+| Sidebar | Role-based navigation and dynamic role changes |
+| Other components | Baseline component verification |
+
+### Frontend Test Progress
+
+| Verification stage | Passing tests |
+|---|---:|
+| Initial baseline | 298 |
+| AuthTabService | 311 |
+| Route guards | 328 |
+| Safe return URL | 372 |
+| Global error interceptor | 398 |
+| Login behavior | 432 |
+| Registration behavior | 478 |
+| Logout behavior | 492 |
+| Role-based navigation | 522 |
+
+Step 22 added 224 net new frontend tests.
+
+### Running Frontend Tests
+
+From the frontend directory:
+
+```bash
+npm test -- --watch=false
+```
+
+### TypeScript Verification
+
+Check application compilation:
+
+```bash
+npx tsc --noEmit -p tsconfig.app.json
+```
+
+Check test compilation:
+
+```bash
+npx tsc --noEmit -p tsconfig.spec.json
+```
+
+### Dependency Audit
+
+```bash
+npm audit
+```
+
+The latest reported audit found zero vulnerabilities
+on December 12, 2026.
+
+## 📦 Production Build
+
+Generate the Angular production build from the
+frontend directory:
+
+```bash
+npm run build -- --configuration production
+```
+
+### Latest Production Build Results
+
+Reported on December 12, 2026.
+
+| Bundle | Raw size | Estimated transfer size |
+|---|---:|---:|
+| Main JavaScript | 303.69 kB | 82.07 kB |
+| Styles | 26.43 kB | 4.98 kB |
+| **Initial total** | **330.12 kB** | **87.05 kB** |
+
+Build generation completed in 6.801 seconds.
+
+### Lazy-Loaded Feature Bundles
+
+| Feature | Raw size | Estimated transfer size |
+|---|---:|---:|
+| Application layout | 18.62 kB | 4.77 kB |
+| Registration | 13.02 kB | 3.77 kB |
+| Login | 10.51 kB | 3.47 kB |
+| Administration users | 6.26 kB | 2.12 kB |
+| Dashboard chunk 1 | 6.14 kB | 1.78 kB |
+| Dashboard chunk 2 | 4.16 kB | 1.46 kB |
+| Profile | 3.81 kB | 1.41 kB |
+| Dynamic error page | 3.75 kB | 1.32 kB |
+
+Shared and supporting lazy chunks are omitted from
+the feature table.
+
+Build artifacts are generated under:
+
+```text
+frontend/dist/frontend/
+```
+
+Production container deployment and Nginx integration
+remain pending.
 
 ## 🚀 Local Development
 
-Configure local environment variables for Docker Compose and the backend. A tracked .env.example is not yet present; consult the current application settings. Do not commit real credentials.
+### Prerequisites
 
-Start PostgreSQL and Redis from the repository root:
+- Git.
+- Python 3.12.
+- A Node.js version compatible with the project's Angular version.
+- npm.
+- Docker.
+- Docker Compose.
+
+### 1. Clone the Repository
+
+```bash
+git clone https://github.com/mustafataha5/auth-practice.git
+cd auth-practice
+```
+
+### 2. Environment Configuration
+
+Create a local `.env` file in the repository root.
+
+A tracked `.env.example` is planned as part of
+deployment preparation.
+
+Consult `backend/app/core/config.py` for the current
+supported settings.
+
+Example development configuration:
+
+```dotenv
+DEBUG=true
+
+POSTGRES_USER=auth_user
+POSTGRES_PASSWORD=replace-with-local-password
+POSTGRES_DB=auth_db
+
+DB_HOST=localhost
+DB_PORT=5433
+
+REDIS_URL=redis://localhost:6379/0
+
+JWT_SECRET_KEY=replace-with-a-random-secret-at-least-32-characters
+
+JWT_ALGORITHM=HS256
+JWT_ISSUER=auth-practice
+JWT_AUDIENCE=auth-practice-api
+
+ACCESS_TOKEN_MINUTES=15
+REFRESH_TOKEN_DAYS=7
+
+CSRF_ALLOWED_ORIGINS=["http://localhost:4200","http://localhost:8000"]
+```
+
+Replace the placeholder credentials and JWT secret
+with suitable local values.
+
+Never commit real credentials, secrets, or environment
+configuration containing sensitive information.
+
+DEBUG=true is intended for local development.
+
+Production deployment requires DEBUG=false, HTTPS,
+and appropriately restricted trusted origins.
+
+### 3. Start PostgreSQL and Redis
+
+From the repository root:
 
 ```bash
 docker compose up -d
 docker compose ps
 ```
 
-Start FastAPI from the backend directory using the project's configured Python environment. For Angular, once dependencies are installed:
+Verify that both services are running and healthy.
+
+### 4. Prepare the Backend
+
+```bash
+cd backend
+
+python -m venv .venv
+source .venv/bin/activate
+
+python -m pip install -r requirements.txt
+python -m pip check
+```
+
+### 5. Apply Database Migrations
+
+From the backend directory:
+
+```bash
+python -m alembic upgrade head
+```
+
+Prepare the required application roles according to the
+project's database initialization procedure.
+
+Review the database design and backend architecture
+documentation before modifying application roles manually.
+
+### 6. Start FastAPI
+
+```bash
+python -m uvicorn app.main:app --reload --port 8000
+```
+
+Development endpoints:
+
+| Resource | URL |
+|---|---|
+| FastAPI | http://localhost:8000 |
+| Swagger UI | http://localhost:8000/docs |
+| Application health | http://localhost:8000/health |
+| Database health | http://localhost:8000/health/db |
+
+### 7. Start Angular
+
+In a separate terminal, from the repository root:
 
 ```bash
 cd frontend
-npm install
-ng serve
+
+npm ci
+npm start
 ```
 
-Proposed local origins: Angular at `http://localhost:4200` and FastAPI at `http://localhost:8000`. Use the configured trusted origins and cookie settings.
+Angular development URL:
+
+```text
+http://localhost:4200
+```
+
+The frontend development environment must use the correct
+backend API URL.
+
+The backend trusted origins and CORS configuration must
+match the development frontend origin.
+
+### 8. Stop Development Services
+
+Stop the Angular and FastAPI development processes
+when they are no longer required.
+
+From the repository root:
+
+```bash
+docker compose down
+```
+
+The PostgreSQL named volume preserves database data
+between normal container shutdowns.
 
 ## 📖 Technical Documentation
 
@@ -344,33 +899,98 @@ Proposed local origins: Angular at `http://localhost:4200` and FastAPI at `http:
 - [Role-Based Authorization](docs/security/authorization.md)
 - [Security Testing](docs/security/security-testing.md)
 
+### Development Roadmap
+
+- [V1.0.0 Roadmap and TODO List](TODO.md)
+
 ## 🗺️ Development Roadmap
 
 | Phase | Status |
 |---|---|
-| Project Setup | Completed |
-| Database & Architecture | Implemented |
-| Backend Authentication | Completed |
-| Backend Authorization & Security | Completed |
-| Angular Authentication Core | Implemented |
-| Angular Guards & Error Pages | Implemented; full acceptance verification pending |
-| Angular Authentication UI | Implemented; manual checks reported |
-| Application Layout (Step 16) | Implemented and merged in PR #7; responsive checks reported |
-| Dashboard, Profile & Admin UI | Implemented and merged through PR #9; full acceptance verification pending |
-| Full-Stack Integration Testing | Pending |
-| Deployment & Release | Pending |
+| Project setup | Completed |
+| Database and architecture | Implemented |
+| Backend authentication | Implemented |
+| Backend authorization and security | Implemented |
+| Angular authentication core | Implemented |
+| Angular guards and error pages | Implemented |
+| Authentication UI | Implemented and behavior-tested |
+| Step 16 — Application layout | Implemented |
+| Step 17 — User dashboard | Implemented |
+| Step 18 — Profile page | Implemented |
+| Step 19 — Admin dashboard | Implemented |
+| Step 20 — Admin users | Implemented |
+| Step 21 — Documentation | Completed |
+| Phase A — Backend corrections | Completed |
+| Step 22 — Frontend verification | Completed through PR #15 |
+| Documentation synchronization | In progress |
+| Step 23 — Full-stack integration | Pending |
+| Step 24 — Security verification | Pending |
+| Step 25 — Deployment preparation | Pending |
+| Step 26 — CI/CD | Pending |
+| Step 27 — Final release | Pending |
 
-See [TODO.md](TODO.md) for the detailed v1.0.0 completion checklist and future development plans.
+### Remaining V1.0.0 Work
+
+- Synchronize project documentation.
+- Complete full-stack browser integration testing.
+- Verify authentication and session lifecycle behavior.
+- Verify real browser cross-tab coordination.
+- Complete administration page acceptance testing.
+- Perform final security verification.
+- Review backend and frontend dependencies.
+- Resolve release-blocking findings.
+- Prepare backend and frontend production Dockerfiles.
+- Configure Nginx and full-stack Docker Compose.
+- Prepare production environment and HTTPS configuration.
+- Implement automated CI checks.
+- Complete release-candidate verification.
+- Publish v1.0.0.
+
+See [TODO.md](TODO.md) for the detailed release checklist.
+
+## 🔮 Future Versions
+
+The following features are outside the current v1 scope:
+
+- Profile editing.
+- Password change and recovery.
+- Email verification.
+- Multi-factor authentication.
+- User administration write operations.
+- Role assignment management.
+- OAuth and OpenID Connect integration.
+- Advanced security monitoring.
+- Audit logging.
+
+Future features should not delay v1.0.0 unless required
+to resolve a release-blocking security or correctness issue.
 
 ## 📋 Project Management
 
-Development uses GitHub Projects with a Kanban workflow.
+Development uses GitHub Projects and a Kanban workflow.
 
-**[View GitHub Project — Auth Practice Development](https://github.com/users/mustafataha5/projects/6)**
+[View GitHub Project — Auth Practice Development](https://github.com/users/mustafataha5/projects/6)
 
-`Backlog → Ready → In Progress → In Review → Done`
+```text
+Backlog → Ready → In Progress → In Review → Done
+```
 
-Each development task should be tracked through a GitHub Issue and implemented on a dedicated branch.
+### Development Principles
+
+- Secure by design.
+- Defense in depth.
+- Least-privilege access control.
+- Backend authorization enforcement.
+- Separation of concerns.
+- Maintainability and correctness.
+- Avoid unnecessary dependencies.
+- Maintain synchronized documentation.
+- Distinguish implemented features from verified behavior.
+
+### Git Workflow
+
+Use dedicated branches for features, fixes, tests,
+and documentation.
 
 Branch naming examples:
 
@@ -380,19 +1000,34 @@ feat/angular-route-guards
 feat/angular-auth-pages
 feat/angular-dashboard
 feat/angular-admin
-docs/update-v1-documentation
-test/frontend-auth
+fix/backend-dependencies
+fix/backend-https-testing
+fix/login-timing-protection
+test/frontend-verification-final
+docs/v1-verification-checkpoint
 chore/docker-deployment
 ```
 
+Follow Conventional Commits.
+
+Review changes and verification results through pull
+requests before merging into main.
+
 ## 📚 Learning Resources
 
+- [OWASP Top 10](https://owasp.org/www-project-top-ten/)
+- [OWASP ASVS](https://owasp.org/www-project-application-security-verification-standard/)
 - [OWASP Cheat Sheet Series](https://cheatsheetseries.owasp.org/)
 - [FastAPI Documentation](https://fastapi.tiangolo.com/)
 - [Angular Documentation](https://angular.dev/)
 - [PostgreSQL Documentation](https://www.postgresql.org/docs/)
+- [SQLAlchemy Documentation](https://docs.sqlalchemy.org/)
 - [Redis Documentation](https://redis.io/docs/)
+- [Alembic Documentation](https://alembic.sqlalchemy.org/)
+- [Pytest Documentation](https://docs.pytest.org/)
+- [Vitest Documentation](https://vitest.dev/)
 - [Docker Documentation](https://docs.docker.com/)
+- [GitHub Actions Documentation](https://docs.github.com/en/actions)
 - [GitHub Projects Documentation](https://docs.github.com/en/issues/planning-and-tracking-with-projects)
 
 ## 👨‍💻 Author
@@ -405,4 +1040,4 @@ GitHub: [@mustafataha5](https://github.com/mustafataha5)
 
 ---
 
-**Auth Practice** — Learning secure full-stack application development through practical implementation.
+**Auth Practice — Building a reusable and secure full-stack authentication foundation through practical implementation.**

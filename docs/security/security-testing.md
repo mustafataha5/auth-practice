@@ -1,16 +1,29 @@
 
 # Security Testing and Release Verification
 
-**Last updated:** December 9, 2026
+**Last updated:** December 12, 2026
 
 **Target release:** v1.0.0
 
-**Status:** Backend and frontend feature implementation
-is completed through PR #9.
+**API version:** 0.1.0
 
-The previous backend test baseline reported 30 passing
-tests. Final automated regression testing, full-stack
-integration testing and production security verification
+**Status:** Backend and frontend feature implementation
+is completed.
+
+Backend authentication corrections were merged through
+PR #14.
+
+Frontend automated verification was completed through
+PR #15.
+
+Latest reviewed implementation checkpoint: 58062f9.
+
+The latest reported development verification baseline
+contains 33 passing backend tests and 522 passing
+frontend tests.
+
+Full-stack integration testing, final security review,
+production deployment verification and release acceptance
 remain pending.
 
 ## 1. Testing Objectives
@@ -19,1038 +32,1708 @@ Security testing verifies that Auth Practice provides
 correct and consistent authentication, authorization
 and session-management behavior.
 
-The testing strategy prioritizes:
+The verification strategy prioritizes:
 
-- Authentication correctness.
-- Server-side authorization enforcement.
-- Secure credential handling.
-- Session lifecycle integrity.
-- Refresh token rotation and reuse detection.
-- Concurrent authentication operations.
-- Cross-tab session synchronization.
-- Restricted automatic request retries.
-- Sensitive information protection.
-- Deployment configuration security.
+- Credential validation.
+- Password protection.
+- Authentication session integrity.
+- JWT signature and claim validation.
+- Refresh token rotation.
+- Refresh token replay detection.
+- Session expiration and revocation.
+- Server-side authorization.
+- Least-privilege access control.
+- Authentication race protection.
+- Cross-tab session coordination.
+- CSRF protection.
+- Trusted-origin validation.
+- Safe navigation.
+- Restricted credential exposure.
+- Production deployment security.
+- Regression prevention.
 
-The project uses OWASP recommendations and ASVS as
-security design and verification references.
+Security testing uses OWASP recommendations as
+design and verification references.
 
-Passing automated tests does not constitute formal
-OWASP compliance or an independent security audit.
+Passing automated tests does not establish formal
+OWASP compliance or constitute an independent
+security audit.
 
 ## 2. Testing Strategy
 
-| Testing level | Technology or approach | Purpose |
+| Verification layer | Purpose | Status |
 |---|---|---|
-| Backend automated testing | Pytest, FastAPI TestClient, HTTPX | API correctness and security controls |
-| Database integration testing | PostgreSQL | Constraints, transactions and session integrity |
-| Frontend automated testing | Angular TestBed, Vitest | Authentication state and component behavior |
-| Type checking | TypeScript | Compile-time correctness |
-| Frontend build | Angular CLI | Production build verification |
-| Browser integration testing | Browser and developer tools | End-to-end authentication workflows |
-| Security acceptance testing | API and browser verification | Security boundary enforcement |
-| Deployment testing | Docker Compose | Production configuration and infrastructure |
-| Continuous integration | GitHub Actions, planned | Automated regression prevention |
+| Backend automated tests | Verify API, database and security behavior | Completed development baseline |
+| Frontend unit tests | Verify services, state, guards and utilities | Completed |
+| Frontend component tests | Verify critical authentication UI behavior | Completed planned Step 22 scope |
+| TypeScript compilation | Verify application and test type correctness | Passed |
+| Production build | Verify Angular production bundle generation | Passed |
+| Frontend dependency audit | Identify reported dependency vulnerabilities | Passed at current checkpoint |
+| Full-stack integration | Verify real frontend and backend interaction | Pending |
+| Browser security acceptance | Verify cookies, session behavior and concurrency | Pending |
+| Final security review | Review application controls and outstanding risks | Pending |
+| Deployment verification | Verify production infrastructure and configuration | Pending |
+| Continuous integration | Automate regression and build verification | Planned |
+| Release acceptance | Confirm v1.0.0 readiness | Pending |
 
-Security-critical workflows take priority over
-exhaustive visual component test coverage.
+Automated verification and production acceptance are
+separate activities.
 
-## 3. Backend Test Baseline
+Mocked browser APIs and in-process HTTP tests cannot
+establish all real browser and deployment behavior.
 
-### Previously Reported Results
+## 3. Current Verification Baseline
 
-Latest reported backend result:
+Reported development results on December 12, 2026.
 
-**30 passed in 3.52 seconds.**
+| Metric | Result |
+|---|---|
+| Backend test files | 6 |
+| Backend tests passed | 33 |
+| Backend tests failed | 0 |
+| Backend execution time | 4.04 seconds |
+| Backend configuration | DEBUG=false |
+| Frontend test files | 24 |
+| Frontend tests passed | 522 |
+| Frontend tests failed | 0 |
+| Frontend execution time | 14.49 seconds |
+| Total passing automated tests | 555 |
+| Application TypeScript compilation | Passed |
+| Test TypeScript compilation | Passed |
+| Angular production build | Passed |
+| Production build duration | 6.801 seconds |
+| npm audit | 0 vulnerabilities reported |
 
-The following test counts match the test functions
-currently present in the repository.
+The backend and frontend results were reported from
+separate development test executions.
 
-| Test suite | Test count | Coverage |
-|---|---:|---|
-| test_registration.py | 7 | Registration, validation and default roles |
-| test_sessions.py | 12 | Login, JWT, refresh, logout and CSRF |
-| test_rbac.py | 7 | Role enforcement and privilege escalation |
-| test_refresh_security.py | 3 | Refresh reuse detection and concurrent rotation |
-| test_rate_limit.py | 1 | Rate-limit enforcement |
-| Total | 30 | |
+A final regression run against the release candidate
+remains required before publishing v1.0.0.
 
-These are existing test counts and previously
-reported results.
+### 3.1 Verification History
 
-A new regression run against the final release
-baseline remains required.
+| Checkpoint | Backend tests | Frontend tests |
+|---|---:|---:|
+| Previous development baseline | 30 | 298 |
+| December 12 verification | 33 | 522 |
+| Net new tests | 3 | 224 |
 
-### Backend Test Files
+Total net increase: 227 automated tests.
+
+## 4. Backend Dependency Verification
+
+### 4.1 Required Runtime Dependencies
+
+Backend authentication and rate limiting use:
 
 ```text
-backend/tests/
-├── conftest.py
-├── test_registration.py
-├── test_sessions.py
-├── test_rbac.py
-├── test_refresh_security.py
-└── test_rate_limit.py
+PyJWT==2.15.1
+redis==7.4.1
 ```
 
-## 4. Backend Test Environment
+PyJWT supports signed JWT creation and validation.
 
-The backend test configuration is defined in:
+The Redis Python client supports authentication
+rate-limit enforcement.
+
+### 4.2 Dependency Manifest Finding
+
+The development environment contains both required
+packages.
+
+Clean dependency installation and application startup
+were successfully verified with these dependencies
+declared during Phase A.
+
+However, the reviewed remote requirements.txt at
+commit 58062f9 does not contain the two required
+dependency declarations.
+
+The repository dependency manifest must therefore
+be reconciled with the verified development environment.
+
+Affected file:
+
+```text
+backend/requirements.txt
+```
+
+Required correction:
+
+```text
+PyJWT==2.15.1
+redis==7.4.1
+```
+
+### 4.3 Outstanding Dependency Checks
+
+- [ ] Confirm both dependencies are present in the
+  release-candidate requirements.txt.
+- [ ] Verify installation from the declared requirements
+  in a clean Python environment.
+- [ ] Run pip check.
+- [ ] Verify application startup.
+- [ ] Review backend dependency vulnerabilities.
+- [ ] Run final backend regression tests.
+
+The previous successful clean-installation experiment
+provides development evidence.
+
+The current remote dependency manifest still requires
+the missing declarations before release verification
+can be completed.
+
+## 5. Backend Test Environment
+
+The backend uses:
+
+- Pytest.
+- FastAPI TestClient.
+- PostgreSQL test infrastructure.
+- SQLAlchemy transactions and savepoints.
+- Redis for dedicated rate-limit tests.
+- FastAPI dependency overrides.
+
+Test configuration is maintained in:
 
 ```text
 backend/tests/conftest.py
 ```
 
-### Isolated Test Database
+### 5.1 Isolated Test Database
 
-The test suite uses a dedicated PostgreSQL database:
+The backend tests use a dedicated PostgreSQL database:
 
 ```text
 auth_test_db
 ```
 
-The database URL is derived from application
-configuration with the database name replaced
-by auth_test_db.
+The test configuration replaces the configured
+application database name with the test database name.
 
-The configuration includes a database-name safety
-check.
+Test execution must use disposable infrastructure.
 
-### Test Database Lifecycle
+The test database name check does not independently
+establish that the configured database server is safe.
 
-The test suite:
+### 5.2 Test Database Lifecycle
 
-1. Registers SQLAlchemy models.
-2. Creates the database tables using model metadata.
-3. Opens isolated test transactions.
-4. Initializes USER and ADMIN roles.
-5. Executes test operations.
-6. Rolls back test transactions.
-7. Drops test tables after the test session.
-8. Disposes the test database engine.
+The test infrastructure:
 
-The concurrency test uses its own database connections
-to verify concurrent session operations.
+1. Initializes the required test tables.
+2. Creates isolated database connections.
+3. Initializes default role definitions.
+4. Configures SQLAlchemy test sessions.
+5. Applies application dependency overrides.
+6. Executes individual test cases.
+7. Rolls back test-specific database changes.
+8. Removes test tables during suite cleanup.
 
-### Important Safety Requirements
+### 5.3 Important Safety Requirements
 
-The test suite creates and drops database tables.
+- Never execute tests against production infrastructure.
+- Never use a database containing data that must be preserved.
+- Use a dedicated test database.
+- Use isolated test credentials.
+- Use an isolated Redis instance for security testing.
+- Keep actual credentials outside tracked files.
+- Confirm the target database before executing tests.
 
-Never configure auth_test_db as a production database
-or as a database containing important application data.
+The test suite performs database schema creation
+and cleanup operations.
 
-Use dedicated test infrastructure and credentials.
+### 5.4 Dependency Overrides
 
-The database-name safety check does not replace
-proper environment isolation.
+General API tests override the application database
+dependency.
 
-### Dependency Overrides
+Rate-limit dependencies are also overridden in
+general API tests.
 
-General backend API tests override:
+The dedicated rate-limit test exercises the actual
+Redis-backed implementation separately.
 
-- The database dependency.
-- Login rate limiting.
-- Registration rate limiting.
+### 5.5 Migration Testing Limitation
 
-Rate limiting is disabled in general tests so
-authentication scenarios can run independently.
+The test fixtures create database tables using
+SQLAlchemy metadata.
 
-Dedicated rate-limit tests verify rate-limit behavior.
+Successful backend regression testing does not
+independently verify the complete Alembic migration
+history.
 
-This means the general authentication tests do not
-independently verify real Redis enforcement.
+Migration and model consistency must be verified
+separately.
 
-### Migration Testing Limitation
+## 6. Backend HTTPS Test Configuration
 
-The test database schema is created using SQLAlchemy
-metadata rather than running the complete Alembic
-migration history.
+Completed during Phase A.2.
 
-Migration correctness therefore requires a separate
-verification step.
+The FastAPI TestClient uses an HTTPS base URL:
 
-## 5. Existing Registration Tests
+```python
+with TestClient(
+    app,
+    base_url="https://testserver",
+) as test_client:
+    yield test_client
+```
 
-File:
+The refresh cookie is configured with:
+
+```python
+secure=not settings.DEBUG
+```
+
+Using an HTTPS test base URL allows the test client
+to send Secure refresh cookies when DEBUG=false.
+
+Application cookie security settings remain unchanged.
+
+### 6.1 Verification
+
+- [x] HTTPS TestClient configuration.
+- [x] Refresh token rotation with DEBUG=false.
+- [x] Logout and session revocation with DEBUG=false.
+- [x] Complete backend regression testing with DEBUG=false.
+
+### 6.2 Limitations
+
+The HTTPS test base URL simulates HTTPS request
+and cookie behavior.
+
+It does not verify:
+
+- TLS certificate configuration.
+- Reverse-proxy HTTPS termination.
+- Actual browser cookie behavior.
+- Production network security.
+- Production secure-context requirements.
+
+These checks remain part of deployment verification.
+
+## 7. Backend Test Baseline
+
+### 7.1 Test Files
+
+```text
+backend/tests/
+├── conftest.py
+├── test_login_rejection.py
+├── test_rate_limit.py
+├── test_rbac.py
+├── test_refresh_security.py
+├── test_registration.py
+└── test_sessions.py
+```
+
+### 7.2 Test Results
+
+| Test file | Passed |
+|---|---:|
+| test_login_rejection.py | 3 |
+| test_rate_limit.py | 1 |
+| test_rbac.py | 7 |
+| test_refresh_security.py | 3 |
+| test_registration.py | 7 |
+| test_sessions.py | 12 |
+| Total | 33 |
+
+Latest reported result:
+
+```text
+33 passed in 4.04s
+```
+
+Execution configuration:
+
+```text
+DEBUG=false
+```
+
+## 8. Registration Test Coverage
+
+Location:
 
 ```text
 backend/tests/test_registration.py
 ```
 
-| Test | Expected behavior |
+| Test | Result |
 |---|---|
-| test_registration_success | Valid account registration succeeds |
-| test_duplicate_email | Duplicate email registration is rejected |
-| test_email_normalization | Email is normalized |
-| test_invalid_email | Invalid email is rejected |
-| test_weak_length_password | Invalid password length is rejected |
-| test_default_user_role | New account receives USER |
-| test_same_email_different_case | Case variation cannot create a duplicate account |
+| test_registration_success | Passed |
+| test_duplicate_email | Passed |
+| test_email_normalization | Passed |
+| test_invalid_email | Passed |
+| test_weak_length_password | Passed |
+| test_default_user_role | Passed |
+| test_same_email_different_case | Passed |
 
-All seven tests are implemented.
+Total: seven passing tests.
 
-Final execution results remain pending for
-the release baseline.
+### 8.1 Verified Behavior
 
-### Additional Registration Acceptance Tests
+- Successful account registration.
+- Duplicate email rejection.
+- Email normalization.
+- Invalid email rejection.
+- Minimum password length enforcement.
+- Default USER role assignment.
+- Case-insensitive duplicate email handling.
 
-- [ ] Verify malformed request bodies are rejected.
-- [ ] Verify plaintext passwords are never persisted.
-- [ ] Verify password hashes are not returned.
-- [ ] Verify registration cannot assign ADMIN privileges.
-- [ ] Verify transactional user and role creation.
-- [ ] Verify concurrent duplicate registration.
-- [ ] Verify missing default-role handling.
-- [ ] Verify registration rate limiting.
-- [ ] Verify registration behavior during Redis failure.
+### 8.2 Additional Registration Acceptance Tests
 
-## 6. Existing Session Tests
+- [ ] Verify registration through the real Angular UI.
+- [ ] Verify maximum password length handling.
+- [ ] Verify registration payload restrictions.
+- [ ] Verify password hashes remain absent from responses.
+- [ ] Verify registration does not issue authentication credentials.
+- [ ] Verify concurrent duplicate registration behavior.
+- [ ] Review duplicate-email account enumeration exposure.
+- [ ] Verify failed registration does not leave partial account data.
+- [ ] Verify registration rate limiting through the actual API.
 
-File:
+## 9. Login Rejection and Timing Protection
+
+Completed during Phase A.3.
+
+Merged through PR #14.
+
+Location:
+
+```text
+backend/tests/test_login_rejection.py
+```
+
+The session service performs one password verification
+for every login attempt reaching credential validation.
+
+Unknown accounts use a dummy password hash generated
+once per application process.
+
+Inactive accounts and incorrect credentials also
+perform password verification.
+
+### 9.1 Regression Cases
+
+| Scenario | Result |
+|---|---|
+| Unknown account | Passed |
+| Inactive account | Passed |
+| Incorrect password | Passed |
+
+The three parameterized cases use a wrapping mock
+to observe the real password verification function.
+
+### 9.2 Required Assertions
+
+Each rejected-login regression case verifies:
+
+- Exactly one password verification call.
+- Correct stored or dummy password hash selection.
+- HTTP 401 response.
+- Generic invalid-credential response.
+- No refresh cookie issued.
+- No authentication session created.
+
+The expected public response is:
+
+```json
+{
+  "detail": "Invalid email or password"
+}
+```
+
+### 9.3 Timing Verification Limitations
+
+The tests verify the number of password verification
+operations.
+
+They intentionally avoid unreliable wall-clock timing
+assertions.
+
+Database query duration, hashing parameters, system load
+and other processing differences may influence the
+overall response duration.
+
+The mitigation reduces potential timing-based account
+enumeration.
+
+Identical response timing has not been established.
+
+### 9.4 Remaining Security Review
+
+- [ ] Review password hashing parameters.
+- [ ] Review dummy hash configuration.
+- [ ] Review rejected-login response consistency.
+- [ ] Review account enumeration risks.
+- [ ] Review interaction with login rate limiting.
+- [ ] Review potential resource exhaustion from
+  authentication requests.
+
+## 10. Authentication and Session Tests
+
+Location:
 
 ```text
 backend/tests/test_sessions.py
 ```
 
-| Test | Expected behavior |
+### 10.1 Existing Test Results
+
+| Test | Result |
 |---|---|
-| test_login_success | Valid credentials create a session |
-| test_login_wrong_password | Incorrect password is rejected |
-| test_login_unknown_user | Unknown account is rejected |
-| test_protected_me | Authenticated profile access succeeds |
-| test_me_without_token | Missing authentication is rejected |
-| test_refresh_rotation | Refresh token rotation succeeds |
-| test_logout_revokes_session | Logout revokes the session |
-| test_refresh_requires_csrf_header | Missing CSRF header is rejected |
-| test_invalid_jwt_rejected | Invalid JWT is rejected |
-| test_refresh_rejects_untrusted_origin | Untrusted origin is rejected |
-| test_refresh_rejects_missing_origin | Missing origin information is rejected |
-| test_logout_rejects_cross_site_request | Cross-site logout is rejected |
+| test_login_success | Passed |
+| test_login_wrong_password | Passed |
+| test_login_unknown_user | Passed |
+| test_protected_me | Passed |
+| test_me_without_token | Passed |
+| test_refresh_rotation | Passed |
+| test_logout_revokes_session | Passed |
+| test_refresh_requires_csrf_header | Passed |
+| test_invalid_jwt_rejected | Passed |
+| test_refresh_rejects_untrusted_origin | Passed |
+| test_refresh_rejects_missing_origin | Passed |
+| test_logout_rejects_cross_site_request | Passed |
 
-All twelve tests are implemented.
+Total: twelve passing tests.
 
-### Additional Session Acceptance Tests
+### 10.2 Covered Workflows
 
-- [ ] Verify expired JWT rejection.
-- [ ] Verify incorrect JWT issuer rejection.
-- [ ] Verify incorrect JWT audience rejection.
-- [ ] Verify missing required JWT claims are rejected.
-- [ ] Verify incorrect JWT token type is rejected.
+- Successful authentication.
+- Invalid credential rejection.
+- Unknown account rejection.
+- Access token issuance.
+- Protected current-user access.
+- Missing authentication credentials.
+- Refresh token rotation.
+- Session revocation.
+- Invalid JWT rejection.
+- CSRF intent header enforcement.
+- Trusted-origin enforcement.
+- Cross-site logout rejection.
+
+### 10.3 Additional Session Security Acceptance
+
+- [ ] Verify expired access token handling.
+- [ ] Verify invalid JWT signature rejection.
+- [ ] Verify incorrect issuer rejection.
+- [ ] Verify incorrect audience rejection.
+- [ ] Verify unsupported JWT algorithm rejection.
+- [ ] Verify missing required claim rejection.
+- [ ] Verify incorrect token type rejection.
+- [ ] Verify invalid session identifier handling.
 - [ ] Verify session ownership validation.
-- [ ] Verify inactive user authentication rejection.
-- [ ] Verify expired database session rejection.
-- [ ] Verify revoked session rejection.
-- [ ] Verify logout with missing refresh cookie.
-- [ ] Verify logout with malformed refresh credentials.
-- [ ] Verify incorrect refresh secret cannot revoke an unrelated session.
-- [ ] Verify token responses include Cache-Control: no-store.
-- [ ] Verify raw refresh secrets are not stored in PostgreSQL.
+- [ ] Verify inactive account rejection on protected requests.
+- [ ] Verify expired refresh session handling.
+- [ ] Verify refresh session expiration remains fixed.
+- [ ] Verify malformed refresh token rejection.
+- [ ] Verify logout with missing or invalid refresh cookie.
+- [ ] Verify independent sessions remain isolated.
+- [ ] Review authentication response cache headers.
 
-## 7. Existing Refresh Security Tests
+Existing test coverage should be inspected before
+introducing additional regression cases.
 
-File:
+## 11. Refresh Token Security Tests
+
+Location:
 
 ```text
 backend/tests/test_refresh_security.py
 ```
 
-| Test | Expected behavior |
+### 11.1 Existing Test Results
+
+| Test | Result |
 |---|---|
-| test_unknown_secret_does_not_revoke_session | Unknown refresh secret does not revoke the legitimate session |
-| test_consumed_token_revokes_session | Recognized consumed token triggers session revocation |
-| test_concurrent_refresh | Concurrent refresh operations preserve session integrity |
+| test_unknown_secret_does_not_revoke_session | Passed |
+| test_consumed_token_revokes_session | Passed |
+| test_concurrent_refresh | Passed |
 
-All three tests are implemented.
+Total: three passing tests.
 
-### Refresh Security Acceptance Tests
+### 11.2 Expected Security Behavior
 
-- [ ] Verify successful token rotation.
-- [ ] Verify the previous token hash enters replay history.
-- [ ] Verify the replacement token hash is persisted.
-- [ ] Verify rotation and history insertion are atomic.
-- [ ] Verify the session ID remains stable during rotation.
-- [ ] Verify successful rotation does not extend database expiration.
-- [ ] Verify consumed refresh token reuse revokes the affected session.
-- [ ] Verify unknown token secrets do not revoke valid sessions.
-- [ ] Verify concurrent refresh requests cannot independently rotate the same token.
-- [ ] Verify revoked sessions reject subsequent protected API requests.
-- [ ] Verify revoked sessions reject further refresh operations.
+| Refresh scenario | Expected result |
+|---|---|
+| Current valid refresh secret | Successful rotation |
+| Previously consumed valid secret | Session revoked |
+| Unknown incorrect secret | Rejected without session revocation |
+| Expired session | Rejected |
+| Revoked session | Rejected |
+| Inactive account | Rejected |
 
-These scenarios require final regression execution.
+Refresh token rotation and consumed-token history
+are maintained transactionally in PostgreSQL.
 
-## 8. Existing RBAC Tests
+### 11.3 Remaining Refresh Acceptance Tests
 
-File:
+- [ ] Verify real browser refresh cookie rotation.
+- [ ] Verify multiple concurrent protected API requests.
+- [ ] Verify simultaneous refresh across browser tabs.
+- [ ] Verify refresh during logout.
+- [ ] Verify refresh during account switching.
+- [ ] Verify refresh after session expiration.
+- [ ] Verify network interruption during refresh.
+- [ ] Verify recovery after backend interruption.
+- [ ] Verify no unexpected authentication restoration
+  after session invalidation.
+
+## 12. Backend RBAC Tests
+
+Location:
 
 ```text
 backend/tests/test_rbac.py
 ```
 
-| Test | Expected behavior |
+### 12.1 Existing Test Results
+
+| Test | Result |
 |---|---|
-| test_anonymous_admin_access_denied | Anonymous admin access is denied |
-| test_normal_user_cannot_access_admin | Standard user cannot access admin resources |
-| test_normal_user_can_get_roles | User can retrieve their assigned roles |
-| test_admin_can_list_users | Administrator can list users |
-| test_admin_can_get_stats | Administrator can retrieve statistics |
-| test_role_revocation_takes_effect | Removed role no longer permits admin access |
-| test_forged_admin_role_in_request_denied | Client-supplied role manipulation does not grant admin access |
+| test_anonymous_admin_access_denied | Passed |
+| test_normal_user_cannot_access_admin | Passed |
+| test_normal_user_can_get_roles | Passed |
+| test_admin_can_list_users | Passed |
+| test_admin_can_get_stats | Passed |
+| test_role_revocation_takes_effect | Passed |
+| test_forged_admin_role_in_request_denied | Passed |
 
-All seven tests are implemented.
+Total: seven passing tests.
 
-Role removal and forged-role rejection are already
-represented in the backend test suite.
+### 12.2 Protected API Access Matrix
 
-### Final Authorization Acceptance Tests
+| Caller | Current user | Current roles | Admin users | Admin statistics |
+|---|---|---|---|---|
+| Anonymous | Denied | Denied | Denied | Denied |
+| Authenticated USER | Allowed | Allowed | Denied | Denied |
+| Authenticated ADMIN | Allowed | Allowed | Allowed | Allowed |
+| Inactive account | Denied | Denied | Denied | Denied |
+| Revoked session | Denied | Denied | Denied | Denied |
 
-- [ ] Anonymous requests to protected endpoints return 401.
-- [ ] Standard users cannot access admin users.
-- [ ] Standard users cannot access admin statistics.
-- [ ] Administrators can access authorized resources.
-- [ ] Valid JWTs cannot bypass removed database roles.
-- [ ] Forged client-side roles cannot grant authorization.
-- [ ] Inactive administrator accounts are rejected.
-- [ ] Revoked administrator sessions are rejected.
-- [ ] Expired administrator sessions are rejected.
-- [ ] Admin response schemas exclude sensitive authentication data.
-- [ ] Pagination parameters cannot bypass authorization.
+### 12.3 Remaining Authorization Acceptance
 
-See [Authorization](authorization.md) for the complete
-access-control architecture.
+- [ ] Verify every administration endpoint requires ADMIN.
+- [ ] Verify direct unauthorized API requests.
+- [ ] Verify expired and revoked administration sessions.
+- [ ] Verify client-supplied role information is ignored.
+- [ ] Verify backend role removal takes effect.
+- [ ] Verify frontend behavior with stale role state.
+- [ ] Verify administration response field restrictions.
+- [ ] Review object-level authorization requirements.
+- [ ] Review privilege escalation risks.
 
-## 9. Existing Rate-Limit Tests
+## 13. Rate-Limit Tests
 
-File:
+Location:
 
 ```text
 backend/tests/test_rate_limit.py
 ```
 
-Implemented test:
+### 13.1 Existing Test Result
+
+| Test | Result |
+|---|---|
+| test_rate_limit_exceeded | Passed |
+
+Total: one passing test.
+
+### 13.2 Implemented Rate Limits
+
+| Endpoint | Limit | Window | Scope |
+|---|---:|---|---|
+| Login | 10 requests | 60 seconds | Client IP |
+| Registration | 5 requests | 3600 seconds | Client IP |
+
+Requests exceeding configured limits receive
+HTTP 429 and a Retry-After header.
+
+Redis operation failures produce HTTP 503.
+
+The implementation does not silently disable
+authentication rate limiting.
+
+### 13.3 Remaining Rate-Limit Verification
+
+- [ ] Verify actual login endpoint rate limiting.
+- [ ] Verify actual registration endpoint rate limiting.
+- [ ] Verify counter expiration.
+- [ ] Verify independent client counters.
+- [ ] Verify Retry-After behavior.
+- [ ] Verify Redis unavailability handling.
+- [ ] Verify recovery after Redis interruption.
+- [ ] Review Redis counter loss after restart.
+- [ ] Review reverse-proxy client identification.
+- [ ] Review account-specific throttling requirements.
+- [ ] Review refresh endpoint throttling requirements.
+- [ ] Verify untrusted forwarded headers cannot bypass
+  intended rate-limit behavior.
+
+## 14. Frontend Verification Baseline
+
+Step 22 frontend automated verification was completed
+on December 12, 2026.
+
+The changes were merged through PR #15.
+
+### 14.1 Testing Technology
+
+- Angular Testing Utilities.
+- Angular TestBed.
+- Vitest.
+- jsdom.
+- RxJS observables and subjects.
+- Mocked application dependencies.
+- Simulated browser APIs.
+- Controlled timers.
+
+### 14.2 Reported Results
 
 ```text
-test_rate_limit_exceeded
+Test Files  24 passed (24)
+     Tests  522 passed (522)
 ```
 
-The existing test verifies rate-limit enforcement.
+Execution time: 14.49 seconds.
 
-### Implemented Rate-Limit Configuration
+### 14.3 Authentication Core Specification Files
 
-| Endpoint | Request limit | Window |
-|---|---|---|
-| Login | 10 requests per IP | 60 seconds |
-| Registration | 5 requests per IP | 3600 seconds |
+| Test file | Responsibility |
+|---|---|
+| auth.store.spec.ts | Authentication state and role normalization |
+| auth.service.spec.ts | Authentication API communication |
+| admin.service.spec.ts | Administration API communication |
+| auth.facade.spec.ts | Authentication orchestration |
+| auth-lifecycle.service.spec.ts | Lifecycle and generation coordination |
+| token-refresh.spec.ts | Refresh coordination |
+| auth-tab.spec.ts | Cross-tab session synchronization |
+| auth.interceptor.spec.ts | Access token attachment |
+| refresh.interceptor.spec.ts | Refresh eligibility and retry behavior |
+| api-url.util.spec.ts | API destination restrictions |
+| auth-guards.spec.ts | Authentication and authorization guards |
+| return-url.spec.ts | Safe internal redirect validation |
+| errorInterceptor.spec.ts | HTTP error propagation and logging |
 
-### Additional Rate-Limit Verification
+### 14.4 Feature and Shared Specification Files
 
-- [ ] Verify login endpoint rate limiting.
-- [ ] Verify registration endpoint rate limiting.
-- [ ] Verify HTTP 429 responses.
-- [ ] Verify Retry-After response headers.
-- [ ] Verify counter expiration.
-- [ ] Verify Redis failure returns HTTP 503.
-- [ ] Verify Redis failure does not bypass rate limiting.
-- [ ] Verify trusted reverse-proxy configuration.
-- [ ] Verify clients cannot bypass limits using forged forwarding headers.
+| Component | Test file |
+|---|---|
+| Application | app.spec.ts |
+| Login | login.spec.ts |
+| Registration | register.spec.ts |
+| User dashboard | dashboard.spec.ts |
+| User profile | profile.spec.ts |
+| Administration dashboard | dashboard.spec.ts |
+| Administration users | users.spec.ts |
+| Header | header.spec.ts |
+| Sidebar | sidebar.spec.ts |
+| Icon | icon.spec.ts |
+| Application layout | app-layout.spec.ts |
 
-Rate-limit counters are stored in Redis and are
-not persistent across Redis restarts.
+The dashboard specification files are located in
+their respective feature directories.
 
-The current implementation does not provide
-account-specific rate limiting or dedicated limits
-for refresh and logout endpoints.
+## 15. Step 22 Test Expansion
 
-These limitations require release security review.
+| Verification area | Suite tests | Net new tests |
+|---|---:|---:|
+| AuthTabService | 13 | 13 |
+| Route guards | 17 | 17 |
+| Safe return URL | 44 | 44 |
+| Global error interceptor | 26 | 26 |
+| Login page | 35 | 34 |
+| Registration page | 47 | 46 |
+| AppLayout logout | 15 | 14 |
+| Role-based sidebar | 31 | 30 |
+| Total | 228 | 224 |
 
-## 10. Frontend Build Verification
+Four existing component creation tests were replaced
+by expanded behavior test suites.
 
-### Reported December 7 Baseline
+### 15.1 Frontend Test Progress
 
-Previously reported verification:
+| Development checkpoint | Passing tests |
+|---|---:|
+| Initial baseline | 298 |
+| Cross-tab session coordination | 311 |
+| Route guards | 328 |
+| Safe return URL | 372 |
+| Global error interceptor | 398 |
+| Login behavior | 432 |
+| Registration behavior | 478 |
+| Logout behavior | 492 |
+| Role-based navigation | 522 |
+
+The frontend test baseline increased by 224 tests.
+
+The number of tests does not independently establish
+code coverage or security assurance.
+
+## 16. Cross-Tab Session Coordination Verification
+
+Location:
+
+```text
+frontend/src/app/core/services/auth-tab.spec.ts
+```
+
+Total: thirteen passing tests.
+
+### 16.1 Automated Coverage
+
+- [x] Session revision publication.
+- [x] Broadcast notification behavior.
+- [x] Duplicate revision notification handling.
+- [x] Unrelated storage event handling.
+- [x] Relevant storage event synchronization.
+- [x] Storage clearing.
+- [x] Stale session rejection.
+- [x] Exclusive lock acquisition.
+- [x] Lock retention until operation completion.
+- [x] Session changes during lock acquisition.
+- [x] Unavailable Web Locks behavior.
+- [x] Thirty-second lock acquisition timeout.
+- [x] Operation error propagation.
+- [x] Timer cleanup.
+- [x] Event listener cleanup.
+- [x] Broadcast channel cleanup.
+
+The checklist describes behavior exercised across
+the thirteen test cases.
+
+### 16.2 Remaining Browser Verification
+
+The tests simulate browser Web Locks, storage events
+and BroadcastChannel behavior.
+
+Actual browser implementation and multi-tab concurrency
+must be verified during Step 23.
+
+## 17. Route Guard Verification
+
+Location:
+
+```text
+frontend/src/app/core/guards/auth-guards.spec.ts
+```
+
+| Category | Tests |
+|---|---:|
+| Authentication guard | 3 |
+| Guest guard | 3 |
+| Role guard | 8 |
+| Authentication readiness | 3 |
+| Total | 17 |
+
+### 17.1 Automated Coverage
+
+- [x] Authenticated route access.
+- [x] Unauthenticated route rejection.
+- [x] Return URL preservation.
+- [x] Guest-route access.
+- [x] Authenticated guest-route rejection.
+- [x] Required role acceptance.
+- [x] Insufficient role rejection.
+- [x] Multiple allowed-role handling.
+- [x] Missing role configuration rejection.
+- [x] Empty role array rejection.
+- [x] Malformed role configuration rejection.
+- [x] Authentication initialization waiting.
+- [x] Authentication loading-state waiting.
+- [x] Authentication busy-state waiting.
+
+Route guard verification supplements independent
+backend authorization testing.
+
+## 18. Safe Return URL Verification
+
+Location:
+
+```text
+frontend/src/app/core/utils/return-url.spec.ts
+```
+
+| Category | Tests |
+|---|---:|
+| Allowed internal routes | 4 |
+| Missing and invalid values | 4 |
+| External URL protection | 8 |
+| Encoded and malformed URLs | 10 |
+| Non-allowlisted internal routes | 12 |
+| Query strings and fragments | 6 |
+| Total | 44 |
+
+### 18.1 Allowed Destinations
+
+- /dashboard
+- /profile
+- /admin
+- /admin/users
+
+Invalid destinations fall back to /dashboard.
+
+Administrative destinations remain subject to
+authentication and authorization checks.
+
+### 18.2 Automated Coverage
+
+- [x] External URL rejection.
+- [x] Protocol-relative URL rejection.
+- [x] Unsupported scheme rejection.
+- [x] Encoded URL rejection.
+- [x] Malformed URL rejection.
+- [x] Non-allowlisted route rejection.
+- [x] Query string restrictions.
+- [x] Fragment restrictions.
+- [x] Default destination handling.
+
+Real browser post-login navigation remains part
+of integration verification.
+
+## 19. Global Error Interceptor Verification
+
+Location:
+
+```text
+frontend/src/app/core/interceptors/errorInterceptor.spec.ts
+```
+
+| Category | Tests |
+|---|---:|
+| Successful requests | 3 |
+| Development error handling | 12 |
+| Production error handling | 8 |
+| Unexpected errors | 2 |
+| Request execution | 1 |
+| Total | 26 |
+
+### 19.1 Automated Coverage
+
+- [x] Original request forwarding.
+- [x] Successful response forwarding.
+- [x] HTTP error propagation.
+- [x] Unexpected error propagation.
+- [x] Development HTTP error logging.
+- [x] Production logging restrictions.
+- [x] HTTP request method logging.
+- [x] HTTP status logging.
+- [x] Sensitive information exclusion.
+- [x] No independent request retry.
+
+Explicit development interceptor logging contains:
+
+- HTTP request method.
+- HTTP response status.
+
+The explicit log message excludes request URLs,
+passwords, request bodies, query parameters,
+authorization headers and response error details.
+
+Application-wide and server-side logging require
+additional security review.
+
+## 20. Authentication UI Verification
+
+### 20.1 Login Page
+
+Location:
+
+```text
+frontend/src/app/features/auth/pages/login/login.spec.ts
+```
+
+| Category | Tests |
+|---|---:|
+| Initialization | 2 |
+| Form validation | 5 |
+| Password visibility | 1 |
+| Submission | 5 |
+| Successful authentication | 11 |
+| Authentication failure | 9 |
+| Logout warning | 1 |
+| Lifecycle cleanup | 1 |
+| Total | 35 |
+
+Automated coverage includes:
+
+- [x] Empty form initialization.
+- [x] Invalid credential form rejection.
+- [x] Valid credential submission.
+- [x] Password visibility.
+- [x] Duplicate submission prevention.
+- [x] Authentication loading and busy states.
+- [x] Safe post-login navigation.
+- [x] Password cleanup.
+- [x] HTTP error handling.
+- [x] Unexpected error handling.
+- [x] Authentication session change handling.
+- [x] Logout failure warning dismissal.
+- [x] Subscription cleanup.
+
+### 20.2 Registration Page
+
+Location:
+
+```text
+frontend/src/app/features/auth/pages/register/register.spec.ts
+```
+
+| Category | Tests |
+|---|---:|
+| Initialization | 2 |
+| Form validation | 10 |
+| Password feedback | 9 |
+| Password visibility | 3 |
+| Submission | 6 |
+| Successful registration | 6 |
+| Registration failure | 10 |
+| Lifecycle cleanup | 1 |
+| Total | 47 |
+
+Automated coverage includes:
+
+- [x] Form initialization.
+- [x] Email validation.
+- [x] Password length boundaries.
+- [x] Password confirmation validation.
+- [x] Password length feedback.
+- [x] Independent password visibility.
+- [x] Registration payload preparation.
+- [x] Duplicate submission prevention.
+- [x] Authentication busy-state protection.
+- [x] Registration success state.
+- [x] Form cleanup.
+- [x] Navigation to login.
+- [x] Contextual registration error handling.
+- [x] Subscription cleanup.
+
+Password length feedback tests establish current
+UI behavior.
+
+They do not establish actual password strength.
+
+## 21. Logout and Application Layout Verification
+
+Location:
+
+```text
+frontend/src/app/shared/layouts/app-layout/app-layout.spec.ts
+```
+
+| Category | Tests |
+|---|---:|
+| Initialization | 2 |
+| Successful logout | 4 |
+| Concurrent logout protection | 4 |
+| Logout failure handling | 5 |
+| Total | 15 |
+
+### 21.1 Automated Coverage
+
+- [x] Successful logout orchestration.
+- [x] Navigation to login.
+- [x] Mobile sidebar cleanup.
+- [x] Pending logout operation state.
+- [x] Duplicate logout prevention.
+- [x] Authentication busy-state handling.
+- [x] Pending navigation state.
+- [x] Logout failure notification.
+- [x] Navigation error handling.
+- [x] Navigation cancellation handling.
+
+Backend regression tests independently verify
+server-side session revocation.
+
+Real browser reload behavior after failed logout
+remains subject to integration testing.
+
+## 22. Role-Based Navigation Verification
+
+Location:
+
+```text
+frontend/src/app/shared/components/sidebar/sidebar.spec.ts
+```
+
+| Category | Tests |
+|---|---:|
+| Initialization | 2 |
+| Authentication state | 3 |
+| Regular user navigation | 7 |
+| Administrator navigation | 5 |
+| Dynamic role changes | 4 |
+| Account information | 7 |
+| Sidebar interactions | 3 |
+| Total | 31 |
+
+### 22.1 Automated Coverage
+
+- [x] Unauthenticated navigation restrictions.
+- [x] Regular user workspace navigation.
+- [x] Administrator navigation.
+- [x] Hidden administration links for regular users.
+- [x] Dynamic frontend role assignment.
+- [x] Dynamic frontend role revocation.
+- [x] Unknown role handling.
+- [x] Duplicate role handling.
+- [x] Account role labels.
+- [x] User avatar initials.
+- [x] Sidebar interaction events.
+- [x] Collapsed input handling.
+
+These tests simulate authentication and role-state
+changes.
+
+Actual backend role propagation requires separate
+full-stack integration verification.
+
+## 23. Frontend Automated Verification Limitations
+
+The completed Step 22 scope covers critical
+authentication and navigation behavior.
+
+Some remaining feature specification files are
+basic component creation tests.
+
+Detailed acceptance testing remains pending for:
+
+- User dashboard.
+- User profile.
+- Administration dashboard.
+- Administration users.
+- Administration pagination and filtering.
+- Dynamic error page rendering.
+- Responsive layout behavior.
+
+These items are scheduled for Step 23.
+
+Additional unit tests may be introduced when
+integration testing identifies specific defects
+or uncovered critical behavior.
+
+## 24. TypeScript and Production Build Verification
+
+### 24.1 TypeScript Results
+
+| Check | Result |
+|---|---|
+| Application TypeScript compilation | Passed |
+| Test TypeScript compilation | Passed |
+
+Commands:
 
 ```bash
 npx tsc --noEmit -p tsconfig.app.json
-ng build
+npx tsc --noEmit -p tsconfig.spec.json
 ```
 
-| Verification | Reported result |
+### 24.2 Production Build Results
+
+Reported on December 12, 2026.
+
+Command:
+
+```bash
+npm run build -- --configuration production
+```
+
+| Bundle | Raw size | Estimated transfer size |
+|---|---:|---:|
+| Main JavaScript | 303.69 kB | 82.07 kB |
+| Styles | 26.43 kB | 4.98 kB |
+| Total initial bundle | 330.12 kB | 87.05 kB |
+
+Build generation time: 6.801 seconds.
+
+### 24.3 Lazy-Loaded Feature Bundles
+
+| Feature | Raw size | Estimated transfer size |
+|---|---:|---:|
+| Application layout | 18.62 kB | 4.77 kB |
+| Registration | 13.02 kB | 3.77 kB |
+| Login | 10.51 kB | 3.47 kB |
+| Administration users | 6.26 kB | 2.12 kB |
+| Dashboard chunk 1 | 6.14 kB | 1.78 kB |
+| Dashboard chunk 2 | 4.16 kB | 1.46 kB |
+| Profile | 3.81 kB | 1.41 kB |
+| Dynamic error page | 3.75 kB | 1.32 kB |
+
+Shared supporting chunks are omitted from the table.
+
+Build output:
+
+```text
+frontend/dist/frontend/
+```
+
+Production build success does not establish actual
+deployed browser performance or production
+security configuration.
+
+## 25. Frontend Dependency Audit
+
+Command:
+
+```bash
+npm audit
+```
+
+Latest reported result on December 12, 2026:
+
+```text
+found 0 vulnerabilities
+```
+
+### 25.1 Audit Limitations
+
+The audit result applies to the installed dependency
+state and available vulnerability information at the
+time of execution.
+
+It does not establish:
+
+- Absence of all possible dependency vulnerabilities.
+- Correct application security configuration.
+- Absence of insecure application code.
+- Production deployment security.
+- Formal OWASP compliance.
+
+Backend and frontend dependencies require a final
+review before the v1.0.0 release.
+
+## 26. Step 23 — Full-Stack Integration Environment
+
+Full-stack browser acceptance testing is the next
+development phase.
+
+### 26.1 Development Services
+
+| Service | Address |
 |---|---|
-| TypeScript compilation | Passed |
-| Angular production build | Passed |
-| Initial raw bundle size | 256.17 kB |
-| Estimated transfer size | 69.64 kB |
-| Build duration | 2.738 seconds |
+| Angular | http://localhost:4200 |
+| FastAPI | http://localhost:8000 |
+| PostgreSQL | 127.0.0.1:5433 |
+| Redis | 127.0.0.1:6379 |
 
-Additional successful builds were reported
-during development on December 9.
+Use appropriately configured development settings.
 
-These historical results predate complete
-verification of the merged PR #9 baseline.
+Local HTTP testing uses DEBUG=true where required
+by refresh cookie configuration.
 
-Successful compilation does not establish
-runtime correctness or security.
+Production cookie acceptance must also be performed
+using real HTTPS with DEBUG=false.
 
-### Final Build Verification
+### 26.2 Required Test Accounts
 
-- [ ] Install dependencies using the lockfile.
-- [ ] Run TypeScript compilation.
-- [ ] Run Angular automated tests.
-- [ ] Run Angular production build.
-- [ ] Review build warnings.
-- [ ] Record final bundle output.
-- [ ] Resolve release-blocking failures.
+Prepare disposable development accounts representing:
 
-## 11. Frontend Implementation Checkpoint
+- A regular active user.
+- An active administrator.
+- An inactive user.
+- An account whose administrative role can be removed.
+- Accounts for testing session switching.
 
-Date: December 9, 2026.
+Do not use production accounts or real sensitive
+user information.
 
-Angular features implemented through PR #9 include:
+### 26.3 Required Test Tools
 
-- Authentication core.
-- Authentication lifecycle coordination.
-- Startup session restoration.
-- Cross-tab session coordination.
-- Authentication and refresh interceptors.
-- Authentication, guest and role guards.
-- Safe return URL validation.
-- Dynamic error pages.
-- Login and registration pages.
-- Responsive protected application layout.
-- User dashboard.
-- Read-only user profile.
-- Administrator dashboard.
-- Read-only administrator user listing.
-- Administrative pagination and page-local filtering.
-- Role-aware navigation.
-- Backend role-name normalization.
-
-Manual authentication, administrator access and
-responsive layout checks have been reported.
-
-Complete automated and browser acceptance testing
-against the merged release candidate remains pending.
-
-## 12. Existing Frontend Automated Test Files
-
-The frontend uses Angular testing utilities,
-Vitest and jsdom.
-
-The repository contains sixteen specification files.
-
-### Authentication Core Test Files
-
-```text
-frontend/src/app/core/
-├── services/
-│   ├── admin.service.spec.ts
-│   ├── auth.service.spec.ts
-│   ├── auth-lifecycle.service.spec.ts
-│   └── token-refresh.spec.ts
-└── stores/
-    └── auth.store.spec.ts
-```
-
-### Feature Test Files
-
-```text
-frontend/src/app/features/
-├── auth/
-│   └── pages/
-│       ├── login/login.spec.ts
-│       └── register/register.spec.ts
-├── dashboard/
-│   └── pages/dashboard/dashboard.spec.ts
-├── profile/
-│   └── pages/profile/profile.spec.ts
-└── admin/
-    ├── dashboard/dashboard.spec.ts
-    └── users/users.spec.ts
-```
-
-### Application and Shared Test Files
-
-```text
-frontend/src/app/
-├── app.spec.ts
-└── shared/
-    ├── components/
-    │   ├── header/header.spec.ts
-    │   ├── icon/icon.spec.ts
-    │   └── sidebar/sidebar.spec.ts
-    └── layouts/
-        └── app-layout/app-layout.spec.ts
-```
-
-The presence of specification files does not
-establish meaningful test coverage or passing results.
-
-Some component specification files may require
-development beyond their initial generated tests.
-
-The final test run must record the actual number
-of executed, passed, failed and skipped tests.
-
-## 13. Frontend Automated Testing Priorities
-
-### Priority 1 — Security-Critical Workflows
-
-- [ ] AuthStore authentication state transitions.
-- [ ] Role-name normalization.
-- [ ] AuthFacade login and logout workflows.
-- [ ] Startup session restoration.
-- [ ] Authentication lifecycle generation validation.
-- [ ] Protection against stale authentication responses.
-- [ ] Shared in-flight refresh requests.
-- [ ] Refresh failure handling.
-- [ ] Authentication interceptor destination restrictions.
-- [ ] Refresh interceptor endpoint restrictions.
-- [ ] Single-retry enforcement.
-- [ ] Authentication guard.
-- [ ] Guest guard.
-- [ ] Role guard.
-- [ ] Authentication readiness handling.
-- [ ] Safe return URL validation.
-
-Dedicated specification files are not currently
-present for every priority workflow.
-
-Missing security-critical coverage should be added
-incrementally.
-
-### Priority 2 — Integration and Feature Behavior
-
-- [ ] Authentication form submission.
-- [ ] Authentication error handling.
-- [ ] Role-aware navigation.
-- [ ] Logout failure presentation.
-- [ ] Protected content removal after session loss.
-- [ ] Administrator statistics loading.
-- [ ] Administrator users pagination.
-- [ ] Permission-specific API error handling.
-
-### Priority 3 — Shared UI Regression
-
-- [ ] Header rendering.
-- [ ] Sidebar rendering.
-- [ ] Responsive layout behavior.
-- [ ] Shared icon rendering.
-- [ ] Dynamic page titles.
-- [ ] Error page presentation.
-
-Broad UI test coverage should not delay critical
-authentication and authorization verification.
-
-## 14. Full-Stack Browser Testing Environment
-
-Browser testing should use isolated development
-or staging infrastructure.
-
-Prepare:
-
-- Running PostgreSQL instance.
-- Running Redis instance.
-- FastAPI backend.
-- Angular frontend.
-- Standard USER test account.
-- ADMIN test account.
-- Additional test accounts for pagination.
+- A supported desktop browser.
 - Browser developer tools.
-- At least two tabs for concurrency testing.
+- Network request inspection.
+- Cookie inspection.
+- Browser storage inspection.
+- Multiple browser tabs.
+- API testing tools where useful.
+- Authorized test database access.
 
-Use test credentials only.
+Authentication secrets must be redacted from
+screenshots, logs and recorded test evidence.
 
-Never include real passwords, JWTs or refresh
-credentials in screenshots, test reports or logs.
+## 27. Authentication UI Acceptance Tests
 
-Suggested local endpoints:
+### 27.1 Registration
 
-```text
-Angular: http://localhost:4200
-FastAPI: http://localhost:8000
-```
+| ID | Scenario | Expected result | Status |
+|---|---|---|---|
+| REG-01 | Valid registration | Account created successfully | Pending |
+| REG-02 | Invalid email | Validation error | Pending |
+| REG-03 | Password mismatch | Submission prevented | Pending |
+| REG-04 | Invalid password length | Validation error | Pending |
+| REG-05 | Duplicate registration | Contextual error | Pending |
+| REG-06 | Repeated submission | Duplicate request prevented | Pending |
+| REG-07 | Registration success | Success state and login navigation | Pending |
+| REG-08 | Backend unavailable | Contextual error and usable form | Pending |
 
-Production acceptance testing must also verify
-the deployed HTTPS configuration.
+### 27.2 Login
 
-## 15. Authentication UI Acceptance Tests
+| ID | Scenario | Expected result | Status |
+|---|---|---|---|
+| AUTH-01 | Valid regular user login | Authenticated workspace | Pending |
+| AUTH-02 | Valid administrator login | Administration access available | Pending |
+| AUTH-03 | Incorrect password | Generic authentication error | Pending |
+| AUTH-04 | Unknown account | Generic authentication error | Pending |
+| AUTH-05 | Inactive account | Generic authentication error | Pending |
+| AUTH-06 | Duplicate submission | Duplicate request prevented | Pending |
+| AUTH-07 | Safe return URL | Approved destination used | Pending |
+| AUTH-08 | Unsafe return URL | Dashboard fallback | Pending |
+| AUTH-09 | Backend unavailable | Contextual authentication error | Pending |
+| AUTH-10 | Rate limit exceeded | Correct error presentation | Pending |
 
-### Registration
+## 28. Session Lifecycle Acceptance Tests
 
-- [ ] Valid registration succeeds.
-- [ ] Invalid email is rejected.
-- [ ] Password length validation works.
-- [ ] Password confirmation validation works.
-- [ ] Duplicate email receives contextual feedback.
-- [ ] Duplicate form submission is prevented.
-- [ ] Successful registration presents a success state.
-- [ ] Registration success provides navigation to login.
-- [ ] Backend errors do not expose sensitive information.
+| ID | Scenario | Expected result | Status |
+|---|---|---|---|
+| SES-01 | Reload with valid session | Session restored | Pending |
+| SES-02 | Reload without refresh cookie | Anonymous state | Pending |
+| SES-03 | Expired access token | Eligible request refreshes successfully | Pending |
+| SES-04 | Expired refresh session | Authentication rejected | Pending |
+| SES-05 | Revoked session | Protected requests rejected | Pending |
+| SES-06 | Successful logout | Local state cleared and session revoked | Pending |
+| SES-07 | Reload after successful logout | Session remains unauthenticated | Pending |
+| SES-08 | Failed logout | Warning displayed and local state cleared | Pending |
+| SES-09 | Reload after failed logout | Actual recovery behavior recorded | Pending |
+| SES-10 | Backend interruption | Controlled error handling | Pending |
+| SES-11 | Backend recovery | Expected session behavior restored | Pending |
+| SES-12 | Account switching | Current identity remains consistent | Pending |
 
-### Login
+For failed logout, server-side session revocation
+may remain unconfirmed.
 
-- [ ] Valid credentials establish authentication.
-- [ ] Invalid credentials display contextual errors.
-- [ ] Loading state is displayed during submission.
-- [ ] Duplicate form submission is prevented.
-- [ ] Successful login loads current user details.
-- [ ] Successful login loads assigned roles.
-- [ ] Authentication failures do not establish a session.
-- [ ] Inactive accounts cannot authenticate.
-- [ ] Login rate-limit responses are handled correctly.
-- [ ] Safe return destinations are respected.
+A retained valid refresh cookie may allow session
+restoration after application reload.
 
-## 16. Session Lifecycle Acceptance Tests
+This behavior must be documented and reviewed
+during integration acceptance.
 
-| ID | Scenario | Expected result |
-|---|---|---|
-| SESSION-01 | Reload with valid refresh cookie | Session is restored |
-| SESSION-02 | Reload without refresh cookie | Anonymous state |
-| SESSION-03 | Reload with expired session | Authentication denied |
-| SESSION-04 | Reload with revoked session | Authentication denied |
-| SESSION-05 | Access token expires | Eligible request refreshes and retries once |
-| SESSION-06 | Refresh request fails | Local authentication is invalidated |
-| SESSION-07 | Backend unavailable during startup | No authenticated access is granted |
-| SESSION-08 | Successful logout | Local state cleared and valid server session revoked |
-| SESSION-09 | Failed logout | Local state cleared and warning displayed |
-| SESSION-10 | Reload after failed logout | Remaining server session behavior is evaluated |
-| SESSION-11 | Session expires during protected navigation | Protected access is removed |
-| SESSION-12 | User becomes inactive during session | Subsequent protected API requests are rejected |
+## 29. Authentication Concurrency Acceptance
 
-All scenarios require final browser verification.
+### 29.1 Single-Tab Concurrency
 
-## 17. Authentication Concurrency Testing
+| ID | Scenario | Expected result | Status |
+|---|---|---|---|
+| CON-01 | Multiple simultaneous protected requests | Coordinated refresh | Pending |
+| CON-02 | Multiple HTTP 401 responses | Shared in-flight refresh where applicable | Pending |
+| CON-03 | Late HTTP 401 response | No unnecessary refresh or invalid retry | Pending |
+| CON-04 | Login during active refresh | Current lifecycle remains consistent | Pending |
+| CON-05 | Logout during active refresh | Stale authentication responses rejected | Pending |
+| CON-06 | Account switch during pending request | Old response cannot restore previous identity | Pending |
 
-Concurrent operations require particular attention
-because refresh tokens are rotated after use.
+### 29.2 Cross-Tab Concurrency
 
-### Single-Tab Concurrency
+| ID | Scenario | Expected result | Status |
+|---|---|---|---|
+| TAB-01 | Open second tab | Valid session restoration | Pending |
+| TAB-02 | Concurrent refresh in multiple tabs | Coordinated refresh without avoidable replay | Pending |
+| TAB-03 | Logout in first tab | Other tabs invalidate local session | Pending |
+| TAB-04 | Account switch in first tab | Other tabs invalidate outdated identity | Pending |
+| TAB-05 | Session changes while waiting for lock | Stale operation rejected | Pending |
+| TAB-06 | Web Locks unavailable | Coordinated operation fails safely | Pending |
+| TAB-07 | Lock acquisition timeout | Waiting operation aborted | Pending |
+| TAB-08 | BroadcastChannel unavailable | Storage-based behavior verified | Pending |
+| TAB-09 | Storage access restricted | Failure behavior recorded | Pending |
+| TAB-10 | Network interruption while holding lock | Consistent cleanup and recovery | Pending |
 
-- [ ] Multiple protected requests fail with 401 simultaneously.
-- [ ] Concurrent requests share one in-flight refresh.
-- [ ] Eligible requests retry using the updated token.
-- [ ] Late 401 responses do not cause unnecessary rotation.
-- [ ] Failed refresh does not create an infinite retry loop.
-- [ ] Logout during refresh cannot restore outdated state.
-- [ ] Login during refresh cannot apply stale credentials.
-- [ ] Older requests cannot update a newer authentication session.
-
-### Cross-Tab Concurrency
-
-- [ ] Two tabs restore the same browser session.
-- [ ] Two tabs attempt refresh simultaneously.
-- [ ] Exclusive cross-tab locking coordinates refresh.
-- [ ] Logout in one tab clears outdated state in other tabs.
-- [ ] Login in one tab invalidates older tab state.
-- [ ] Account switching cannot replay requests under another identity.
-- [ ] Simultaneous login and logout operations remain consistent.
-- [ ] Session revision changes invalidate outdated operations.
-- [ ] BroadcastChannel notifications work when supported.
-- [ ] Storage events synchronize session revisions.
-- [ ] Unsupported Web Locks fail safely.
-- [ ] Cross-tab lock acquisition timeout is handled.
-- [ ] Network interruption during a locked operation is handled.
-
-### Required Evidence
+### 29.3 Required Concurrency Evidence
 
 Record:
 
-- Number of refresh requests.
-- Protected request retry behavior.
-- Final local authentication state.
-- Relevant sanitized HTTP status codes.
-- Final backend session revocation state.
-- Whether stale responses were discarded.
+- Browser and version.
+- Number of browser tabs.
+- Initial authentication state.
+- Triggered requests.
+- Request ordering.
+- Number of refresh calls.
+- Session state after completion.
+- Any unexpected HTTP 401 or 403 response.
+- Whether session revocation occurred.
+- Whether stale responses affected current state.
 
-Do not include raw authentication tokens in
-the recorded evidence.
+Do not include raw authentication credentials
+in recorded test evidence.
 
-## 18. Route Guard Acceptance Tests
+## 30. Frontend Route Acceptance
 
-### Route Access Matrix
+### 30.1 Route Access Matrix
 
-| Route | Anonymous | USER | ADMIN |
+| Route | Anonymous | Regular user | Administrator |
 |---|---|---|---|
-| /login | Allowed | Redirected | Redirected |
-| /register | Allowed | Redirected | Redirected |
-| /dashboard | Login redirect | Allowed | Allowed |
-| /profile | Login redirect | Allowed | Allowed |
-| /admin | Login redirect | Forbidden | Allowed |
-| /admin/users | Login redirect | Forbidden | Allowed |
-| Public error pages | Allowed | Allowed | Allowed |
+| /login | Allowed | Redirect dashboard | Redirect dashboard |
+| /register | Allowed | Redirect dashboard | Redirect dashboard |
+| /dashboard | Redirect login | Allowed | Allowed |
+| /profile | Redirect login | Allowed | Allowed |
+| /admin | Redirect login | Redirect 403 | Allowed |
+| /admin/users | Redirect login | Redirect 403 | Allowed |
+| Supported error routes | Allowed | Allowed | Allowed |
+| Unknown routes | 404 | 404 | 404 |
 
-### Guard Verification
+Expected access behavior assumes valid session and
+current role state where applicable.
 
-- [ ] Anonymous users cannot access protected routes.
-- [ ] Authenticated users can access their dashboard.
-- [ ] Authenticated users can access their profile.
-- [ ] Authenticated users are redirected from guest routes.
-- [ ] Standard users cannot access admin routes.
-- [ ] Administrators can access admin routes.
-- [ ] Missing role configuration denies access.
-- [ ] Empty role configuration denies access.
-- [ ] Invalid role configuration denies access.
-- [ ] Guards wait for authentication initialization.
-- [ ] Direct URL navigation respects authorization.
-- [ ] Denied authenticated admin navigation redirects to /403.
-- [ ] Unknown routes display the 404 page.
+### 30.2 Browser Guard Verification
 
-## 19. Navigation Security
+- [ ] Verify direct protected URL navigation.
+- [ ] Verify anonymous administration route rejection.
+- [ ] Verify regular-user administration route rejection.
+- [ ] Verify administrator route access.
+- [ ] Verify authenticated guest-route rejection.
+- [ ] Verify navigation during session initialization.
+- [ ] Verify navigation during authentication operations.
+- [ ] Verify safe return URL behavior.
+- [ ] Verify browser refresh on protected routes.
+- [ ] Verify browser back and forward navigation.
+- [ ] Verify unknown route handling.
 
-The current return URL validator maintains
-an explicit allowlist.
+## 31. Application Layout and Navigation Acceptance
 
-Allowed return destinations:
+### 31.1 Navigation Security
 
-```text
-/dashboard
-/profile
-/admin
-/admin/users
-```
+- [ ] Verify anonymous users cannot see protected workspace navigation.
+- [ ] Verify regular users cannot see administration links.
+- [ ] Verify administrators can see administration links.
+- [ ] Verify role labels match current frontend state.
+- [ ] Verify administration links disappear after role state changes.
+- [ ] Verify direct API access remains independently enforced.
 
-Safe fallback:
+### 31.2 Responsive Layout
 
-```text
-/dashboard
-```
+- [ ] Verify desktop sidebar expansion.
+- [ ] Verify desktop sidebar collapse.
+- [ ] Verify sidebar preference persistence.
+- [ ] Verify mobile sidebar opening and closing.
+- [ ] Verify mobile backdrop dismissal.
+- [ ] Verify responsive transitions.
+- [ ] Verify header and account dropdown.
+- [ ] Verify current page titles.
+- [ ] Verify active navigation highlighting.
+- [ ] Verify keyboard accessibility.
+- [ ] Verify reduced-motion behavior.
+- [ ] Verify logout from desktop and mobile layouts.
 
-### Acceptance Tests
+## 32. Dashboard and Profile Acceptance
 
-| Input | Expected result |
-|---|---|
-| /dashboard | /dashboard |
-| /profile | /profile |
-| /admin | /admin |
-| /admin/users | /admin/users |
-| External absolute URL | /dashboard |
-| Protocol-relative URL | /dashboard |
-| Unknown internal route | /dashboard |
-| Missing return URL | /dashboard |
+### 32.1 User Dashboard
 
-Allowed destinations still require their normal
-authentication and authorization guards.
+- [ ] Verify authenticated dashboard rendering.
+- [ ] Verify correct account email.
+- [ ] Verify correct account activation state.
+- [ ] Verify session status.
+- [ ] Verify account creation date.
+- [ ] Verify assigned role display.
+- [ ] Verify profile quick link.
+- [ ] Verify administrator quick link restrictions.
 
-### Additional Navigation Checks
+### 32.2 User Profile
 
-- [ ] External redirects are rejected.
-- [ ] Protocol-relative redirects are rejected.
-- [ ] Encoded or malformed destinations are rejected.
-- [ ] Unknown destinations use the safe fallback.
-- [ ] Standard users cannot bypass admin authorization using return URLs.
+- [ ] Verify authenticated profile access.
+- [ ] Verify correct current user identity.
+- [ ] Verify account information.
+- [ ] Verify assigned roles.
+- [ ] Verify account initials.
+- [ ] Verify read-only account presentation.
+- [ ] Verify behavior after session invalidation.
 
-## 20. Application Layout Acceptance Tests
+## 33. Administration Acceptance Tests
 
-- [ ] Protected application header is rendered.
-- [ ] Workspace navigation is available to authenticated users.
-- [ ] Administration navigation is visible only to administrators.
-- [ ] All implemented navigation entries are enabled.
-- [ ] Desktop sidebar collapse works.
-- [ ] Desktop sidebar preference is restored.
-- [ ] Mobile sidebar opens correctly.
-- [ ] Mobile sidebar closes through backdrop interaction.
-- [ ] Mobile sidebar closes through Escape.
-- [ ] Mobile sidebar closes after navigation.
-- [ ] Current route is highlighted.
-- [ ] Page title reflects active navigation.
-- [ ] Account dropdown displays current account information.
-- [ ] Logout cannot be submitted repeatedly.
-- [ ] Logout failure warning is displayed.
-- [ ] Protected content disappears after session loss.
-- [ ] Layout works across desktop and mobile viewport sizes.
+### 33.1 Administration Dashboard
 
-## 21. Dashboard and Profile Acceptance Tests
+| ID | Scenario | Expected result | Status |
+|---|---|---|---|
+| ADM-01 | Administrator accesses dashboard | Statistics displayed | Pending |
+| ADM-02 | Regular user accesses dashboard | Access denied | Pending |
+| ADM-03 | Statistics request pending | Loading state displayed | Pending |
+| ADM-04 | Statistics request fails | Contextual error | Pending |
+| ADM-05 | ADMIN role removed | Subsequent API request denied | Pending |
+| ADM-06 | Backend unavailable | Controlled error handling | Pending |
+| ADM-07 | Statistics accuracy | Values match test database | Pending |
 
-### User Dashboard
+### 33.2 Administration User Listing
 
-- [ ] Account email is displayed.
-- [ ] Session status is displayed.
-- [ ] Account activation status is displayed.
-- [ ] Account creation date is displayed.
-- [ ] Assigned roles are displayed.
-- [ ] Profile quick navigation works.
-- [ ] Administration quick navigation respects the admin role.
-- [ ] Authentication loss removes protected content.
+| ID | Scenario | Expected result | Status |
+|---|---|---|---|
+| USR-01 | Administrator opens user listing | User records displayed | Pending |
+| USR-02 | First page exceeds 20 records | Next-page control available | Pending |
+| USR-03 | Navigate to next page | Correct offset requested | Pending |
+| USR-04 | Navigate to previous page | Correct page restored | Pending |
+| USR-05 | Final page | Next-page control disabled | Pending |
+| USR-06 | Page-local email search | Matching loaded users displayed | Pending |
+| USR-07 | Active status filter | Active loaded users displayed | Pending |
+| USR-08 | Inactive status filter | Inactive loaded users displayed | Pending |
+| USR-09 | Empty result | Empty-state presentation | Pending |
+| USR-10 | API permission failure | Contextual authorization error | Pending |
+| USR-11 | API timeout | Controlled error handling | Pending |
+| USR-12 | Sensitive field review | No password or session secrets exposed | Pending |
+| USR-13 | Pagination parameter bounds | Backend clamps permitted numeric values | Pending |
 
-### User Profile
+### 33.3 Server-Side Role Removal
 
-- [ ] User identifier is displayed.
-- [ ] Account email is displayed.
-- [ ] Account creation date is displayed.
-- [ ] Account status is displayed.
-- [ ] Assigned roles are displayed.
-- [ ] Unauthenticated profile access is denied.
-- [ ] A user cannot request another user's profile through an arbitrary identifier.
+1. Authenticate a disposable administrator account.
+2. Confirm administration API access.
+3. Remove the ADMIN assignment using an authorized
+   test database operation.
+4. Repeat the protected API request.
+5. Verify that the backend returns HTTP 403.
+6. Observe how the frontend handles stale role state.
+7. Verify role visibility after authentication state
+   is refreshed.
 
-The current profile feature is read-only.
+- [ ] Complete the server-side role removal scenario.
+- [ ] Record backend and frontend observations.
 
-Profile editing and account management operations
-are outside the current v1 scope.
+## 34. Dynamic Error Page Acceptance
 
-## 22. Administration Acceptance Tests
+Supported error categories:
 
-### Admin Dashboard
-
-- [ ] Administrators can load statistics.
-- [ ] Total user count is displayed.
-- [ ] Active user count is displayed.
-- [ ] Administrator count is displayed.
-- [ ] Loading state is displayed.
-- [ ] Network failures receive contextual messages.
-- [ ] HTTP 403 receives a permission-specific message.
-- [ ] Request timeout is handled.
-- [ ] Standard users cannot access the statistics endpoint.
-- [ ] Stale administrator state cannot authorize backend access.
-
-### Admin User Listing
-
-- [ ] Administrators can load users.
-- [ ] User email is displayed.
-- [ ] Account status is displayed.
-- [ ] Loading state is displayed.
-- [ ] Empty results are handled.
-- [ ] Previous and next page navigation works.
-- [ ] The frontend displays at most 20 users per page.
-- [ ] The lookahead record determines next-page availability.
-- [ ] Previous-page navigation respects offset zero.
-- [ ] Email search is case-insensitive.
-- [ ] Active and inactive account filters work.
-- [ ] Filtering applies only to the currently loaded page.
-- [ ] Request timeout is handled.
-- [ ] HTTP 403 receives a permission-specific message.
-- [ ] Password and refresh token hashes are not exposed.
-- [ ] User mutation controls are not exposed.
-
-### Server-Side Role Removal
-
-- [ ] Remove the ADMIN assignment in the test database.
-- [ ] Preserve the currently issued access token.
-- [ ] Request an administration endpoint again.
-- [ ] Verify that the backend returns HTTP 403.
-- [ ] Verify that token refresh is not initiated.
-- [ ] Review stale frontend role presentation.
-
-Role removal is already covered by an existing
-backend automated test.
-
-The corresponding full-stack browser behavior
-still requires verification.
-
-## 23. Dynamic Error Page Acceptance Tests
-
-The application supports thirteen configured
-error routes.
-
-| Category | Supported codes |
+| Category | Status codes |
 |---|---|
 | Client errors | 400, 401, 403, 404, 405, 408, 409, 422, 429 |
 | Server errors | 500, 502, 503, 504 |
 
-### Acceptance Checklist
+Acceptance requirements:
 
-- [ ] Every configured error route renders correctly.
-- [ ] Error-specific titles are displayed.
-- [ ] Error-specific descriptions are displayed.
-- [ ] Error-specific icons are displayed.
-- [ ] Error-specific themes are displayed.
-- [ ] Configured navigation actions work.
-- [ ] Unknown routes display the 404 page.
-- [ ] Error pages remain accessible without authentication.
-- [ ] Sensitive backend exception details are not exposed.
-- [ ] Feature-level API errors remain contextual.
+- [ ] Verify all supported error routes.
+- [ ] Verify error-specific messages.
+- [ ] Verify error-specific icons.
+- [ ] Verify navigation actions.
+- [ ] Verify unknown route fallback.
+- [ ] Verify contextual API errors do not cause
+  inappropriate full-page redirection.
+- [ ] Verify desktop and mobile presentation.
+- [ ] Verify keyboard interaction.
 
-## 24. HTTP Interceptor and Error Handling Tests
+## 35. HTTP Interceptor Integration Verification
 
-### Authentication Interceptor
+### 35.1 Authentication Interceptor
 
-- [ ] Access tokens are attached only to eligible API requests.
-- [ ] Unrelated external requests receive no authentication token.
-- [ ] Authentication endpoints follow their intended header rules.
-- [ ] Missing access tokens are handled safely.
+- [ ] Verify Bearer token attachment to eligible requests.
+- [ ] Verify authentication tokens are excluded from
+  unrelated external destinations.
+- [ ] Verify requests without authentication state.
+- [ ] Verify current access token updates.
 
-### Refresh Interceptor
+### 35.2 Refresh Interceptor
 
-- [ ] Eligible protected GET requests may trigger refresh.
-- [ ] Original eligible requests retry at most once.
-- [ ] Mutation requests are not automatically replayed.
-- [ ] Public authentication requests do not trigger refresh loops.
-- [ ] HTTP 403 does not trigger refresh.
-- [ ] HTTP 429 does not trigger unsafe retries.
-- [ ] Stale requests cannot retry under a different session.
-- [ ] Authentication state is revalidated before retry.
-- [ ] Failed refresh terminates the retry workflow.
+- [ ] Verify eligible HTTP 401 refresh behavior.
+- [ ] Verify HTTP 403 does not trigger refresh.
+- [ ] Verify unsupported requests are excluded.
+- [ ] Verify shared in-flight refresh requests.
+- [ ] Verify late HTTP 401 handling.
+- [ ] Verify eligible requests are retried at most once.
+- [ ] Verify refresh failure handling.
+- [ ] Verify stale authentication operation protection.
 
-### Global Error Handling
+### 35.3 Global Error Handling
 
-- [ ] Final HTTP errors propagate to callers.
-- [ ] Login errors remain contextual.
-- [ ] Registration errors remain contextual.
-- [ ] Administrator errors remain contextual.
-- [ ] Network failures are handled.
-- [ ] Development logs do not expose credentials.
-- [ ] Development logs do not expose access tokens.
-- [ ] Development logs do not expose refresh credentials.
-- [ ] Production debug logging is reviewed.
+- [ ] Verify successful responses remain unchanged.
+- [ ] Verify HTTP errors reach feature components.
+- [ ] Verify contextual error messages.
+- [ ] Verify production interceptor logging is disabled.
+- [ ] Verify sensitive information is absent from
+  explicit application logs.
 
-## 25. CSRF and CORS Verification
+## 36. Step 24 — CSRF and CORS Verification
 
-### CSRF Acceptance Tests
+### 36.1 CSRF Requirements
 
-- [ ] Refresh requires X-CSRF-Intent: 1.
-- [ ] Logout requires X-CSRF-Intent: 1.
-- [ ] Missing custom header is rejected.
-- [ ] Incorrect custom header is rejected.
-- [ ] Untrusted Origin is rejected.
-- [ ] Missing Origin and Referer are rejected.
-- [ ] Trusted Referer fallback is accepted when appropriate.
-- [ ] Malformed Referer is rejected.
-- [ ] Cross-site Fetch Metadata requests are rejected.
-- [ ] Failed CSRF requests do not rotate refresh tokens.
-- [ ] Failed CSRF requests do not revoke valid sessions.
+Refresh and logout require:
 
-The login endpoint does not currently apply
-the explicit refresh/logout CSRF dependency.
+```http
+X-CSRF-Intent: 1
+```
 
-Login CSRF and session-confusion risks must
-be reviewed during the final security assessment.
+The backend also validates trusted origins and
+cross-site Fetch Metadata information.
 
-### CORS Acceptance Tests
+### 36.2 CSRF Acceptance Checklist
 
-- [ ] Trusted frontend origin is accepted.
-- [ ] Untrusted frontend origin is rejected.
-- [ ] Credentialed requests work as configured.
-- [ ] Required headers are permitted.
-- [ ] Unexpected headers are restricted.
-- [ ] Production origins are configured explicitly.
-- [ ] Wildcard origins are not used with credentialed authentication.
-- [ ] Production reverse-proxy behavior is verified.
+- [ ] Verify missing CSRF header rejection.
+- [ ] Verify incorrect CSRF header rejection.
+- [ ] Verify trusted-origin acceptance.
+- [ ] Verify untrusted-origin rejection.
+- [ ] Verify missing Origin and Referer rejection.
+- [ ] Verify accepted Referer fallback behavior.
+- [ ] Verify invalid Referer rejection.
+- [ ] Verify cross-site Fetch Metadata rejection.
+- [ ] Review login CSRF exposure.
+- [ ] Review current CSRF protection scope.
 
-CORS configuration does not replace backend
-authentication, authorization or CSRF protection.
+### 36.3 CORS Acceptance Checklist
 
-## 26. Cookie and Credential Storage Verification
+- [ ] Verify explicitly configured allowed origins.
+- [ ] Verify untrusted-origin restrictions.
+- [ ] Verify credentialed request configuration.
+- [ ] Verify supported HTTP methods.
+- [ ] Verify Authorization header support.
+- [ ] Verify Content-Type header support.
+- [ ] Verify X-CSRF-Intent header support.
+- [ ] Verify preflight request behavior.
+- [ ] Verify production frontend and API origin configuration.
 
-Inspect sanitized browser cookie metadata and
-the browser storage interfaces.
+CORS must operate alongside backend authentication,
+authorization and explicit CSRF controls.
 
-### Refresh Cookie
+## 37. Cookie and Credential Storage Verification
 
-| Attribute | Expected implementation |
+### 37.1 Refresh Cookie Configuration
+
+| Attribute | Expected value |
 |---|---|
 | Name | refresh_token |
 | HttpOnly | true |
-| Secure | true when DEBUG is false |
-| SameSite | lax |
+| Secure | true when DEBUG=false |
+| SameSite | Lax |
 | Path | /api/v1/auth |
-| Domain | Host-only |
-| Max-Age | Configured refresh lifetime in seconds |
+| Domain | Unspecified |
+| Max-Age | Configured refresh lifetime |
 
-### Verification Checklist
+### 37.2 Acceptance Checklist
 
-- [ ] Refresh cookie is HttpOnly.
-- [ ] Production refresh cookie is Secure.
-- [ ] SameSite is configured as intended.
-- [ ] Cookie path restricts unnecessary requests.
-- [ ] Cookie clearing uses matching attributes.
-- [ ] Refresh cookie is replaced during rotation.
-- [ ] Database session expiration remains authoritative.
-- [ ] Access tokens are absent from localStorage.
-- [ ] Access tokens are absent from sessionStorage.
-- [ ] Refresh secrets are absent from persistent browser storage other than their intended HttpOnly cookie.
-- [ ] Cross-tab messages contain no credentials.
-- [ ] Session revision identifiers contain no credentials.
-- [ ] Sidebar preferences contain no sensitive information.
-- [ ] Login and refresh responses prevent token caching.
+- [ ] Verify HttpOnly in browser developer tools.
+- [ ] Verify Secure under real HTTPS.
+- [ ] Verify SameSite configuration.
+- [ ] Verify cookie Path.
+- [ ] Verify cookie expiration attributes.
+- [ ] Verify cookie replacement during refresh.
+- [ ] Verify cookie removal during logout.
+- [ ] Verify cookie behavior after invalid refresh.
+- [ ] Verify fixed database session expiration.
+- [ ] Verify access tokens remain absent from localStorage.
+- [ ] Verify access tokens remain absent from sessionStorage.
+- [ ] Verify refresh secrets remain absent from JavaScript-accessible storage.
+- [ ] Verify session revision identifiers contain no credentials.
+- [ ] Verify authentication responses use appropriate cache headers.
+- [ ] Review sensitive information in application logs.
 
-In-memory access tokens reduce persistent credential
-exposure but do not eliminate cross-site scripting risk.
+Browser-managed HttpOnly cookies restrict ordinary
+JavaScript access to refresh credentials.
 
-## 27. Database Security Verification
+In-memory access tokens remain exposed to malicious
+JavaScript executing in the application context.
 
-- [ ] Verify Alembic migration history.
-- [ ] Verify deployment database revision.
+## 38. Database Security Verification
+
+- [ ] Verify database revision matches Alembic head.
 - [ ] Verify model and migration consistency.
-- [ ] Verify email uniqueness constraints.
-- [ ] Verify role uniqueness constraints.
-- [ ] Verify user-role composite primary key.
-- [ ] Verify foreign key constraints.
-- [ ] Verify session and token history relationships.
-- [ ] Verify transactional user registration.
-- [ ] Verify atomic token rotation.
-- [ ] Verify concurrent session row locking.
-- [ ] Verify password hash storage.
-- [ ] Verify refresh secret hash storage.
-- [ ] Verify database backups are protected.
-- [ ] Verify production database permissions.
-- [ ] Document session and replay history retention requirements.
+- [ ] Verify database account permissions.
+- [ ] Verify normalized email uniqueness.
+- [ ] Verify user-role relationship integrity.
+- [ ] Verify session ownership relationships.
+- [ ] Verify refresh token hash storage.
+- [ ] Verify consumed-token history integrity.
+- [ ] Verify transaction rollback behavior.
+- [ ] Verify rejected logins create no sessions.
+- [ ] Verify concurrent refresh transaction behavior.
+- [ ] Verify session revocation persistence.
+- [ ] Review expired-session retention.
+- [ ] Review consumed-token history retention.
+- [ ] Review database backup protection.
+- [ ] Verify database backup and restore procedures.
+- [ ] Verify production database connectivity.
 
-Automated cleanup and retention of expired sessions
-and consumed-token history are not implemented.
+Expected migration head:
 
-## 28. Production Security Verification
+```text
+d723f7e6d4cc
+```
 
-### Environment and Infrastructure
+See [Database Design](../database/database-design.md)
+for detailed schema information.
 
-- [ ] DEBUG is disabled.
-- [ ] Production HTTPS is configured.
-- [ ] JWT signing key is securely generated.
-- [ ] JWT signing key is not committed to Git.
-- [ ] Database credentials are not committed to Git.
-- [ ] Production environment variables are documented.
-- [ ] PostgreSQL is not unnecessarily exposed publicly.
-- [ ] Redis is not unnecessarily exposed publicly.
-- [ ] Production service permissions are reviewed.
-- [ ] Reverse-proxy configuration is reviewed.
-- [ ] API documentation exposure is reviewed.
+## 39. Production Security Verification
 
-### Application Security
+### 39.1 Environment and Infrastructure
 
-- [ ] Backend dependency security review.
-- [ ] Frontend dependency security review.
-- [ ] Authentication logging review.
-- [ ] Sensitive response-data review.
-- [ ] Content Security Policy requirements reviewed.
-- [ ] Security response headers reviewed.
-- [ ] Cookie configuration verified over HTTPS.
-- [ ] CORS configuration verified.
-- [ ] CSRF configuration verified.
-- [ ] Rate-limit configuration verified.
-- [ ] Authentication lifecycle verified.
-- [ ] Role-based authorization verified.
+- [ ] Verify DEBUG=false.
+- [ ] Verify production HTTPS termination.
+- [ ] Verify TLS certificate configuration.
+- [ ] Verify strong JWT signing secret.
+- [ ] Verify environment-based secret configuration.
+- [ ] Verify explicit production trusted origins.
+- [ ] Verify secure database connectivity.
+- [ ] Verify restricted database network exposure.
+- [ ] Verify restricted Redis network exposure.
+- [ ] Verify reverse-proxy trust configuration.
+- [ ] Verify authentication rate-limit client identification.
+- [ ] Verify service health checks.
+- [ ] Verify deployment restart behavior.
 
-These items are production verification requirements,
-not claims of implemented production hardening.
+### 39.2 Application Security
 
-## 29. Known Security Review Items
+- [ ] Review password hashing configuration.
+- [ ] Review login timing mitigation.
+- [ ] Review registration account enumeration.
+- [ ] Review JWT validation.
+- [ ] Review refresh token lifecycle.
+- [ ] Review server-side authorization.
+- [ ] Review CSRF protection scope.
+- [ ] Review sensitive response fields.
+- [ ] Review authentication cache-control behavior.
+- [ ] Review production logging.
+- [ ] Review cross-site scripting exposure.
+- [ ] Review production security headers.
+- [ ] Review interactive API documentation exposure.
+- [ ] Review dependency vulnerabilities.
+- [ ] Document outstanding security risks.
 
-| ID | Observation | Required action | Status |
-|---|---|---|---|
-| SR-01 | Login lacks explicit require_csrf dependency | Review login CSRF and session confusion | Open |
-| SR-02 | Failed logout may leave server session valid | Verify failure and reload behavior | Open |
-| SR-03 | Cookie lifetime may outlive database session | Verify expiration handling | Open |
-| SR-04 | Cross-tab coordination requires Web Locks | Verify browser compatibility and failure behavior | Open |
-| SR-05 | Rate limiting uses request peer IP | Review trusted proxy configuration | Open |
-| SR-06 | No dedicated refresh/logout rate limits | Evaluate abuse and availability risks | Open |
-| SR-07 | Frontend role state may become stale | Verify backend enforcement and data clearance | Open |
-| SR-08 | Session history cleanup is not automated | Document retention requirements | Open |
-| SR-09 | Production HTTPS and cookie verification pending | Verify deployed configuration | Open |
-| SR-10 | Final automated regression results pending | Execute release baseline tests | Open |
-| SR-11 | Test schema uses SQLAlchemy metadata | Verify Alembic migrations separately | Open |
+### 39.3 Production Deployment Acceptance
 
-These observations are security review items rather
-than confirmed exploitable vulnerabilities.
+- [ ] Verify backend production container.
+- [ ] Verify frontend production container.
+- [ ] Verify Nginx configuration.
+- [ ] Verify API reverse proxy.
+- [ ] Verify client-side routing fallback.
+- [ ] Verify PostgreSQL persistence.
+- [ ] Verify migration procedure.
+- [ ] Verify environment configuration.
+- [ ] Verify authentication through deployed HTTPS.
+- [ ] Verify browser session restoration.
+- [ ] Verify deployed cross-tab session coordination.
+- [ ] Verify production logout and revocation.
 
-Each item must be evaluated according to impact,
-likelihood and release scope.
+## 40. Known Security Review Items
 
-Release-blocking findings must be resolved before
-publishing v1.0.0.
+The following table consolidates outstanding security
+and deployment considerations.
 
-Lower-risk limitations may be documented and deferred
-when their residual risk is explicitly accepted.
+| Area | Review item |
+|---|---|
+| Backend dependencies | PyJWT and redis declarations are missing from the reviewed remote manifest |
+| Login timing | Equivalent verification counts are tested; identical response timing is unverified |
+| Registration | Duplicate email responses may reveal account existence |
+| Password hashing | Argon2id configuration requires final parameter review |
+| Password policy | Minimum length and password policy require final review |
+| JWT configuration | Signing secret entropy and configured claims require production verification |
+| Authentication state | In-memory tokens remain exposed to malicious same-origin JavaScript |
+| Refresh rotation | Actual browser concurrency remains unverified |
+| Browser locking | Authentication coordination depends on browser capabilities |
+| Browser storage | Restricted storage access requires acceptance testing |
+| Session revocation | Failed logout can leave revocation unconfirmed |
+| Session expiration | Browser cookie lifetime can exceed remaining database session lifetime |
+| CSRF | Current endpoint scope requires review |
+| Rate limiting | Current limits are endpoint-specific and IP-based |
+| Redis failure | HTTP 503 behavior requires dedicated acceptance testing |
+| Redis persistence | Rate-limit counters are lost after restart |
+| Role synchronization | Frontend role state may temporarily become outdated |
+| Database retention | Automated expired-session cleanup is not implemented |
+| Logging | Application-wide sensitive information review remains pending |
+| API documentation | Production exposure requires review |
+| Production configuration | HTTPS, secrets and infrastructure require verification |
+| Future authentication | MFA, password recovery and email verification are outside v1 scope |
 
-## 30. Verification Commands
+Outstanding findings should be evaluated according
+to their actual security impact and release relevance.
 
-### Backend Infrastructure
+Any unresolved release-blocking security or correctness
+issue must be addressed before publishing v1.0.0.
+
+Future features remain outside the current scope
+unless required to resolve such an issue.
+
+## 41. Verification Commands
+
+### 41.1 Start Backend Infrastructure
 
 From the repository root:
 
@@ -1059,58 +1742,77 @@ docker compose up -d
 docker compose ps
 ```
 
-Use isolated test infrastructure and ensure that
-auth_test_db exists before running the backend suite.
+### 41.2 Install Backend Dependencies
 
-### Backend Dependencies
-
-From the backend directory with the virtual
-environment activated:
+From the backend directory with an activated
+Python virtual environment:
 
 ```bash
 python -m pip install -r requirements.txt
+python -m pip check
 ```
 
-### Discover Backend Tests
+Confirm the dependency manifest includes PyJWT
+and redis before final clean-installation testing.
+
+### 41.3 Discover Backend Tests
 
 ```bash
-python -m pytest --collect-only -q tests/
+python -m pytest tests/ --collect-only -q
 ```
 
-### Execute Backend Regression Tests
+### 41.4 Run Backend Regression Tests
 
 ```bash
-python -m pytest tests/ -v
+DEBUG=false python -m pytest tests/ -v
 ```
 
-### Execute Individual Security Suites
+### 41.5 Run Individual Backend Security Suites
 
 ```bash
-python -m pytest tests/test_rbac.py -v
+DEBUG=false python -m pytest tests/test_login_rejection.py -v
 
-python -m pytest tests/test_refresh_security.py -v
+DEBUG=false python -m pytest tests/test_sessions.py -v
 
-python -m pytest tests/test_sessions.py -v
+DEBUG=false python -m pytest tests/test_refresh_security.py -v
 
-python -m pytest tests/test_rate_limit.py -v
+DEBUG=false python -m pytest tests/test_rbac.py -v
+
+DEBUG=false python -m pytest tests/test_rate_limit.py -v
 ```
 
-### Database Migration Verification
-
-Use a dedicated, disposable database configured
-for migration verification.
+### 41.6 Verify Database Migrations
 
 ```bash
-alembic heads
-alembic current
-alembic upgrade head
-alembic check
+python -m alembic heads
+python -m alembic current
+python -m alembic history
+python -m alembic check
 ```
 
-The configured database must be verified before
-running migration commands.
+Apply pending migrations to the intended disposable
+or authorized development database:
 
-### Frontend Dependencies
+```bash
+python -m alembic upgrade head
+```
+
+### 41.7 Initialize Required Roles
+
+```bash
+python -m app.db.seed_roles
+```
+
+### 41.8 Start Backend Development Server
+
+```bash
+python -m uvicorn app.main:app --reload --port 8000
+```
+
+Use development settings appropriate for local HTTP
+browser testing.
+
+### 41.9 Install Frontend Dependencies
 
 From the frontend directory:
 
@@ -1118,217 +1820,338 @@ From the frontend directory:
 npm ci
 ```
 
-### Frontend Type Checking
+### 41.10 Run TypeScript Checks
 
 ```bash
 npx tsc --noEmit -p tsconfig.app.json
+
+npx tsc --noEmit -p tsconfig.spec.json
 ```
 
-### Frontend Automated Tests
+### 41.11 Run Frontend Regression Tests
 
 ```bash
 npm test -- --watch=false
 ```
 
-### Angular Production Build
+### 41.12 Run Individual Frontend Security Suites
 
 ```bash
-npm run build
+npm test -- --watch=false \
+  --include=src/app/core/services/auth-tab.spec.ts
+
+npm test -- --watch=false \
+  --include=src/app/core/guards/auth-guards.spec.ts
+
+npm test -- --watch=false \
+  --include=src/app/core/utils/return-url.spec.ts
+
+npm test -- --watch=false \
+  --include=src/app/core/interceptors/errorInterceptor.spec.ts
 ```
 
-### Frontend Development Server
+### 41.13 Angular Production Build
+
+```bash
+npm run build -- --configuration production
+```
+
+### 41.14 Frontend Dependency Audit
+
+```bash
+npm audit
+```
+
+### 41.15 Start Frontend Development Server
 
 ```bash
 npm start
 ```
 
-Actual test output must be recorded rather than
-assuming that previously passing tests remain valid.
+## 42. Test Execution Records
 
-## 31. Test Execution Records
+Every important verification run should record
+its environment and observed result.
 
-Maintain evidence for each significant verification run.
-
-### Test Run Template
+### 42.1 Test Run Template
 
 | Field | Value |
 |---|---|
-| Execution date | Pending |
-| Git commit | Pending |
-| Git branch | Pending |
-| Environment | Pending |
-| Backend test results | Pending |
-| Frontend test results | Pending |
-| TypeScript compilation | Pending |
-| Production build | Pending |
-| Database migration verification | Pending |
-| Browser integration results | Pending |
-| Security findings | Pending |
-| Release decision | Pending |
+| Date | |
+| Git branch | |
+| Git commit | |
+| Test environment | |
+| Backend configuration | |
+| Python version | |
+| Node.js version | |
+| Browser and version | |
+| PostgreSQL version | |
+| Redis version | |
+| Command executed | |
+| Tests collected | |
+| Tests passed | |
+| Tests failed | |
+| Tests skipped | |
+| Execution time | |
+| Dependency audit result | |
+| Outstanding findings | |
 
-### Individual Acceptance Test Record
+### 42.2 Individual Acceptance Test Record
 
-| Field | Description |
+| Field | Value |
 |---|---|
-| Test ID | Unique scenario identifier |
-| Scenario | Behavior under verification |
-| Preconditions | Required accounts and environment |
-| Expected result | Intended application behavior |
-| Actual result | Observed behavior |
-| Status | Pass, Fail, Blocked or Not Run |
-| Evidence | Sanitized logs or screenshots |
-| Related issue | GitHub issue when applicable |
+| Test ID | |
+| Scenario | |
+| Preconditions | |
+| Steps executed | |
+| Expected result | |
+| Actual result | |
+| Status | Pass / Fail / Blocked |
+| Evidence | |
+| Related issue | |
+| Retest result | |
 
-Previously reported passing tests must remain
-distinguishable from the final release verification.
+Do not include plaintext passwords, access tokens,
+refresh tokens, signing keys or sensitive production
+data in recorded evidence.
 
-## 32. Continuous Integration
+## 43. Step 26 — Continuous Integration
 
-GitHub Actions integration remains planned.
+Continuous integration remains planned.
 
-The CI pipeline should verify pull requests through:
+The CI pipeline should provide repeatable automated
+verification for the release candidate.
 
-- Backend dependency installation.
-- Isolated PostgreSQL test configuration.
-- Redis test configuration.
-- Backend automated tests.
-- Frontend dependency installation.
-- TypeScript compilation.
-- Frontend automated tests.
-- Angular production build.
-- Docker build validation.
+### 43.1 Planned Backend Checks
 
-A release candidate must not proceed when required
-CI checks fail.
+- Install dependencies from requirements.txt.
+- Verify dependency consistency.
+- Prepare isolated PostgreSQL infrastructure.
+- Prepare isolated Redis infrastructure.
+- Configure temporary test secrets.
+- Execute backend regression tests.
+- Verify database migrations.
 
-CI must use dedicated test credentials and must
-never connect destructive test fixtures to a
-production database.
+### 43.2 Planned Frontend Checks
 
-### Suggested CI Workflow
+- Install dependencies using npm ci.
+- Run application TypeScript compilation.
+- Run test TypeScript compilation.
+- Execute the frontend regression suite.
+- Generate the Angular production build.
+- Review dependency audit findings.
+
+### 43.3 Planned Container Checks
+
+- Build the backend container.
+- Build the frontend container.
+- Validate Docker Compose configuration.
+- Verify required container health checks.
+- Verify basic application startup.
+
+### 43.4 Suggested CI Workflow
 
 ```mermaid
 flowchart TD
-    PR["Pull Request"] --> Backend["Backend Verification"]
-    PR --> Frontend["Frontend Verification"]
+    Change["Pull request"] --> Backend["Backend verification"]
+    Change --> Frontend["Frontend verification"]
 
-    Backend --> Result{"Required Checks Passed?"}
-    Frontend --> Result
+    Backend --> Build["Container build checks"]
+    Frontend --> Build
 
-    Result -->|No| Block["Block Release"]
-    Result -->|Yes| Review["Review and Approval"]
+    Build --> Result{"Required checks passed?"}
+    Result -->|Yes| Review["Ready for review"]
+    Result -->|No| Fix["Resolve verification failures"]
 ```
 
-Automated CI does not replace browser-based
-security acceptance testing.
+- [ ] Implement GitHub Actions workflow.
+- [ ] Verify backend CI jobs.
+- [ ] Verify frontend CI jobs.
+- [ ] Verify container build jobs.
+- [ ] Configure appropriate required checks.
+- [ ] Document CI execution and failure handling.
 
-## 33. Release Acceptance Criteria
+## 44. Release Acceptance Criteria
 
-Before publishing v1.0.0:
+The v1.0.0 release requires evidence that the
+planned application scope is complete and verified.
 
-### Automated Verification
+### 44.1 Automated Verification
 
-- [ ] Backend regression tests pass.
-- [ ] Frontend automated tests pass.
-- [ ] TypeScript compilation passes.
-- [ ] Angular production build passes.
-- [ ] Database migration verification passes.
-- [ ] Critical security test coverage is reviewed.
+- [x] Backend development regression baseline.
+- [x] Frontend development regression baseline.
+- [x] Application TypeScript compilation.
+- [x] Test TypeScript compilation.
+- [x] Angular production build.
+- [x] Development npm audit.
+- [ ] Reconcile backend dependency declarations.
+- [ ] Verify release-candidate clean installation.
+- [ ] Run final backend regression suite.
+- [ ] Run final frontend regression suite.
+- [ ] Verify release-candidate production build.
+- [ ] Review release-candidate dependencies.
 
-### Full-Stack Verification
+### 44.2 Full-Stack Verification
 
-- [ ] Registration and login work.
-- [ ] Session restoration works.
-- [ ] Automatic token refresh works.
-- [ ] Logout and session revocation work.
-- [ ] Cross-tab session coordination is verified.
-- [ ] Account switching is verified.
-- [ ] Route authorization is verified.
-- [ ] Direct API authorization is verified.
-- [ ] Administration features are verified.
-- [ ] Responsive application layout is verified.
+- [ ] User registration and login.
+- [ ] Authentication session restoration.
+- [ ] Automatic access token refresh.
+- [ ] Refresh token rotation.
+- [ ] Logout and session revocation.
+- [ ] Authentication race protection.
+- [ ] Real browser cross-tab coordination.
+- [ ] Protected route access.
+- [ ] Server-side RBAC.
+- [ ] Administration functionality.
+- [ ] Responsive application navigation.
+- [ ] Dynamic error pages.
+- [ ] Contextual error handling.
+- [ ] Record completed acceptance results.
 
-### Deployment Verification
+### 44.3 Deployment Verification
 
-- [ ] Production Docker configuration is verified.
-- [ ] HTTPS configuration is verified.
-- [ ] Refresh cookie configuration is verified.
-- [ ] CSRF and CORS configuration is verified.
-- [ ] Environment credentials are protected.
-- [ ] Production database permissions are reviewed.
-- [ ] CI/CD release checks pass.
+- [ ] Backend and frontend production containers.
+- [ ] Full-stack Docker Compose configuration.
+- [ ] Nginx routing and API proxy.
+- [ ] Environment configuration.
+- [ ] Database migration execution.
+- [ ] Database persistence.
+- [ ] Service health checks.
+- [ ] Production HTTPS.
+- [ ] Secure refresh cookies.
+- [ ] Deployment restart behavior.
+- [ ] Production authentication acceptance.
 
-### Security Review
+### 44.4 Security Review
 
-- [ ] Known security findings are reviewed.
-- [ ] Release-blocking security findings are resolved.
-- [ ] Residual security risks are documented.
-- [ ] Security acceptance evidence is recorded.
-- [ ] No unsupported compliance claims are made.
+- [ ] Review authentication controls.
+- [ ] Review authorization controls.
+- [ ] Review session management.
+- [ ] Review CSRF and CORS.
+- [ ] Review rate limiting.
+- [ ] Review credentials and secret handling.
+- [ ] Review application logs.
+- [ ] Review dependency vulnerabilities.
+- [ ] Review infrastructure security.
+- [ ] Document remaining security risks.
+- [ ] Resolve release-blocking findings.
 
-### Documentation and Release
+### 44.5 Documentation and Release
 
-- [ ] README.md reflects the implemented release.
-- [ ] TODO.md reflects completed verification tasks.
-- [ ] Architecture documentation is synchronized.
-- [ ] Database documentation is synchronized.
-- [ ] Security documentation is synchronized.
-- [ ] Release notes are prepared.
-- [ ] Required pull requests are reviewed and merged.
-- [ ] Release tag v1.0.0 is created.
-- [ ] GitHub release v1.0.0 is published.
+- [ ] Finalize README.md.
+- [ ] Finalize TODO.md.
+- [ ] Finalize architecture documentation.
+- [ ] Finalize database documentation.
+- [ ] Finalize security documentation.
+- [ ] Record final verification results.
+- [ ] Complete CI verification.
+- [ ] Prepare release notes.
+- [ ] Review outstanding pull requests.
+- [ ] Confirm release acceptance criteria.
+- [ ] Create v1.0.0 Git tag.
+- [ ] Publish v1.0.0 GitHub release.
 
-## 34. Current Verification Status
+## 45. Current Verification Status
 
 | Area | Status |
 |---|---|
-| Backend feature implementation | Completed |
-| Backend test functions | 30 implemented |
-| Previous backend test result | 30 reported passing |
-| Final backend regression testing | Pending |
-| Frontend feature implementation | Completed through PR #9 |
-| Frontend specification files | 16 present |
-| Previous TypeScript compilation | Reported passing |
-| Previous Angular production build | Reported passing |
-| Final frontend automated tests | Pending |
-| Manual authentication checks | Reported successful |
-| Final browser integration testing | Pending |
-| Final security acceptance testing | Pending |
-| Production deployment verification | Pending |
+| Backend implementation | Completed |
+| Backend HTTPS test configuration | Completed |
+| Login timing protection | Completed |
+| Backend dependency manifest | Outstanding reconciliation |
+| Backend development tests | 33 passed |
+| Frontend feature implementation | Completed |
+| Frontend automated verification | Completed through PR #15 |
+| Frontend development tests | 522 passed |
+| Total passing automated tests | 555 |
+| Application TypeScript compilation | Passed |
+| Test TypeScript compilation | Passed |
+| Angular production build | Passed |
+| npm audit | 0 vulnerabilities reported |
+| Documentation synchronization | In progress |
+| Full-stack integration testing | Pending |
+| Final application security verification | Pending |
+| Production deployment | Pending |
 | Continuous integration | Planned |
-| V1.0.0 release | Pending |
+| v1.0.0 release | Pending |
 
-The project is entering its verification and
-deployment preparation phase.
+## 46. Security Standards and References
 
-No additional user-facing features are required
-unless they address release-blocking correctness
-or security findings.
-
-## 35. Security Standards and References
-
-The following references guide security testing
-and verification:
+The project uses the following security references:
 
 - [OWASP Top 10](https://owasp.org/www-project-top-ten/)
 - [OWASP ASVS](https://owasp.org/www-project-application-security-verification-standard/)
-- [OWASP Web Security Testing Guide](https://owasp.org/www-project-web-security-testing-guide/)
 - [OWASP Cheat Sheet Series](https://cheatsheetseries.owasp.org/)
-- [OWASP Authorization Cheat Sheet](https://cheatsheetseries.owasp.org/cheatsheets/Authorization_Cheat_Sheet.html)
-- [OWASP Authentication Cheat Sheet](https://cheatsheetseries.owasp.org/cheatsheets/Authentication_Cheat_Sheet.html)
-- [OWASP Session Management Cheat Sheet](https://cheatsheetseries.owasp.org/cheatsheets/Session_Management_Cheat_Sheet.html)
-- [OWASP CSRF Prevention Cheat Sheet](https://cheatsheetseries.owasp.org/cheatsheets/Cross-Site_Request_Forgery_Prevention_Cheat_Sheet.html)
+- [Authentication Cheat Sheet](https://cheatsheetseries.owasp.org/cheatsheets/Authentication_Cheat_Sheet.html)
+- [Authorization Cheat Sheet](https://cheatsheetseries.owasp.org/cheatsheets/Authorization_Cheat_Sheet.html)
+- [Password Storage Cheat Sheet](https://cheatsheetseries.owasp.org/cheatsheets/Password_Storage_Cheat_Sheet.html)
+- [Session Management Cheat Sheet](https://cheatsheetseries.owasp.org/cheatsheets/Session_Management_Cheat_Sheet.html)
+- [CSRF Prevention Cheat Sheet](https://cheatsheetseries.owasp.org/cheatsheets/Cross-Site_Request_Forgery_Prevention_Cheat_Sheet.html)
+- [REST Security Cheat Sheet](https://cheatsheetseries.owasp.org/cheatsheets/REST_Security_Cheat_Sheet.html)
+- [RFC 7519 — JSON Web Token](https://www.rfc-editor.org/rfc/rfc7519.html)
+- [RFC 9700 — OAuth 2.0 Security Best Current Practice](https://www.rfc-editor.org/rfc/rfc9700.html)
 
-These are security reference materials.
+Security references guide implementation and
+verification activities.
 
-This project does not claim formal OWASP
-certification, ASVS compliance or an independent
-security assessment.
+Auth Practice implements a custom authentication API.
 
-## Related Documentation
+Formal OWASP compliance, independent penetration
+testing and security certification have not been
+established.
 
-- [Authentication](authentication.md)
-- [Authorization](authorization.md)
+## 47. Current Development Checkpoint
+
+Date: December 12, 2026.
+
+Completed development work:
+
+- Backend authentication implementation.
+- Backend session management.
+- Backend role-based authorization.
+- Backend login timing protection.
+- HTTPS backend test configuration.
+- Backend regression baseline.
+- Angular authentication core.
+- Planned v1 frontend pages.
+- Frontend automated verification.
+- TypeScript compilation.
+- Angular production build.
+- Frontend dependency audit.
+
+Current reported verification baseline:
+
+- 33 passing backend tests.
+- 522 passing frontend tests.
+- 555 passing automated tests in total.
+
+Current activity:
+
+- Complete documentation synchronization.
+- Reconcile the backend dependency manifest.
+- Review the documentation pull request.
+
+Next development phase:
+
+- Step 23 — Full-stack integration testing.
+
+Subsequent release phases:
+
+- Step 24 — Final security verification.
+- Step 25 — Deployment preparation.
+- Step 26 — Continuous integration.
+- Step 27 — Final release.
+
+Target:
+
+Complete Auth Practice v1.0.0 without unnecessary
+scope expansion, while resolving outstanding
+release-blocking security and correctness issues.
+
+## 48. Related Documentation
+
+- [Authentication and Session Lifecycle](authentication.md)
+- [Role-Based Authorization](authorization.md)
 - [Backend Architecture](../architecture/backend-architecture.md)
 - [Frontend Architecture](../architecture/frontend-architecture.md)
 - [Database Design](../database/database-design.md)

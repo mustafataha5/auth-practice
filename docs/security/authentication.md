@@ -1,63 +1,83 @@
 
 # Authentication and Session Lifecycle
 
-**Last updated:** December 9, 2026
+**Last updated:** December 12, 2026
 
-**Target release:** v1.0.0
+**API version:** 0.1.0
 
-**Status:** Backend authentication and Angular authentication
-lifecycle management are implemented. Final security regression,
-browser concurrency and production deployment verification
-remain pending.
+**Target application release:** v1.0.0
 
-## Overview
+**Status:** Authentication and session-management features
+are implemented.
 
-Auth Practice uses short-lived JWT access tokens,
-database-backed authentication sessions and refresh token
-rotation.
+Backend authentication corrections were completed
+through PR #14.
 
-The FastAPI backend is responsible for:
+Frontend automated verification was completed
+through PR #15.
 
-- Credential validation.
-- Password hashing.
-- Token generation and validation.
-- Authentication session management.
-- Session expiration and revocation.
-- Refresh token reuse detection.
-- Server-side authorization.
-- CSRF protection.
-- Authentication rate limiting.
+The latest reported verification baseline contains
+33 passing backend tests and 522 passing frontend tests.
 
-The Angular frontend is responsible for:
+Full-stack browser integration, final security acceptance
+testing and production deployment verification remain pending.
 
-- Authentication forms.
-- In-memory authentication state.
-- Authenticated API requests.
-- Coordinated access token refresh.
-- Startup session restoration.
-- Authentication lifecycle coordination.
-- Cross-tab session coordination.
-- Protected navigation.
-- Contextual authentication error handling.
+## 1. Overview
 
-The backend remains the authoritative authentication
-and authorization boundary.
+Auth Practice implements a custom authentication and
+session-management architecture using FastAPI, Angular,
+PostgreSQL and Redis.
 
-## Security Design Principles
+The authentication architecture supports:
 
-- Secure by design.
-- Defense in depth.
-- Least privilege.
-- Short-lived access credentials.
-- Explicit session validation.
+- User registration.
+- Email and password authentication.
+- Argon2id password hashing.
+- Login timing mitigation.
+- Short-lived JWT access tokens.
+- Database-backed session validation.
+- HttpOnly refresh token cookies.
 - Refresh token rotation.
-- Secure credential storage.
-- Restricted automatic request retries.
-- Server-side authorization enforcement.
-- No persistent browser storage of authentication tokens.
-- No unsupported security compliance claims.
+- Refresh token reuse detection.
+- Concurrent refresh coordination.
+- Session expiration and revocation.
+- Logout.
+- Role-based authorization.
+- Automatic access token refresh.
+- Startup session restoration.
+- Cross-tab session coordination.
+- Authentication lifecycle race protection.
 
-## Authentication Configuration
+PostgreSQL maintains authoritative authentication
+and authorization state.
+
+Redis supports temporary rate-limit enforcement.
+
+Angular manages frontend authentication state,
+session-related user interaction and protected navigation.
+
+## 2. Security Design Principles
+
+- Secure-by-design development.
+- Defense in depth.
+- Least-privilege access control.
+- Server-side authentication and authorization.
+- Restricted authentication credential exposure.
+- Strong password hashing.
+- Short-lived access tokens.
+- Database-backed session validation.
+- Refresh token rotation.
+- Refresh token replay detection.
+- Transactional session operations.
+- Authentication lifecycle coordination.
+- Explicit trusted-origin configuration.
+- Automated security regression testing.
+- Documented security limitations.
+
+Frontend authentication state does not independently
+grant access to protected backend resources.
+
+## 3. Authentication Configuration
 
 Backend authentication settings are defined in:
 
@@ -65,7 +85,7 @@ Backend authentication settings are defined in:
 backend/app/core/config.py
 ```
 
-### Default Configuration
+### 3.1 Default Configuration
 
 | Setting | Default |
 |---|---|
@@ -74,25 +94,60 @@ backend/app/core/config.py
 | JWT audience | auth-practice-api |
 | Access token lifetime | 15 minutes |
 | Refresh session lifetime | 7 days |
-| Minimum signing key length | 32 characters |
+| Minimum JWT signing key length | 32 characters |
 | DEBUG | false |
 
 The token implementation explicitly uses HS256 for
 access token signing and validation.
 
-The configured JWT_ALGORITHM setting does not currently
-select an alternative algorithm dynamically.
+The JWT_ALGORITHM configuration setting does not
+currently select alternative algorithms dynamically.
 
-Actual deployment values may differ from application
-defaults and must be verified before release.
+Actual deployment settings may differ from these
+defaults.
+
+Production configuration must be reviewed before release.
+
+### 3.2 Secret Configuration
 
 JWT signing keys must be generated securely and supplied
 through environment configuration.
 
-The minimum configured key length is a validation
-requirement, not proof of adequate key entropy.
+The minimum configured signing key length is a validation
+requirement. It does not independently establish sufficient
+key entropy.
 
-## User Registration
+Database credentials, signing keys and authentication
+secrets must remain outside tracked source code.
+
+## 4. Authentication Architecture
+
+```mermaid
+flowchart TD
+    Browser["Angular application"] --> API["FastAPI authentication API"]
+
+    API --> Service["Authentication services"]
+    Service --> Security["Password and token utilities"]
+    Service --> Database[("PostgreSQL")]
+
+    API --> Limits["Rate limiting"]
+    Limits --> Redis[("Redis")]
+
+    Database --> Accounts["Users and roles"]
+    Database --> Sessions["Refresh sessions"]
+    Database --> History["Consumed token history"]
+```
+
+Authentication operations are delegated to backend
+services.
+
+The backend validates credentials, manages persistent
+sessions and issues authentication tokens.
+
+The frontend maintains access tokens in memory and
+coordinates browser-based authentication operations.
+
+## 5. User Registration
 
 Endpoint:
 
@@ -100,43 +155,66 @@ Endpoint:
 POST /api/v1/auth/register
 ```
 
+Backend implementation:
+
+```text
+backend/app/services/auth_service.py
+```
+
 Registration responsibilities include:
 
+- Request validation.
 - Email validation.
 - Email normalization.
-- Password validation.
+- Password length validation.
 - Duplicate email detection.
 - Argon2id password hashing.
 - Default USER role assignment.
 - Transactional database persistence.
-- Rate limiting.
+- Redis-backed rate limiting.
 
-User registration and default role assignment are
-committed within the same database transaction.
+User creation and default role assignment are committed
+within the same database transaction.
 
-Plaintext passwords are not stored in the database.
+Plaintext passwords are never intentionally persisted
+in the database.
 
-Registration returns a UserResponse rather than issuing
-an authenticated session.
+Registration returns a UserResponse.
 
-The Angular registration page directs the user to sign
-in after successful account creation.
+Registration does not automatically issue an authenticated
+session.
 
-## Password Security
+The Angular registration page displays a successful
+registration state and provides navigation to login.
 
-Password hashing is implemented in:
+### 5.1 Registration Scope
+
+The current registration workflow does not include:
+
+- Email verification.
+- Multi-factor authentication.
+- Password recovery.
+- Self-selected administrative roles.
+
+These features remain outside the current v1 scope.
+
+## 6. Password Security
+
+Implementation:
 
 ```text
 backend/app/core/security.py
 ```
 
-The backend uses the recommended password hashing
+Password hashing uses the recommended password hashing
 configuration provided by pwdlib.
 
 The current implementation uses Argon2id.
 
 Password verification compares the submitted password
-against the stored password hash.
+against its corresponding stored password hash.
+
+### 6.1 Password Handling Requirements
 
 Passwords and password hashes must not be exposed in:
 
@@ -145,11 +223,25 @@ Passwords and password hashes must not be exposed in:
 - Application logs.
 - Debug messages.
 - Documentation examples.
+- Browser persistent storage.
 
 Password hashing parameters and dependency versions
-must be reviewed during final security verification.
+require review during final security verification.
 
-## Login Workflow
+### 6.2 Password Validation
+
+The authentication registration workflow currently
+supports passwords between 8 and 128 characters.
+
+The frontend provides password confirmation validation
+and password length feedback.
+
+Password length feedback is a user-interface indicator.
+
+It does not establish actual password strength or
+resistance to password guessing.
+
+## 7. Login Workflow
 
 Endpoint:
 
@@ -157,53 +249,41 @@ Endpoint:
 POST /api/v1/auth/login
 ```
 
-A successful login:
+Backend service:
 
-1. Retrieves the account using its normalized email.
-2. Verifies that the account exists and is active.
-3. Verifies the submitted password.
-4. Generates a new authentication session identifier.
-5. Generates a random refresh secret.
-6. Stores the refresh secret hash in PostgreSQL.
-7. Creates a short-lived JWT access token.
-8. Returns the access token and sets the refresh cookie.
-
-### Login Sequence
-
-```mermaid
-sequenceDiagram
-    participant A as Angular
-    participant F as FastAPI
-    participant D as PostgreSQL
-
-    A->>F: POST /api/v1/auth/login
-    F->>D: Retrieve and validate account
-    F->>D: Create refresh session
-    F-->>A: Access token and HttpOnly cookie
-
-    par Load user
-        A->>F: GET /api/v1/auth/me
-        F-->>A: User information
-    and Load roles
-        A->>F: GET /api/v1/users/me/roles
-        F-->>A: Assigned roles
-    end
-
-    A->>A: Validate and initialize AuthStore
+```text
+backend/app/services/session_service.py
 ```
 
-The frontend retrieves user information and roles
-concurrently using RxJS forkJoin.
+Login is protected by a Redis-backed rate limiter.
 
-Before establishing authenticated state, AuthFacade
-verifies that:
+### 7.1 Successful Login
 
-- The authentication operation is still current.
-- An access token exists.
-- The returned user is active.
-- The returned user ID matches the roles response.
+Successful authentication requires:
 
-Invalid login credentials return HTTP 401.
+- An existing user account.
+- An active user account.
+- A valid password.
+
+The service creates a new authentication session and
+returns:
+
+- A short-lived JWT access token.
+- Access token expiration information.
+- Bearer token type.
+- A browser-managed refresh token cookie.
+
+Example access token response structure:
+
+```json
+{
+  "access_token": "<access_token>",
+  "token_type": "bearer",
+  "expires_in": 900
+}
+```
+
+The refresh token is delivered through an HttpOnly cookie.
 
 Successful login responses include:
 
@@ -211,155 +291,355 @@ Successful login responses include:
 Cache-Control: no-store
 ```
 
-## Access Tokens
+### 7.2 Login Sequence
 
-Access tokens are JSON Web Tokens signed using HS256.
+```mermaid
+sequenceDiagram
+    participant UI as Angular
+    participant API as FastAPI
+    participant DB as PostgreSQL
+
+    UI->>API: Login request
+    API->>DB: Find normalized email
+    DB-->>API: Account information
+    API->>API: Verify password and account state
+
+    alt Valid credentials
+        API->>DB: Create refresh session
+        DB-->>API: Commit session
+        API-->>UI: Access token + refresh cookie
+        UI->>API: Retrieve user and roles
+        API-->>UI: User and role information
+    else Invalid credentials
+        API-->>UI: Generic HTTP 401
+    end
+```
+
+## 8. Login Timing Protection
+
+Implemented on December 12, 2026.
+
+Merged through PR #14.
 
 Implementation:
+
+```text
+backend/app/services/session_service.py
+```
+
+### 8.1 Previous Behavior
+
+The previous implementation skipped password verification
+when an account was missing or inactive.
+
+Password hashing verification requires computational work.
+
+Skipping that work created a potential timing-based
+account enumeration issue.
+
+### 8.2 Current Implementation
+
+The session service generates a dummy password hash
+once per application process:
+
+```python
+_DUMMY_PASSWORD_HASH = hash_password(
+    secrets.token_urlsafe(32)
+)
+```
+
+The credential verification workflow selects either
+the stored user password hash or the dummy hash.
+
+```python
+password_hash = (
+    user.password_hash
+    if user is not None
+    else _DUMMY_PASSWORD_HASH
+)
+
+password_valid = verify_password(
+    password,
+    password_hash,
+)
+
+if (
+    user is None
+    or not user.is_active
+    or not password_valid
+):
+    raise InvalidCredentialsError()
+```
+
+Each login attempt reaching this credential verification
+service performs one password verification.
+
+The dummy hash is maintained in application memory.
+
+It does not require a dedicated database account
+or additional database table.
+
+### 8.3 Rejection Behavior
+
+| Login scenario | Password verification | Result |
+|---|---|---|
+| Unknown account | Dummy hash | HTTP 401 |
+| Inactive account | Stored password hash | HTTP 401 |
+| Incorrect password | Stored password hash | HTTP 401 |
+| Valid active account | Stored password hash | Authenticated session |
+
+Rejected authentication attempts return:
+
+```json
+{
+  "detail": "Invalid email or password"
+}
+```
+
+Rejected credentials:
+
+- Perform one password verification.
+- Return a generic invalid-credential response.
+- Issue no refresh cookie.
+- Create no authentication session.
+
+### 8.4 Automated Verification
+
+Test file:
+
+```text
+backend/tests/test_login_rejection.py
+```
+
+Three regression cases cover:
+
+| Scenario | Expected verification |
+|---|---|
+| Unknown account | Exactly one verification using the dummy hash |
+| Inactive account | Exactly one verification using the stored hash |
+| Incorrect password | Exactly one verification using the stored hash |
+
+Each case additionally verifies:
+
+- HTTP 401 status.
+- Identical public invalid-credential message.
+- Absence of a refresh cookie.
+- Absence of a newly created session record.
+
+The tests observe the real password verification
+function through a wrapping mock.
+
+This verifies the intended computational operation count
+without relying on unstable wall-clock timing assertions.
+
+All three cases passed in the December 12 backend
+regression run.
+
+### 8.5 Remaining Timing Limitations
+
+The mitigation reduces potential timing differences
+associated with password verification.
+
+Overall response time can still vary due to:
+
+- Database query duration.
+- Password hashing parameters.
+- Database cache state.
+- System load.
+- Network latency.
+- Other application processing.
+
+Identical response timing across all login scenarios
+has not been established.
+
+The registration endpoint also requires separate
+review for potential account enumeration through
+duplicate email responses.
+
+## 9. Access Tokens
+
+Access token utilities are implemented in:
 
 ```text
 backend/app/core/tokens.py
 ```
 
-### JWT Claims
+The backend issues signed JWT access tokens using HS256.
+
+The default access token lifetime is fifteen minutes.
+
+### 9.1 JWT Claims
 
 | Claim | Responsibility |
 |---|---|
-| sub | Authenticated user identifier |
+| sub | User identifier |
 | sid | Authentication session identifier |
 | type | Token type, access |
-| iss | Token issuer |
-| aud | Intended token audience |
-| iat | Issuance timestamp |
+| iss | Expected token issuer |
+| aud | Expected token audience |
+| iat | Issued-at timestamp |
 | nbf | Not-before timestamp |
 | exp | Expiration timestamp |
-| jti | Unique token identifier |
+| jti | Unique access token identifier |
 
-The token decoder requires these claims and validates
-the configured issuer, audience and signing algorithm.
+### 9.2 JWT Validation
 
-The decoded token must have the expected access
-token type.
+Access token validation requires:
 
-JWTs are signed rather than encrypted.
+- A valid signature.
+- The explicitly permitted HS256 algorithm.
+- The configured issuer.
+- The configured audience.
+- Required token claims.
+- Valid temporal claims.
+- The access token type.
 
-Sensitive information must not be added to the
-token payload.
+The backend rejects tokens that fail validation.
 
-### Protected API Requests
+### 9.3 Protected API Requests
 
-Angular attaches the access token using:
+Protected requests include:
 
 ```http
 Authorization: Bearer <access_token>
 ```
 
-Access tokens are held in Angular memory through AuthStore.
+The Angular authentication interceptor attaches the
+current access token only to eligible application
+API destinations.
 
-Access tokens are not intentionally persisted in
-localStorage or sessionStorage.
+Access tokens must not be attached to unrelated
+external destinations.
 
-## Database-Backed Session Validation
+## 10. Database-Backed Session Validation
 
-Authentication is not implemented as a completely
-stateless JWT system.
-
-The backend authentication dependency is defined in:
+Implementation:
 
 ```text
 backend/app/api/dependencies.py
 ```
 
-For protected requests, the backend verifies:
+Protected endpoints use the get_current_user
+authentication dependency.
 
-1. Bearer credentials are present.
-2. The JWT signature and required claims are valid.
-3. User and session identifiers are valid UUIDs.
-4. The corresponding refresh session exists.
-5. The session belongs to the token's user.
-6. The session is not revoked.
-7. The session has not expired.
-8. The user account exists.
-9. The user account is active.
+The backend validates:
 
-Invalid authentication returns HTTP 401.
+1. Bearer authentication credentials.
+2. JWT signature and claims.
+3. Referenced session identifier.
+4. Session ownership.
+5. Session expiration.
+6. Session revocation status.
+7. Referenced user existence.
+8. User activation status.
 
 ```mermaid
 flowchart TD
-    Request["Protected Request"] --> Token{"Valid JWT?"}
-    Token -->|No| Reject["401 Unauthorized"]
-    Token -->|Yes| Session{"Valid Session?"}
-    Session -->|No| Reject
-    Session -->|Yes| User{"Active User?"}
-    User -->|No| Reject
-    User -->|Yes| Access["Authenticated Request"]
+    Request["Protected API request"] --> JWT["Validate JWT"]
+
+    JWT --> ValidToken{"Token valid?"}
+    ValidToken -->|No| Denied["HTTP 401"]
+    ValidToken -->|Yes| Session["Validate session in PostgreSQL"]
+
+    Session --> ValidSession{"Session valid?"}
+    ValidSession -->|No| Denied
+    ValidSession -->|Yes| User["Validate active user"]
+
+    User --> Active{"User active?"}
+    Active -->|No| Denied
+    Active -->|Yes| Continue["Continue endpoint authorization"]
 ```
 
-Database-backed session validation allows session
-revocation to invalidate subsequent protected requests
-before an issued access token reaches its expiration.
+Access tokens are linked to persistent database sessions.
 
-Role-protected endpoints additionally enforce
-server-side authorization.
+Revoking a database session invalidates subsequent
+protected requests using that session, even before
+their JWT access token expires.
 
-See [Authorization](authorization.md).
+Role-protected endpoints additionally retrieve and
+validate current database authorization information.
 
-## Refresh Tokens
+## 11. Refresh Tokens
 
-Refresh tokens are opaque credentials rather than JWTs.
+Refresh token utilities are implemented in:
 
-Their logical format is:
+```text
+backend/app/core/tokens.py
+```
+
+Refresh tokens use the logical format:
 
 ```text
 session_id.secret
 ```
 
-The secret is generated using:
+The refresh secret is generated using:
 
 ```python
 secrets.token_urlsafe(48)
 ```
 
-Only the SHA-256 hash of the secret is persisted.
+The backend stores the SHA-256 hash of the refresh
+secret in PostgreSQL.
 
-Token verification uses constant-time hash comparison.
+Refresh secrets are verified using constant-time
+hash comparison through hmac.compare_digest.
 
-Refresh tokens are associated with records in:
+The raw refresh secret is returned to the browser
+through the refresh cookie.
+
+### 11.1 Refresh Session Storage
+
+Table:
 
 ```text
 refresh_sessions
 ```
 
-Consumed refresh secret hashes are stored in:
+Session records contain:
 
-```text
-refresh_token_history
-```
+- Session identifier.
+- User identifier.
+- Current refresh secret hash.
+- Session expiration timestamp.
+- Revocation status.
+- Creation timestamp.
 
-See [Database Design](../database/database-design.md)
-for the physical schema.
+A user can maintain multiple authentication sessions.
 
-## Token Storage
+A session identifier remains stable during refresh
+token rotation.
 
-| Credential | Location | Purpose |
-|---|---|---|
-| Access token | Angular memory | Bearer authentication |
-| Refresh token | HttpOnly browser cookie | Renew authenticated session |
-| Refresh secret hash | PostgreSQL refresh_sessions | Verify current refresh credential |
-| Consumed secret hash | PostgreSQL refresh_token_history | Detect token reuse |
-| Password hash | PostgreSQL users | Verify account credentials |
-| JWT signing key | Environment-based configuration | Sign and validate access tokens |
+## 12. Token Storage
 
-Raw refresh secrets and plaintext passwords must not
-be persisted in the database.
+| Authentication data | Storage |
+|---|---|
+| Password | Argon2id hash in PostgreSQL |
+| Dummy password hash | Application memory |
+| JWT access token | Angular application memory |
+| Raw refresh token | Browser-managed HttpOnly cookie |
+| Current refresh secret hash | PostgreSQL |
+| Consumed refresh secret hashes | PostgreSQL |
+| JWT signing key | Environment-based secret configuration |
+| Session revision identifier | Browser localStorage |
 
-Authentication tokens must not be stored in localStorage,
-sessionStorage or cross-tab communication messages.
+Access tokens are not intentionally persisted in
+localStorage or sessionStorage.
 
-Non-sensitive UI preferences and session revision
-identifiers may be stored separately.
+Refresh cookies remain under browser management.
 
-## Refresh Cookie Configuration
+The session revision mechanism stores a non-sensitive
+identifier used for cross-tab coordination.
+
+Authentication tokens are excluded from that mechanism.
+
+In-memory access tokens remain accessible to malicious
+JavaScript executing within the same application context.
+
+Cross-site scripting protection and production security
+headers therefore remain important.
+
+## 13. Refresh Cookie Configuration
 
 Implementation:
 
@@ -367,51 +647,84 @@ Implementation:
 backend/app/core/cookies.py
 ```
 
-### Current Cookie Attributes
+### 13.1 Cookie Attributes
 
-| Attribute | Implemented value |
+| Attribute | Current configuration |
 |---|---|
 | Name | refresh_token |
 | HttpOnly | true |
-| Secure | not settings.DEBUG |
-| SameSite | lax |
+| Secure | true when DEBUG=false |
+| SameSite | Lax |
 | Path | /api/v1/auth |
-| Max-Age | REFRESH_TOKEN_DAYS converted to seconds |
-| Domain | Not explicitly configured; host-only cookie |
+| Max-Age | Configured refresh lifetime in seconds |
+| Domain | Unspecified, host-only cookie |
 
-With the default refresh lifetime, Max-Age is
-604800 seconds, equivalent to seven days.
+The default cookie lifetime is seven days.
 
-When DEBUG is false, the cookie is configured with
-the Secure attribute.
+### 13.2 Development and Production Behavior
 
-Production deployments must use HTTPS and keep
-DEBUG disabled.
+| Environment | DEBUG | Secure cookie |
+|---|---|---|
+| Local HTTP development | true | false |
+| Production HTTPS | false | true |
+| HTTPS backend testing | false | true |
 
-HttpOnly prevents normal JavaScript access to the
-refresh cookie but does not eliminate every consequence
-of cross-site scripting.
+Production deployment requires HTTPS and appropriate
+trusted-origin configuration.
 
-Cookie attributes must be verified through actual
-browser responses before production deployment.
+HttpOnly restricts ordinary JavaScript access to the
+refresh cookie.
 
-### Cookie Lifetime and Session Expiration
+The cookie Path limits the requests for which the
+browser sends the cookie.
 
-Successful refresh rotation sets a replacement cookie
-using the configured Max-Age.
+Cookie attributes work together with server-side
+session validation and CSRF protection.
 
-The underlying database session expiration remains fixed
-at the expiration originally assigned during login.
+### 13.3 Cookie Lifetime and Session Expiration
 
-Consequently, the browser cookie can remain present
-after its corresponding backend session expires.
+The browser cookie receives a Max-Age value based
+on REFRESH_TOKEN_DAYS.
 
-The database session expiration remains authoritative.
+Refresh rotation issues a replacement cookie with the
+configured cookie lifetime.
 
-The frontend must handle expired-session rejection
-without granting authenticated access.
+The existing database session expiration timestamp
+is not extended during rotation.
 
-## Refresh Token Rotation
+Consequently, a browser cookie may remain present
+after its corresponding database session expires.
+
+The backend rejects expired sessions independently
+of browser cookie availability.
+
+### 13.4 HTTPS Test Configuration
+
+Completed during Phase A.2.
+
+The backend TestClient is configured with:
+
+```python
+with TestClient(
+    app,
+    base_url="https://testserver",
+) as test_client:
+    yield test_client
+```
+
+This enables backend tests to send Secure refresh
+cookies with DEBUG=false.
+
+The application cookie security configuration
+remains unchanged.
+
+The test configuration simulates HTTPS request
+semantics without performing real TLS termination.
+
+Actual browser cookie behavior and production HTTPS
+remain subject to deployment verification.
+
+## 14. Refresh Token Rotation
 
 Endpoint:
 
@@ -419,278 +732,310 @@ Endpoint:
 POST /api/v1/auth/refresh
 ```
 
-Refresh requires:
+Required request information includes:
 
-- An available refresh cookie.
-- Successful CSRF validation.
-- A valid, non-revoked database session.
-- The current valid refresh secret.
-- An active user account.
+- A valid refresh token cookie.
+- The CSRF intent header.
+- An accepted request origin.
 
-### Rotation Workflow
+### 14.1 Rotation Workflow
 
 1. Parse the refresh token.
-2. Identify the corresponding session.
-3. Acquire a PostgreSQL row-level session lock.
-4. Validate the supplied refresh secret.
-5. Check for refresh token replay when necessary.
-6. Verify session expiration.
-7. Verify the user's account status.
-8. Store the consumed refresh secret hash.
-9. Generate a replacement refresh secret.
-10. Update the current session token hash.
-11. Commit both database changes atomically.
-12. Issue a new access token and replacement cookie.
+2. Retrieve and lock the corresponding database session.
+3. Validate session revocation status.
+4. Verify the supplied refresh secret.
+5. Validate session expiration.
+6. Validate the user account.
+7. Insert the consumed refresh secret hash into history.
+8. Generate a new refresh secret.
+9. Replace the current stored secret hash.
+10. Commit the database transaction.
+11. Issue a new access token.
+12. Replace the browser refresh cookie.
 
 ```mermaid
-sequenceDiagram
-    participant A as Angular
-    participant F as FastAPI
-    participant D as PostgreSQL
+flowchart TD
+    Refresh["Refresh request"] --> Lock["Lock session row"]
+    Lock --> Check["Validate secret and session"]
+    Check --> Valid{"Valid refresh?"}
 
-    A->>F: POST /api/v1/auth/refresh
-    F->>D: Lock refresh session
-    F->>D: Validate session and secret
-    F->>D: Insert consumed token hash
-    F->>D: Replace current token hash
-    F->>D: Commit transaction
-    F-->>A: New access token and rotated cookie
+    Valid -->|Yes| History["Store consumed secret hash"]
+    History --> Rotate["Generate replacement secret"]
+    Rotate --> Commit["Commit rotation"]
+    Commit --> Tokens["Return access token and cookie"]
+
+    Valid -->|No| Reject["Reject or revoke session"]
+    Reject --> Unauthorized["HTTP 401"]
 ```
 
-Successful refresh responses include:
+The refresh token history insertion and replacement
+secret hash update occur in the same transaction.
+
+Refresh responses include:
 
 ```http
 Cache-Control: no-store
 ```
 
-Invalid refresh sessions return HTTP 401 and clear
-the refresh cookie.
+Invalid refresh sessions return HTTP 401 and attempt
+to clear the refresh cookie.
 
-## Refresh Token Reuse Detection
+## 15. Refresh Token Reuse Detection
 
-Previously consumed refresh secret hashes remain
-associated with their original authentication session.
+Previously consumed valid refresh secret hashes are
+retained in:
 
-When a presented secret does not match the current
-session hash, the backend checks the token history.
+```text
+refresh_token_history
+```
 
-### Reuse Detection Behavior
+When the supplied secret does not match the current
+stored hash, the backend checks consumed-token history
+for the corresponding session.
+
+### 15.1 Reuse Detection Behavior
 
 | Condition | Result |
 |---|---|
-| Current valid secret | Successful rotation |
-| Known consumed secret | Revoke affected session |
-| Unknown incorrect secret | Reject without revocation |
-| Revoked session | Reject |
+| Current valid refresh secret | Rotate refresh token |
+| Previously consumed valid secret | Revoke affected session |
+| Unknown incorrect secret | Reject without revoking session |
 | Expired session with valid secret | Revoke and reject |
-| Inactive user with valid secret | Revoke and reject |
+| Inactive account with valid secret | Revoke and reject |
+| Already revoked session | Reject |
 
-```mermaid
-flowchart TD
-    Token["Presented Refresh Secret"] --> Current{"Matches Current Hash?"}
-    Current -->|Yes| Validate["Validate Session and User"]
-    Validate --> Rotate["Rotate Token"]
-    Current -->|No| History{"Known Consumed Hash?"}
-    History -->|Yes| Revoke["Revoke Affected Session"]
-    History -->|No| Reject["Reject Without Revocation"]
-    Revoke --> Invalid["401 Unauthorized"]
-    Reject --> Invalid
+An unknown incorrect secret does not establish
+that a previously valid refresh token was replayed.
+
+Revocation is applied to known consumed-token reuse.
+
+This reduces the possibility of revoking another
+user's session by submitting an unrelated secret.
+
+### 15.2 Revocation Scope
+
+Reuse detection revokes the affected authentication
+session.
+
+Other distinct sessions belonging to the same user
+are not automatically revoked.
+
+Account-wide session revocation is outside the
+current implementation.
+
+## 16. Concurrent Refresh Handling
+
+PostgreSQL row-level locking coordinates refresh
+operations for the same session.
+
+The backend uses:
+
+```python
+.with_for_update()
 ```
 
-An arbitrary incorrect secret does not provide
-sufficient evidence of valid token reuse.
+This serializes transactions that lock the same
+refresh session.
 
-This prevents an attacker from revoking a legitimate
-session merely by presenting an incorrect secret with
-a known session identifier.
+### 16.1 Concurrent Replay Scenario
 
-## Concurrent Refresh Handling
+```mermaid
+sequenceDiagram
+    participant A as Request A
+    participant B as Request B
+    participant DB as PostgreSQL
 
-The backend uses PostgreSQL SELECT FOR UPDATE to
-serialize session rotation operations.
+    A->>DB: Lock session
+    B->>DB: Wait for session lock
+    A->>DB: Rotate token and record history
+    DB-->>A: Commit rotation
+    DB-->>B: Acquire session lock
+    B->>DB: Detect consumed token reuse
+    B->>DB: Revoke session
+```
 
-This prevents concurrent refresh requests from
-independently replacing the same session token hash.
+Concurrent use of the same original refresh secret
+can trigger replay detection after the first request
+successfully rotates it.
 
-However, a second request presenting the already
-consumed valid secret may trigger replay detection
-and revoke the session.
+The frontend coordinates refresh requests to reduce
+avoidable concurrent token reuse.
 
-This is intentional reuse-detection behavior.
+The backend regression suite includes concurrent
+refresh behavior verification.
 
-The Angular frontend coordinates refresh operations
-to reduce unintended replay caused by legitimate
-concurrent browser requests.
+Actual browser concurrency remains subject to
+Step 23 integration testing.
 
-Backend concurrency tests were included in the previously
-reported test baseline.
+## 17. Angular Authentication Architecture
 
-Actual multi-tab browser concurrency requires
-additional verification.
-
-## Angular Authentication Architecture
-
-The authentication implementation is located under:
+Main location:
 
 ```text
 frontend/src/app/core/
 ```
 
-### Main Components
+### 17.1 Authentication Components
 
 | Component | Responsibility |
 |---|---|
-| AuthService | Authentication HTTP requests |
+| AuthService | Authentication API communication |
 | AuthStore | Reactive authentication state |
 | AuthFacade | Authentication workflow orchestration |
-| AuthLifecycleService | Operation coordination and generation tracking |
-| TokenRefreshService | Shared and coordinated refresh requests |
-| AuthTabService | Cross-tab session synchronization |
-| AuthInterceptor | Bearer token attachment |
-| RefreshInterceptor | Restricted automatic token refresh and retry |
-| Auth guard | Protected route navigation |
-| Guest guard | Guest-only navigation |
-| Role guard | Role-protected navigation |
+| AuthLifecycleService | Operation and generation coordination |
+| AuthTabService | Cross-tab session coordination |
+| TokenRefreshService | Shared refresh operations |
+| AuthInterceptor | Eligible access token attachment |
+| RefreshInterceptor | Restricted automatic refresh and retries |
+| ErrorInterceptor | Error propagation and restricted logging |
+| Route guards | Authentication-aware navigation |
+| Return URL utility | Internal redirect destination validation |
 
-See [Frontend Architecture](../architecture/frontend-architecture.md)
-for component responsibilities and directory structure.
+These components cooperate to maintain consistent
+frontend authentication behavior.
 
-## Angular Authentication State
+Backend authentication and authorization remain
+authoritative.
+
+## 18. Angular Authentication State
+
+Implementation:
+
+```text
+frontend/src/app/core/stores/auth.store.ts
+```
 
 AuthStore maintains:
 
-- Access token.
+- Current access token.
 - Current user.
-- Assigned roles.
+- Current roles.
 - Authentication status.
 
-Authentication state is exposed using Angular Signals
-and computed selectors.
+Computed state includes:
 
-The user is considered authenticated only when:
+- isAuthenticated.
+- isAdmin.
+- isInitialized.
+- isLoading.
 
-- Authentication status is authenticated.
-- An access token exists.
-- Current user information exists.
+Authenticated state requires an authenticated status,
+an access token and current user information.
+
+Administrative state additionally requires the admin role.
 
 Backend role names are normalized to lowercase when
-initializing or updating the authentication store.
+stored in the frontend authentication state.
 
-The frontend uses the normalized admin role to
-derive administrator presentation state.
+No backend permissions are modified through frontend
+role normalization.
 
-Frontend state is never authoritative for backend
-authorization decisions.
+## 19. Automatic Access Token Refresh
 
-## Automatic Access Token Refresh
+Implemented through TokenRefreshService and
+RefreshInterceptor.
 
-The Angular refresh interceptor handles HTTP 401
-responses only for explicitly supported protected
-GET requests.
+### 19.1 Supported Requests
 
-### Supported Endpoints
+Automatic refresh is restricted to explicitly supported
+protected GET requests.
 
-```text
-GET /api/v1/auth/me
-GET /api/v1/users/me/roles
-GET /api/v1/admin/users
-GET /api/v1/admin/stats
-```
+Supported endpoints include:
 
-### Refresh Sequence
+- /api/v1/auth/me
+- /api/v1/users/me/roles
+- /api/v1/admin/users
+- /api/v1/admin/stats
+
+### 19.2 Refresh Sequence
 
 ```mermaid
 sequenceDiagram
-    participant A as Angular
-    participant F as FastAPI
+    participant UI as Angular feature
+    participant HTTP as Refresh interceptor
+    participant Auth as Refresh service
+    participant API as FastAPI
 
-    A->>F: Protected GET with access token
-    F-->>A: HTTP 401
-    A->>A: Validate current session generation
-    A->>F: POST /api/v1/auth/refresh
-    F-->>A: New access token and cookie
-    A->>A: Update token if session remains current
-    A->>F: Retry original GET once
-    F-->>A: Protected response
+    UI->>HTTP: Protected GET request
+    HTTP->>API: Request with access token
+    API-->>HTTP: HTTP 401
+
+    HTTP->>Auth: Request coordinated refresh
+    Auth->>API: Refresh cookie + CSRF header
+    API-->>Auth: New access token and cookie
+
+    Auth-->>HTTP: Updated access token
+    HTTP->>API: Retry eligible request once
+    API-->>UI: Protected response
 ```
 
-Implemented mechanisms include:
+### 19.3 Refresh Restrictions
 
-- Shared in-flight refresh requests within a tab.
-- Cross-tab exclusive refresh coordination.
-- Handling late HTTP 401 responses.
-- Reuse of an access token refreshed by another request.
-- Authentication generation validation.
-- Session revision validation.
-- Access token updates.
-- Restricted request retries.
-- Authentication failure handling.
-- Request timeouts.
+- HTTP 403 does not initiate token refresh.
+- Automatic retries are limited to supported requests.
+- Eligible protected requests are retried at most once.
+- Refresh failures are propagated appropriately.
+- Authentication lifecycle changes invalidate stale operations.
+- Refresh coordination prevents unnecessary duplicate requests.
+- Unsupported requests are excluded from automatic refresh.
 
-HTTP 403 responses do not initiate token refresh.
+Multiple eligible requests can share the same in-flight
+refresh operation.
 
-Public authentication endpoints are excluded from
-automatic refresh retry behavior.
+Late HTTP 401 responses are handled with awareness
+of the current access token and authentication state.
 
-Mutation requests are not automatically replayed
-by the current refresh interceptor.
+## 20. Authentication Lifecycle Coordination
 
-Refresh failures can invalidate and clear local
-authentication state.
-
-The original request must not be retried using
-credentials from an unrelated or newer session.
-
-## Authentication Lifecycle Coordination
-
-AuthFacade and AuthLifecycleService coordinate
-authentication operations.
-
-Lifecycle coordination covers:
+AuthFacade and AuthLifecycleService coordinate:
 
 - Login.
 - Logout.
+- Account changes.
 - Session restoration.
 - Access token refresh.
-- Account changes.
 - Pending authentication requests.
 
 Authentication generations identify the currently
-valid lifecycle operation.
+valid authentication lifecycle operation.
 
-Generation checks are used to reject outdated
-authentication responses.
+Generation validation reduces the risk of outdated
+asynchronous responses overwriting newer authentication
+state.
 
 Login and logout invalidate the previous local
 authentication generation before starting a new
 operation.
 
-The facade waits for an existing refresh request
-before proceeding with login or logout.
+The facade coordinates with existing refresh operations
+before proceeding with cookie-changing authentication
+workflows.
 
-The implementation also uses cross-tab locking
-to coordinate cookie-changing operations.
+### 20.1 Intended Race Protection
 
-These mechanisms are intended to prevent:
+Lifecycle coordination is designed to prevent:
 
 - Stale access tokens replacing newer credentials.
-- An outdated user response restoring an old identity.
-- Concurrent refresh requests causing avoidable replay.
+- Outdated user responses restoring a previous identity.
 - Older requests being retried under a different user.
 - Conflicting login and logout operations.
+- Avoidable overlapping refresh operations.
 
-The implementation must still be verified under
-actual browser concurrency and network interruption.
+Isolated frontend tests cover lifecycle behavior,
+refresh coordination and authentication orchestration.
 
-## Startup Session Restoration
+Real network interruption and browser concurrency
+remain part of integration acceptance testing.
 
-Angular registers application initialization in:
+## 21. Startup Session Restoration
+
+Implementation:
 
 ```text
 frontend/src/app/app.config.ts
 ```
 
-The initializer invokes:
+Angular registers application initialization through:
 
 ```typescript
 provideAppInitializer(() =>
@@ -698,12 +1043,12 @@ provideAppInitializer(() =>
 )
 ```
 
-### Restoration Workflow
+### 21.1 Restoration Workflow
 
 1. Application initialization begins.
 2. AuthFacade checks initialization state.
 3. The refresh service attempts session recovery.
-4. A valid refresh cookie produces a new access token.
+4. A valid refresh cookie produces an access token.
 5. User information and assigned roles are retrieved.
 6. Authentication state is validated.
 7. AuthStore is populated.
@@ -711,22 +1056,31 @@ provideAppInitializer(() =>
 
 ```mermaid
 flowchart TD
-    Startup["Angular Startup"] --> Refresh["Attempt Session Refresh"]
-    Refresh --> Valid{"Refresh Successful?"}
-    Valid -->|No| Anonymous["Clear State and Continue as Anonymous"]
-    Valid -->|Yes| Load["Load User and Roles"]
-    Load --> Check{"Valid Account and Session?"}
-    Check -->|No| Anonymous
-    Check -->|Yes| Authenticated["Initialize Authenticated State"]
+    Startup["Angular startup"] --> Restore["Attempt session restoration"]
+    Restore --> Valid{"Refresh successful?"}
+
+    Valid -->|Yes| Load["Load user and roles"]
+    Valid -->|No| Anonymous["Clear local session"]
+
+    Load --> Account{"Session and account valid?"}
+    Account -->|Yes| Authenticated["Authenticated state"]
+    Account -->|No| Anonymous
+
+    Authenticated --> Ready["Authentication ready"]
+    Anonymous --> Ready
 ```
 
-Initialization failures are handled without granting
-authenticated access.
+Initialization failures do not grant authenticated
+navigation.
 
-Route guards wait for authentication readiness
-before deciding whether protected navigation is allowed.
+Route guards wait until authentication initialization
+is completed and authentication is no longer busy
+or loading.
 
-## Cross-Tab Session Coordination
+Browser restoration behavior after reload requires
+full-stack integration verification.
+
+## 22. Cross-Tab Session Coordination
 
 Implementation:
 
@@ -737,35 +1091,29 @@ frontend/src/app/core/services/auth-tab.ts
 Browser tabs share the refresh cookie but maintain
 separate in-memory access tokens.
 
-AuthTabService coordinates authentication operations
-using browser-supported synchronization mechanisms.
+AuthTabService coordinates browser authentication
+operations and session revisions.
 
-### Coordination Mechanisms
+### 22.1 Coordination Mechanisms
 
 | Mechanism | Responsibility |
 |---|---|
 | Web Locks API | Exclusive authentication operations |
-| BroadcastChannel | Notify other tabs of session changes |
-| Storage events | Detect changes to shared session revision |
-| localStorage revision | Track the current browser session generation |
+| BroadcastChannel | Session-change notifications |
+| Storage events | Detect shared revision changes |
+| localStorage revision | Track current browser session revision |
 | Lifecycle generation | Invalidate outdated local operations |
+| AbortController | Lock acquisition timeout |
 
-### Browser Identifiers
+### 22.2 Browser Coordination Identifiers
 
-```text
-Web Lock:
-auth-practice-session-lock
+| Identifier | Value |
+|---|---|
+| Web Lock | auth-practice-session-lock |
+| Broadcast channel | auth-practice-session |
+| Storage key | auth-practice-session-revision |
 
-Broadcast channel:
-auth-practice-session
-
-Storage key:
-auth-practice-session-revision
-```
-
-The stored revision is a generated identifier.
-
-It does not contain:
+The revision identifier does not contain:
 
 - Access tokens.
 - Refresh secrets.
@@ -773,41 +1121,90 @@ It does not contain:
 - User profile information.
 - Authorization credentials.
 
+### 22.3 Cross-Tab Session Changes
+
 Login and logout publish session revision changes.
 
-Other tabs detect the changed revision, invalidate
-their local lifecycle generation and clear their
-authentication state.
+Other tabs detect the changed revision through
+BroadcastChannel or browser storage events.
+
+When another session revision is detected, the service:
+
+1. Updates the observed revision.
+2. Invalidates the local authentication lifecycle.
+3. Clears local authentication state.
 
 The implementation does not broadcast access tokens
-between tabs.
+between browser tabs.
 
-### Browser Support Limitations
+### 22.4 Exclusive Locking
 
-Exclusive cross-tab operations require the Web Locks API.
+Authentication operations acquire an exclusive Web Lock.
 
-The implementation rejects exclusive operations when
-the required browser capability is unavailable.
+After lock acquisition, the service validates that the
+current session revision remains valid.
 
-Waiting for the cross-tab lock has a 30-second
-acquisition timeout.
+The operation remains under the lock until its
+observable completes or fails.
 
-The timeout is cleared once the lock is acquired.
+Lock acquisition has a 30-second timeout.
 
-The application also relies on browser storage access
-and secure-context-compatible browser APIs.
+The acquisition timeout is cleared when the lock
+is successfully acquired.
 
-The following cases require browser verification:
+The acquisition timeout does not independently limit
+the duration of the protected operation.
 
-- Unsupported Web Locks API.
+When the Web Locks API is unavailable, the coordinated
+operation fails without bypassing its locking requirement.
+
+### 22.5 Automated Verification
+
+Test file:
+
+```text
+frontend/src/app/core/services/auth-tab.spec.ts
+```
+
+Thirteen tests cover:
+
+- Session revision publication.
+- Broadcast session synchronization.
+- Duplicate revision notification handling.
+- Relevant and unrelated storage events.
+- Storage clearing.
+- Stale session rejection.
+- Exclusive lock acquisition.
+- Operation completion under a lock.
+- Session changes during lock acquisition.
+- Unavailable Web Locks.
+- Lock acquisition timeout.
+- Error propagation and timer cleanup.
+- Event listener and broadcast channel cleanup.
+
+All thirteen cases passed during Step 22.
+
+These tests simulate browser APIs.
+
+### 22.6 Browser Acceptance Requirements
+
+Real browser testing must cover:
+
+- Supported browser Web Locks behavior.
+- Unsupported Web Locks behavior.
 - Restricted localStorage access.
 - Missing BroadcastChannel support.
 - Multiple tabs refreshing simultaneously.
-- Suspended or background browser tabs.
+- Background or suspended tabs.
 - Session changes during lock acquisition.
 - Network interruption while holding a lock.
+- Cross-tab logout.
+- Account switching across tabs.
 
-## Logout
+The application requires suitable browser support
+and secure-context-compatible browser APIs.
+
+## 23. Logout
 
 Endpoint:
 
@@ -817,98 +1214,111 @@ POST /api/v1/auth/logout
 
 Logout requires CSRF validation.
 
-The refresh cookie is optional.
+### 23.1 Backend Logout Behavior
 
-### Backend Logout Behavior
+The backend:
 
-When a valid current refresh token is supplied:
+1. Reads the refresh cookie when present.
+2. Parses the refresh token.
+3. Retrieves and locks the corresponding session.
+4. Verifies the supplied refresh secret.
+5. Marks the valid session as revoked.
+6. Commits the session update.
+7. Clears the browser refresh cookie.
 
-1. Parse the refresh token.
-2. Retrieve and lock the associated session.
-3. Verify the refresh secret.
-4. Mark the session as revoked.
-5. Commit the database transaction.
-6. Clear the browser refresh cookie.
+A missing refresh cookie is accepted.
 
-Missing, malformed or incorrect refresh credentials
-do not revoke unrelated sessions.
+Malformed or unrelated refresh tokens do not
+revoke unrelated authentication sessions.
 
-The endpoint can return a successful logout response
-even when there is no valid session to revoke.
+Logout responses include:
 
-A successful HTTP response therefore does not by
-itself prove that every previously issued session
-was revoked.
+```http
+Cache-Control: no-store
+```
 
-### Frontend Logout Behavior
+### 23.2 Frontend Logout Behavior
 
 AppLayout delegates logout to AuthFacade.
 
-The frontend:
+The frontend coordinates:
 
-- Prevents duplicate logout operations.
-- Invalidates the previous authentication generation.
-- Clears local authentication state.
-- Waits for an active refresh operation.
-- Acquires the cross-tab authentication lock.
-- Publishes a session revision change.
-- Sends the logout request.
-- Completes navigation to the login page.
+- Duplicate logout prevention.
+- Authentication busy-state validation.
+- Authentication generation invalidation.
+- Local authentication state cleanup.
+- Waiting for active refresh operations.
+- Exclusive cross-tab session locking.
+- Session revision publication.
+- Backend logout requests.
+- Navigation to login.
 
-Protected application content is removed when
-local authentication state is lost.
+Logout operation state remains active until
+navigation completes.
 
-### Logout Failure Handling
+### 23.3 Logout Failure Handling
 
-If the backend logout request fails, local
-authentication state is cleared.
+If backend logout fails, the frontend clears local
+authentication state and navigates to the login page
+with a logout failure indicator.
 
-The frontend must not report the failed request
-as confirmed server-side session revocation.
+The login page displays a dismissible warning.
 
-The login page displays a dismissible warning
-when server-side logout cannot be confirmed.
+Server-side session revocation may remain unconfirmed.
 
-An unavailable backend may prevent refresh cookie
-clearance and session revocation.
+A failed server-side logout can leave an existing
+refresh session or browser refresh cookie usable.
 
-The browser may therefore still possess a valid
-refresh cookie after a failed logout.
+Reloading the application may restore such a session
+if the backend session remains valid.
 
-Reload and subsequent session restoration behavior
-must be specifically tested in this scenario.
+Actual recovery behavior must be verified during
+full-stack integration testing.
 
-### Logout Scope
+### 23.4 Logout Scope
 
-Logout revokes the session associated with the
-presented valid refresh token.
+Logout revokes the authentication session identified
+by the valid supplied refresh token.
 
-The current implementation does not revoke all
-sessions belonging to the user.
+Other independent authentication sessions belonging
+to the same user remain outside the logout operation.
 
-Global logout and active session management are
-outside the current v1 scope.
+### 23.5 Automated Logout Verification
 
-## Account Switching
+The AppLayout suite contains fifteen tests covering:
 
-A new successful login creates a new database session.
+- Successful logout.
+- Logout navigation.
+- Mobile sidebar cleanup.
+- Authentication busy-state protection.
+- Duplicate logout prevention.
+- Pending logout operation state.
+- Pending navigation state.
+- Logout failure warnings.
+- Navigation errors.
+- Navigation cancellation.
 
-Frontend authentication state and cross-tab revision
-are updated during login.
+Backend tests independently verify database-backed
+session revocation.
 
-Other tabs clear outdated authentication state when
-they detect the new revision.
+## 24. Account Switching
 
-The backend login operation does not automatically
-revoke every previously issued session.
+Login may establish a new authentication session.
 
-Account switching in the browser must therefore
-not be interpreted as global server-side logout.
+The frontend invalidates outdated authentication
+generations during account changes.
 
-Integration tests must verify that outdated requests
-cannot be retried or applied under a different identity.
+Cross-tab session revision coordination reduces the
+risk of multiple tabs continuing to use conflicting
+local authentication state.
 
-## CSRF Protection
+An older independent backend session may remain valid
+until it expires or is explicitly revoked.
+
+Account switching and browser cookie replacement
+require integration testing to verify session consistency.
+
+## 25. CSRF Protection
 
 Implementation:
 
@@ -916,55 +1326,43 @@ Implementation:
 backend/app/api/csrf.py
 ```
 
-The refresh and logout endpoints explicitly apply
-the require_csrf dependency.
+The refresh and logout endpoints require CSRF validation.
 
-### Required Header
+### 25.1 Required Header
 
 ```http
 X-CSRF-Intent: 1
 ```
 
-The backend verifies the exact header value.
+### 25.2 Request Validation
 
-### Request Validation
+The CSRF dependency verifies:
 
-The CSRF dependency rejects requests when:
+- Presence of the expected custom header.
+- Rejection of cross-site Fetch Metadata requests.
+- Accepted request origin.
+- Referer-derived origin when Origin is unavailable.
 
-- The required header is missing or incorrect.
-- Sec-Fetch-Site indicates a cross-site request.
-- The supplied Origin is not trusted.
-- Origin is missing and Referer cannot provide
-  a valid trusted origin.
+Requests failing the CSRF requirements receive HTTP 403.
 
-When Origin is absent, the backend derives an
-origin from a valid HTTP or HTTPS Referer.
+### 25.3 Current CSRF Scope
 
-Requests that fail validation return HTTP 403.
+Explicit CSRF validation is applied to:
 
-### Current CSRF Scope
+- POST /api/v1/auth/refresh
+- POST /api/v1/auth/logout
 
-| Endpoint | Explicit require_csrf dependency |
-|---|---|
-| POST /auth/register | No |
-| POST /auth/login | No |
-| POST /auth/refresh | Yes |
-| POST /auth/logout | Yes |
+Login and registration use request validation
+and rate limiting.
 
-Login and registration use JSON request contracts
-and their configured rate limiters.
+The current CSRF scope must be reviewed during
+final security verification, including login CSRF
+and any future cookie-authenticated write operations.
 
-The login endpoint sets a refresh cookie but does not
-currently apply the explicit require_csrf dependency.
+SameSite cookie configuration supplements explicit
+CSRF validation.
 
-Login CSRF and session-confusion scenarios must be
-reviewed before production release.
-
-JSON request handling and CORS restrictions should
-not be treated as proof that login CSRF risk has
-been fully addressed.
-
-## CORS Configuration
+## 26. CORS Configuration
 
 Implementation:
 
@@ -972,32 +1370,32 @@ Implementation:
 backend/app/main.py
 ```
 
-Default trusted development origins:
+CORS middleware supports:
+
+- Explicit configured trusted origins.
+- Credentialed requests.
+- GET and POST methods.
+- Authorization headers.
+- Content-Type headers.
+- X-CSRF-Intent headers.
+
+Default development origins include:
 
 ```text
 http://localhost:4200
 http://localhost:8000
 ```
 
-Current configuration:
+Production trusted origins must match the deployed
+frontend and API configuration.
 
-| Property | Value |
-|---|---|
-| Allowed origins | CSRF_ALLOWED_ORIGINS |
-| Allow credentials | true |
-| Allowed methods | GET, POST |
-| Allowed headers | Authorization, Content-Type, X-CSRF-Intent |
+CORS operates alongside authentication, authorization,
+cookie protection and CSRF validation.
 
-The frontend sends credentialed requests where
-refresh cookie handling is required.
+Production credentialed browser requests require
+separate acceptance testing.
 
-Production must use explicit trusted origins
-appropriate to the deployed environment.
-
-CORS is not a substitute for authentication,
-authorization or CSRF validation.
-
-## Authentication Rate Limiting
+## 27. Authentication Rate Limiting
 
 Implementation:
 
@@ -1005,166 +1403,388 @@ Implementation:
 backend/app/core/rate_limit.py
 ```
 
-Redis-backed rate limiting is applied to login
-and registration requests.
+Redis stores temporary authentication request counters.
 
-### Current Limits
+Counter updates and expiration use an atomic
+Redis Lua operation.
 
-| Endpoint | Limit | Window |
-|---|---|---|
-| Login | 10 requests per client IP | 60 seconds |
-| Registration | 5 requests per client IP | 3600 seconds |
+### 27.1 Current Rate Limits
 
-The implementation uses Redis atomic increment
-and expiration through a Lua script.
+| Endpoint | Limit | Window | Key scope |
+|---|---:|---|---|
+| Login | 10 requests | 60 seconds | Client IP |
+| Registration | 5 requests | 3600 seconds | Client IP |
 
-The rate-limit window begins when its counter
-is first created.
+### 27.2 Rate-Limit Responses
 
-### Rate-Limit Responses
-
-When the request limit is exceeded:
-
-```http
-HTTP 429 Too Many Requests
-```
+Requests exceeding their configured limit receive
+HTTP 429.
 
 The response includes a Retry-After header.
 
-### Redis Failure Behavior
+### 27.3 Redis Failure Behavior
 
-When Redis operations fail, authentication
-rate-limit dependencies return HTTP 503.
+When Redis rate-limit enforcement fails, authentication
+requests receive HTTP 503.
 
-The backend does not silently bypass rate limiting.
+The backend does not silently disable authentication
+rate limiting when Redis is unavailable.
 
-### Client Identification
+### 27.4 Client Identification
 
-The rate limiter uses the immediate request peer
-address.
+The rate limiter uses the immediate request client
+address available in request.client.host.
 
-It does not directly trust a client-supplied
-X-Forwarded-For header.
+Application code does not directly trust arbitrary
+client-supplied X-Forwarded-For headers.
 
-Trusted reverse-proxy configuration must be
-reviewed before production deployment.
+When deploying behind a reverse proxy, trusted
+proxy configuration must be reviewed to ensure
+client addresses are handled appropriately.
 
-Otherwise, multiple users may share a proxy
-address and the same rate-limit counter.
+### 27.5 Current Rate-Limiting Limitations
 
-The current implementation does not apply
-account-specific or distributed abuse controls.
+- Rate limiting currently applies to login and registration.
+- Counters are scoped to client IP addresses.
+- Redis rate-limit counters are temporary.
+- Redis restarts remove existing counters.
+- Account-specific authentication throttling is not implemented.
+- Refresh-specific rate limiting is not currently implemented.
 
-Refresh and logout do not currently have
-dedicated Redis-backed rate-limit dependencies.
+These limitations require review during Step 24.
 
-These limitations require review as part of
-production security testing.
+## 28. Authentication UI
 
-## Authentication UI
+### 28.1 Login Page
 
-### Login
+Location:
 
-The Angular login page provides:
+```text
+frontend/src/app/features/auth/pages/login/
+```
 
-- Reactive email and password fields.
-- Validation feedback.
+Implemented behavior:
+
+- Reactive form validation.
+- Credential submission.
+- Password visibility.
 - Duplicate submission prevention.
-- Loading state.
+- Authentication busy-state handling.
 - Contextual authentication errors.
-- Safe internal return URL handling.
-- Navigation after successful authentication.
+- Safe return URL validation.
+- Successful authentication navigation.
+- Password cleanup.
+- Session-change handling.
+- Logout failure warning dismissal.
+- Lifecycle-aware subscription cleanup.
 
-The page delegates authentication operations
-to AuthFacade.
+The login page suite contains 35 tests.
 
-### Registration
+### 28.2 Registration Page
 
-The Angular registration page provides:
+Location:
 
-- Reactive registration fields.
+```text
+frontend/src/app/features/auth/pages/register/
+```
+
+Implemented behavior:
+
 - Email validation.
 - Password length validation.
-- Password confirmation validation.
+- Password confirmation.
+- Password length feedback.
+- Password visibility controls.
+- Registration payload preparation.
 - Duplicate submission prevention.
-- Contextual API errors.
-- Registration success presentation.
+- Contextual registration errors.
+- Successful registration state.
+- Form cleanup.
 - Navigation to login.
+- Lifecycle-aware subscription cleanup.
 
-The configured registration password length
-is 8–128 characters.
+The registration page suite contains 47 tests.
 
-Backend request validation remains authoritative.
+### 28.3 Safe Return URL Validation
 
-### Session Loss
+Location:
 
-Protected application content depends on valid
-frontend authentication state.
+```text
+frontend/src/app/core/utils/return-url.ts
+```
 
-Session expiration, refresh failure or cross-tab
-session changes can clear local state.
+Allowed post-login destinations:
 
-The application layout coordinates navigation
-away from protected content when authentication
-is lost.
+- /dashboard
+- /profile
+- /admin
+- /admin/users
 
-## Security Limitations and Review Items
+Other values fall back to /dashboard.
 
-Implemented security mechanisms do not imply that
-every authentication attack has been addressed.
+The implementation rejects external destinations,
+unsupported schemes, malformed URLs and other
+non-allowlisted values.
 
-Known limitations and review items include:
+The return URL suite contains 44 tests.
 
-- Final browser concurrency verification is pending.
-- Cross-tab locking requires compatible browser APIs.
-- Login CSRF protection requires additional review.
-- Failed logout can leave the server session valid.
-- Login does not automatically revoke previous sessions.
-- Refresh cookies may outlive database session expiration.
-- Rate limiting currently operates primarily by peer IP.
-- Refresh and logout have no dedicated rate-limit dependency.
-- Redis rate-limit counters are lost after Redis restart.
-- Session and replay history cleanup are not automated.
-- Production HTTPS configuration remains pending.
-- Production cookie and CORS verification remain pending.
-- Signing key rotation procedures are not documented.
-- Authentication dependency review remains pending.
+Administration routes remain subject to role guards
+and independent backend authorization.
 
-The final security review must determine which findings
-are release-blocking and which can be documented for
-future versions.
+### 28.4 Authentication Readiness and Route Guards
 
-## Security Acceptance Testing
+Location:
 
-### Backend Verification
+```text
+frontend/src/app/core/guards/
+```
 
-- [ ] Verify valid and invalid registration.
-- [ ] Verify duplicate email handling.
-- [ ] Verify password hash storage.
-- [ ] Verify valid and invalid login.
-- [ ] Verify inactive account rejection.
-- [ ] Verify JWT signature validation.
-- [ ] Verify required JWT claim validation.
-- [ ] Verify JWT issuer and audience validation.
-- [ ] Verify token expiration handling.
-- [ ] Verify database session ownership validation.
-- [ ] Verify revoked session rejection.
-- [ ] Verify expired session rejection.
-- [ ] Verify successful refresh rotation.
-- [ ] Verify consumed-token replay detection.
-- [ ] Verify unknown incorrect refresh secret handling.
-- [ ] Verify concurrent refresh behavior.
-- [ ] Verify valid session logout.
-- [ ] Verify missing and malformed logout credentials.
-- [ ] Verify CSRF header and origin rejection.
-- [ ] Verify login and registration rate limiting.
-- [ ] Verify Redis failure handling.
-- [ ] Verify final backend regression baseline.
+The authentication, guest and role guards wait
+for authentication readiness.
 
-### Frontend Integration Verification
+The dedicated guard suite contains seventeen tests.
 
-- [ ] Verify login and registration flows.
-- [ ] Verify authentication startup initialization.
+The tests cover:
+
+- Protected route access.
+- Guest-only route access.
+- Login redirects.
+- Required role validation.
+- Missing and malformed role configuration.
+- Authentication initialization.
+- Authentication loading and busy states.
+
+## 29. Authentication Error Logging
+
+Implementation:
+
+```text
+frontend/src/app/core/interceptors/errorInterceptor.ts
+```
+
+The global error interceptor propagates HTTP errors
+and unexpected failures.
+
+Development HTTP error logging contains only:
+
+- HTTP request method.
+- HTTP response status.
+
+Production mode disables this explicit HTTP error
+logging.
+
+The interceptor's explicit log message excludes:
+
+- Request URLs.
+- Query parameters.
+- Request bodies.
+- Passwords.
+- Authorization headers.
+- Refresh token information.
+- Response error details.
+
+The dedicated error interceptor suite contains
+26 tests.
+
+These tests establish the behavior of this interceptor.
+
+Application-wide logging still requires final
+security review.
+
+## 30. Authentication Automated Verification
+
+### 30.1 Backend Verification Baseline
+
+Reported on December 12, 2026.
+
+| Metric | Result |
+|---|---|
+| Test files | 6 |
+| Tests passed | 33 |
+| Tests failed | 0 |
+| Execution time | 4.04 seconds |
+| Configuration | DEBUG=false |
+
+### 30.2 Backend Test Suites
+
+| Test suite | Passed |
+|---|---:|
+| Login rejection | 3 |
+| Rate limiting | 1 |
+| Role-based authorization | 7 |
+| Refresh security | 3 |
+| Registration | 7 |
+| Session management | 12 |
+| Total | 33 |
+
+The backend suite covers registration, credential
+rejection, token processing, session revocation,
+refresh rotation, replay detection, concurrent refresh,
+CSRF protection, role enforcement and rate limiting.
+
+### 30.3 Frontend Verification Baseline
+
+Reported on December 12, 2026.
+
+| Metric | Result |
+|---|---|
+| Test files | 24 |
+| Tests passed | 522 |
+| Tests failed | 0 |
+| Execution time | 14.49 seconds |
+| Application TypeScript compilation | Passed |
+| Test TypeScript compilation | Passed |
+| Angular production build | Passed |
+| npm audit | 0 vulnerabilities reported |
+
+### 30.4 Step 22 Authentication Test Expansion
+
+| Test area | Tests in updated suite |
+|---|---:|
+| Cross-tab session coordination | 13 |
+| Authentication and role guards | 17 |
+| Safe return URL validation | 44 |
+| Global error interceptor | 26 |
+| Login behavior | 35 |
+| Registration behavior | 47 |
+| AppLayout logout behavior | 15 |
+| Role-based sidebar behavior | 31 |
+
+Step 22 introduced 224 net new frontend tests.
+
+Authentication services, authentication state,
+interceptors and lifecycle orchestration are also
+covered by the existing verification suites.
+
+### 30.5 Running Backend Tests
+
+Prepare an isolated PostgreSQL test database and
+Redis instance.
+
+From the backend directory:
+
+```bash
+DEBUG=false python -m pytest tests/ -v
+```
+
+Run the login rejection regression cases:
+
+```bash
+DEBUG=false python -m pytest tests/test_login_rejection.py -v
+```
+
+### 30.6 Running Frontend Tests
+
+From the frontend directory:
+
+```bash
+npm test -- --watch=false
+```
+
+Verify application and test compilation:
+
+```bash
+npx tsc --noEmit -p tsconfig.app.json
+npx tsc --noEmit -p tsconfig.spec.json
+```
+
+Generate the production build:
+
+```bash
+npm run build -- --configuration production
+```
+
+Review frontend dependencies:
+
+```bash
+npm audit
+```
+
+## 31. Known Security Limitations
+
+The following limitations remain relevant to
+release verification:
+
+| Area | Limitation |
+|---|---|
+| Login timing | Identical response timing has not been established |
+| Password security | Final hashing parameter review remains pending |
+| Account enumeration | Duplicate registration behavior requires review |
+| Access tokens | In-memory tokens remain exposed to malicious same-origin JavaScript |
+| Cross-tab coordination | Actual browser concurrency remains unverified |
+| Browser support | Authentication coordination depends on browser locking and storage capabilities |
+| Logout failure | Server-side revocation may remain unconfirmed |
+| Cookie security | Real production HTTPS and browser behavior remain unverified |
+| Rate limiting | Current limits are IP-based and endpoint-specific |
+| Redis persistence | Rate-limit counters are lost after restart |
+| Session retention | Automated expired-session and token-history cleanup is not implemented |
+| Dependency security | Final backend and frontend dependency review remains pending |
+| Account recovery | Password recovery is outside current v1 scope |
+| Additional authentication | MFA and email verification are outside current v1 scope |
+
+These limitations must be evaluated during final
+security and deployment preparation.
+
+Any release-blocking finding must be resolved before
+publishing v1.0.0.
+
+## 32. Security Acceptance Testing
+
+### 32.1 Completed Development Verification
+
+- [x] Registration and input validation.
+- [x] Email normalization.
+- [x] Duplicate email handling.
+- [x] Argon2id-based password verification workflows.
+- [x] Successful login.
+- [x] Unknown account rejection.
+- [x] Inactive account rejection.
+- [x] Incorrect password rejection.
+- [x] Single password verification for rejected logins.
+- [x] Generic invalid-credential responses.
+- [x] Absence of rejected-login session creation.
+- [x] JWT validation.
+- [x] Refresh token rotation.
+- [x] Known refresh token replay detection.
+- [x] Unknown refresh secret rejection.
+- [x] Concurrent refresh regression testing.
+- [x] Logout and session revocation.
+- [x] Backend CSRF regression testing.
+- [x] Trusted-origin regression testing.
+- [x] Redis-backed rate-limit regression testing.
+- [x] HTTPS TestClient configuration.
+- [x] Backend regression testing with DEBUG=false.
+- [x] Frontend authentication state testing.
+- [x] Authentication lifecycle testing.
+- [x] Coordinated token refresh testing.
+- [x] Cross-tab service testing using simulated APIs.
+- [x] Authentication guard testing.
+- [x] Safe return URL testing.
+- [x] Global error interceptor testing.
+- [x] Login UI behavior testing.
+- [x] Registration UI behavior testing.
+- [x] Logout UI behavior testing.
+
+### 32.2 Pending Backend Security Verification
+
+- [ ] Review password hashing parameters.
+- [ ] Review login timing mitigation.
+- [ ] Review account enumeration exposure.
+- [ ] Review JWT signing key configuration.
+- [ ] Verify complete JWT validation requirements.
+- [ ] Verify session expiration boundaries.
+- [ ] Review authentication rate-limit scope.
+- [ ] Verify Redis failure behavior.
+- [ ] Review current CSRF scope.
+- [ ] Review sensitive information exposure.
+- [ ] Review application logging.
+- [ ] Review backend dependency vulnerabilities.
+- [ ] Run final release-candidate backend regression tests.
+
+### 32.3 Pending Frontend Integration Verification
+
+- [ ] Verify successful real browser registration and login.
+- [ ] Verify invalid and inactive account rejection.
 - [ ] Verify session restoration after reload.
 - [ ] Verify expired refresh cookie handling.
 - [ ] Verify revoked refresh session handling.
@@ -1173,23 +1793,23 @@ future versions.
 - [ ] Verify late HTTP 401 handling.
 - [ ] Verify retry occurs at most once.
 - [ ] Verify HTTP 403 does not trigger refresh.
-- [ ] Verify unrelated requests are not automatically retried.
+- [ ] Verify unrelated requests are excluded from retry.
 - [ ] Verify account switching and stale requests.
-- [ ] Verify logout during an active refresh.
+- [ ] Verify logout during active refresh.
 - [ ] Verify simultaneous authentication operations.
-- [ ] Verify multi-tab session coordination.
+- [ ] Verify real multi-tab session coordination.
 - [ ] Verify cross-tab logout synchronization.
 - [ ] Verify unsupported browser locking behavior.
 - [ ] Verify network interruption handling.
-- [ ] Verify logout failure warning.
+- [ ] Verify logout failure warnings.
 - [ ] Verify reload behavior after failed logout.
-- [ ] Verify authentication tokens are absent from persistent storage.
+- [ ] Verify access tokens are absent from persistent storage.
 - [ ] Verify sensitive data is absent from browser logs.
 
-### Deployment Verification
+### 32.4 Pending Deployment Verification
 
 - [ ] Verify production HTTPS.
-- [ ] Verify DEBUG is disabled.
+- [ ] Verify DEBUG=false.
 - [ ] Verify Secure refresh cookies.
 - [ ] Verify HttpOnly refresh cookies.
 - [ ] Verify SameSite configuration.
@@ -1197,20 +1817,25 @@ future versions.
 - [ ] Verify explicit trusted origins.
 - [ ] Verify credentialed CORS configuration.
 - [ ] Verify reverse-proxy client identification.
-- [ ] Verify authentication secrets are protected.
+- [ ] Verify authentication secret protection.
 - [ ] Verify production dependencies.
+- [ ] Review production security headers.
+- [ ] Review session retention requirements.
 - [ ] Document remaining security risks.
+- [ ] Resolve release-blocking security findings.
 
-See [Security Testing](security-testing.md) for the
-consolidated project verification plan.
+See the consolidated verification plan in
+[Security Testing](security-testing.md).
 
-## Implementation Status
+## 33. Implementation Status
 
-### Completed Implementation
+### 33.1 Completed Authentication Implementation
 
 - [x] User registration.
 - [x] Default USER role assignment.
 - [x] Argon2id password hashing.
+- [x] Login timing mitigation.
+- [x] Generic rejected-login responses.
 - [x] JWT access token issuance.
 - [x] JWT claim validation.
 - [x] Database-backed session validation.
@@ -1233,26 +1858,42 @@ consolidated project verification plan.
 - [x] Shared refresh requests.
 - [x] Startup session restoration.
 - [x] Cross-tab session coordination.
+- [x] Authentication readiness checks.
 - [x] Protected route navigation.
+- [x] Safe internal return URLs.
 - [x] Login and registration UI.
 - [x] Logout failure notification.
+- [x] Restricted HTTP error logging.
 
-### Pending Verification
+### 33.2 Completed Automated Verification
 
-- [ ] Final backend regression testing.
-- [ ] Final frontend automated testing.
+- [x] Backend corrections completed through PR #14.
+- [x] Three dedicated login rejection regression tests.
+- [x] HTTPS backend TestClient configuration.
+- [x] Reported backend baseline of 33 passing tests.
+- [x] Step 22 frontend verification through PR #15.
+- [x] Reported frontend baseline of 522 passing tests.
+- [x] TypeScript application compilation.
+- [x] TypeScript test compilation.
+- [x] Angular production build.
+- [x] Frontend dependency audit.
+
+### 33.3 Remaining Verification
+
+- [ ] Full-stack authentication integration testing.
+- [ ] Real browser concurrency verification.
 - [ ] Browser security acceptance testing.
-- [ ] Authentication concurrency verification.
+- [ ] Final application and dependency security review.
 - [ ] Production cookie and CORS verification.
+- [ ] Production HTTPS verification.
 - [ ] Production deployment verification.
 - [ ] Resolution of release-blocking security findings.
+- [ ] Final v1.0.0 release acceptance.
 
-## Security Standards and References
+## 34. Security Standards and References
 
-The project uses OWASP recommendations as security
-design and verification references.
-
-Relevant references include:
+The project uses the following resources as
+security design and verification references:
 
 - [OWASP Top 10](https://owasp.org/www-project-top-ten/)
 - [OWASP ASVS](https://owasp.org/www-project-application-security-verification-standard/)
@@ -1268,14 +1909,45 @@ Relevant references include:
 RFC 9700 is used as a reference for token security
 and replay mitigation principles.
 
-Auth Practice implements a custom authentication API,
-not a complete OAuth 2.0 authorization server.
+Auth Practice implements a custom authentication API.
+
+A complete OAuth 2.0 authorization server and
+OpenID Connect integration are outside v1 scope.
 
 Passing automated tests does not establish formal
 OWASP compliance or constitute an independent
 security audit.
 
-## Related Documentation
+## 35. Current Development Checkpoint
+
+Date: December 12, 2026.
+
+Authentication and session-management features
+are implemented.
+
+Phase A backend corrections and Step 22 frontend
+verification are completed.
+
+Current reported verification baseline:
+
+- 33 passing backend tests.
+- 522 passing frontend tests.
+- 555 passing automated tests in total.
+- Backend regression testing with DEBUG=false.
+- Successful TypeScript compilation.
+- Successful Angular production build.
+- Zero vulnerabilities reported by the latest npm audit.
+
+The current development task is documentation
+synchronization.
+
+The next development phase is Step 23, full-stack
+integration testing.
+
+Final authentication security acceptance and production
+deployment verification remain pending.
+
+## 36. Related Documentation
 
 - [Authorization](authorization.md)
 - [Security Testing](security-testing.md)
@@ -1283,3 +1955,4 @@ security audit.
 - [Frontend Architecture](../architecture/frontend-architecture.md)
 - [Database Design](../database/database-design.md)
 - [Project Roadmap](../../TODO.md)
+- [Project README](../../README.md)

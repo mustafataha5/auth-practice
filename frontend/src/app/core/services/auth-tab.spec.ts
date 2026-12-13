@@ -80,6 +80,16 @@ describe('AuthTabService', () => {
     vi.unstubAllGlobals();
   });
 
+  it('persists logout intent and clears it on a new revision', () => {
+    service.publishSessionChange(true);
+    expect(service.pendingLogout).toMatch(/^logout:[a-f0-9-]+$/);
+    expect(localStorage.getItem(key)).toBe(service.pendingLogout);
+    localStorage.setItem(key, 'confirmed');
+    window.dispatchEvent(new StorageEvent('storage', { key }));
+    expect(service.pendingLogout).toBeNull();
+    expect(clearSession).toHaveBeenCalledOnce();
+  });
+
   describe('Session synchronization', () => {
     it('publishes only a session revision and a change notification', () => {
       service.publishSessionChange();

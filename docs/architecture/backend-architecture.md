@@ -286,7 +286,7 @@ API prefix.
 | Method | Path | Responsibility |
 |---|---|---|
 | GET | /health | Confirm application availability |
-| GET | /health/db | Confirm database connectivity using SELECT 1 |
+| GET | /health/db | Internal app only, SELECT 1 returns 200 or database failure returns 503 |
 
 The application health endpoint does not independently
 verify all infrastructure dependencies.
@@ -296,7 +296,7 @@ implemented.
 
 ### 6.3 API Documentation
 
-FastAPI exposes interactive API documentation and
+Only DEBUG=true enables interactive API documentation and
 an OpenAPI schema at:
 
 ```text
@@ -305,8 +305,7 @@ an OpenAPI schema at:
 /openapi.json
 ```
 
-Production exposure of these endpoints will be reviewed
-during deployment preparation.
+Keep DEBUG=false in production. Run app.main:internal_app only on a private listener outside the public proxy.
 
 ## 7. Authentication Architecture
 

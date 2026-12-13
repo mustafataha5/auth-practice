@@ -18,15 +18,15 @@ Last updated: December 13, 2026.
 
 ### Latest Verification Baseline
 
-541 Angular tests passed in 24 files on December 13. All 46 backend tests passed on December 13. Browser checks are separate. Dependency audits are from December 12.
+541 Angular tests passed in 24 files on December 13. All 50 backend tests passed on December 13. Browser checks are separate. Dependency audits are from December 12.
 
 | Verification | Result |
 |---|---|
-| Backend test files | 7 |
-| Backend tests | 46 passed |
+| Backend test files | 8 |
+| Backend tests | 50 passed |
 | Frontend test files | 24 |
 | Frontend tests | 541 passed |
-| Total automated tests | 587 recorded |
+| Total automated tests | 591 recorded |
 | Backend test configuration | DEBUG=false |
 | TypeScript application compilation | Passed |
 | TypeScript test compilation | Passed |
@@ -540,10 +540,10 @@ Branch: `fix/security-hardening`
 - [x] Remove unused JWT_ALGORITHM configuration. Keep HS256 pinned.
 - [x] Extend CSRF checks to login and registration.
 - [x] Update Angular requests and test both flows.
-- [ ] Disable Swagger, ReDoc and OpenAPI by default in production.
-- [ ] Restrict /health/db to internal infrastructure.
-- [ ] Run affected backend and frontend tests.
-- [ ] Save changes and synchronize documentation.
+- [x] Disable Swagger, ReDoc and OpenAPI by default in production.
+- [x] Restrict /health/db to internal infrastructure.
+- [x] Run affected backend and frontend tests.
+- [x] Save changes and synchronize documentation.
 
 #### Monday 14 — Security hardening, part 2 (3–5 hours)
 

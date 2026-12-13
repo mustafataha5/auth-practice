@@ -2184,17 +2184,21 @@ planned application scope is complete and verified.
 
 ## 45. Current Verification Status
 
+December 13 local HTTP checks with DEBUG=false confirmed public /health returned 200.
+Public /docs, /redoc, /openapi.json and /health/db returned 404.
+The loopback internal app returned 200 for /health/db. Production isolation is pending.
+
 | Area | Status |
 |---|---|
 | Backend implementation | Completed |
 | Backend HTTPS test configuration | Completed |
 | Login timing protection | Completed |
 | Backend dependency manifest | Outstanding reconciliation |
-| Backend development tests | 46 passed |
+| Backend development tests | 50 passed |
 | Frontend feature implementation | Completed |
 | Frontend automated verification | Completed through PR #15 |
 | Frontend development tests | 541 passed |
-| Total passing automated tests | 587 |
+| Total passing automated tests | 591 |
 | Application TypeScript compilation | Passed |
 | Test TypeScript compilation | Passed |
 | Angular production build | Passed |
@@ -2252,9 +2256,9 @@ Completed development work:
 
 Current reported verification baseline:
 
-- 46 passing backend tests.
+- 50 passing backend tests.
 - 541 passing frontend tests.
-- 587 tests across the two recorded runs.
+- 591 tests across the two recorded runs.
 
 Current activity:
 

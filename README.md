@@ -33,14 +33,14 @@ The project aims to establish a reusable, maintainable authentication foundation
 
 ## 📊 Verification Status
 
-541 Angular tests passed in 24 files on December 13. All 46 backend tests passed on December 13. Browser checks are separate.
+541 Angular tests passed in 24 files on December 13. All 50 backend tests passed on December 13. Browser checks are separate.
 
 | Verification | Result |
 |---|---|
-| Backend automated tests | 46 passed |
+| Backend automated tests | 50 passed |
 | Frontend automated tests | 541 passed |
-| Total automated tests | 587 recorded |
-| Backend test files | 7 |
+| Total automated tests | 591 recorded |
+| Backend test files | 8 |
 | Frontend test files | 24 |
 | Backend test configuration | DEBUG=false |
 | TypeScript application compilation | Passed |
@@ -420,7 +420,7 @@ API base path: `/api/v1`
 | Method | Endpoint | Purpose |
 |---|---|---|
 | GET | /health | Application health |
-| GET | /health/db | Database connectivity |
+| GET | /health/db | Internal app only |
 
 Registration returns a user object.
 
@@ -441,9 +441,10 @@ v1 API scope.
 - OpenAPI specification: `/openapi.json`
 - Exported frontend contract: `frontend/openapi.json`
 
-Interactive API documentation is currently available through
-the FastAPI application. Production exposure will be reviewed
-during deployment preparation.
+Only DEBUG=true enables Swagger UI, ReDoc (/redoc) and OpenAPI.
+Keep DEBUG=false in production. For optional local database checks run
+    python -m uvicorn app.main:internal_app --host 127.0.0.1 --port 8001
+from backend. Never publish or proxy this port.
 
 ## 🛡️ Security
 
@@ -534,24 +535,26 @@ documentation for detailed schema information.
 
 Latest reported results: December 13, 2026.
 
-**46 passed in 5.29 seconds with DEBUG=false.**
+**50 passed in 7.30 seconds with DEBUG=false.**
 
 | Test suite | Passed |
 |---|---:|
 | Login and registration CSRF | 13 |
+| API exposure | 4 |
 | Login rejection | 3 |
 | Rate limiting | 1 |
 | Role-based authorization | 7 |
 | Refresh security | 3 |
 | Registration | 7 |
 | Session management | 12 |
-| **Total** | **46** |
+| **Total** | **50** |
 
 ### Backend Test Files
 
 ```text
 backend/tests/
 ├── conftest.py
+├── test_api_exposure.py
 ├── test_auth_csrf.py
 ├── test_login_rejection.py
 ├── test_rate_limit.py
@@ -704,7 +707,7 @@ Reported on December 13, 2026.
 | Styles | 26.83 kB | 5.05 kB |
 | **Initial total** | **337.91 kB** | **88.95 kB** |
 
-Build generation completed in 3.638 seconds.
+Build generation completed in 4.077 seconds.
 
 ### Lazy-Loaded Feature Bundles
 
@@ -843,9 +846,9 @@ Development endpoints:
 | Resource | URL |
 |---|---|
 | FastAPI | http://localhost:8000 |
-| Swagger UI | http://localhost:8000/docs |
+| Swagger UI (DEBUG=true) | http://localhost:8000/docs |
 | Application health | http://localhost:8000/health |
-| Database health | http://localhost:8000/health/db |
+| Optional internal database health | http://127.0.0.1:8001/health/db |
 
 ### 7. Start Angular
 

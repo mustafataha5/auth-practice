@@ -18,15 +18,15 @@ Last updated: December 13, 2026.
 
 ### Latest Verification Baseline
 
-538 Angular tests passed in 24 files on December 13. The 33 backend passes are from December 12. Browser checks are separate. Bundle sizes and dependency audits are from December 12.
+540 Angular tests passed in 24 files on December 13. The 33 backend passes are from December 12. Browser checks are separate. Bundle sizes and dependency audits are from December 12.
 
 | Verification | Result |
 |---|---|
 | Backend test files | 6 |
 | Backend tests | 33 passed |
 | Frontend test files | 24 |
-| Frontend tests | 538 passed |
-| Total automated tests | 571 recorded |
+| Frontend tests | 540 passed |
+| Total automated tests | 573 recorded |
 | Backend test configuration | DEBUG=false |
 | TypeScript application compilation | Passed |
 | TypeScript test compilation | Passed |
@@ -487,8 +487,8 @@ Status: In progress. Admin controls now disappear on an admin 403 without reload
 - [x] Automatic access token refresh
 - [ ] Expired or invalid session handling
 - [x] Concurrent protected API requests
-- [ ] Cross-tab login and logout coordination
-- [ ] Login, logout and refresh race conditions
+- [x] Cross-tab login and logout coordination
+- [x] Login, logout and refresh race conditions
 
 ### Authorization
 
@@ -670,7 +670,7 @@ Completed:
 Current task:
 
 - [x] Prevent automatic session restoration after an unconfirmed logout and repeat SES-09.
-- [ ] Continue Step 23 with remaining session races, responsive layouts and error pages.
+- [ ] Continue Step 23 with responsive layouts and error pages.
 
 Target:
 

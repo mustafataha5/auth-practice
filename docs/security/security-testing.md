@@ -16,15 +16,8 @@ PR #14.
 Frontend automated verification was completed through
 PR #15.
 
-Latest reviewed implementation checkpoint: 58062f9.
-
-The latest reported development verification baseline
-contains 33 passing backend tests and 522 passing
-frontend tests.
-
-Full-stack integration testing, final security review,
-production deployment verification and release acceptance
-remain pending.
+Reviewed implementation: 735668e. Backend and frontend tests passed
+(33 and 541 respectively). Security, deployment and release review remain open.
 
 ## 1. Testing Objectives
 
@@ -69,7 +62,7 @@ security audit.
 | TypeScript compilation | Verify application and test type correctness | Passed |
 | Production build | Verify Angular production bundle generation | Passed |
 | Frontend dependency audit | Identify reported dependency vulnerabilities | Passed at current checkpoint |
-| Full-stack integration | Verify real frontend and backend interaction | In progress |
+| Full-stack integration | Verify real frontend and backend interaction | Reviewed |
 | Browser security acceptance | Verify cookies, session behavior and concurrency | Pending |
 | Final security review | Review application controls and outstanding risks | Pending |
 | Deployment verification | Verify production infrastructure and configuration | Pending |
@@ -1204,9 +1197,28 @@ review before the v1.0.0 release.
 
 ## 26. Step 23 — Full-Stack Integration Environment
 
-541 Angular tests passed in 24 files on December 13. The 33 backend passes are from December 12. Browser checks are separate.
+541 Angular tests passed in 24 files on December 13. All 33 backend tests passed again on December 13. Browser checks are separate.
 
 December 13 browser checks used Chromium 158, PostgreSQL 17.12 and Redis 6.2.14 with disposable accounts.
+
+### Step 23.8 review on December 13
+
+All 66 numbered integration cases have passing evidence across Step 23.
+The final run on 735668e included both test suites, both TypeScript
+checks, the Angular build and outstanding browser checks.
+
+- Invalid registration and repeated submissions were handled correctly.
+- Unknown and inactive users received the same generic login message.
+- Safe return URLs worked and an external destination fell back to the dashboard.
+- A prefilled Redis counter triggered HTTP 429 with Retry-After and a visible error.
+- The browser rejected expired and revoked sessions. The API clamped page sizes
+  to 1 and 100 and treated a negative offset as zero.
+- Dropping a successful refresh response left the old cookie in Chromium.
+  Retrying returned 401, removed the cookie and revoked the database session.
+  Explicit sign-in restored access to the requested profile.
+
+Coverage used localhost and disposable data. Production HTTPS, Redis 7
+Compose, broader browser coverage and the security review remain open.
 
 ### Integration verification results
 
@@ -1317,12 +1329,12 @@ screenshots, logs and recorded test evidence.
 | ID | Scenario | Expected result | Status |
 |---|---|---|---|
 | REG-01 | Valid registration | Account created successfully | Passed |
-| REG-02 | Invalid email | Validation error | Pending |
-| REG-03 | Password mismatch | Submission prevented | Pending |
-| REG-04 | Invalid password length | Validation error | Pending |
+| REG-02 | Invalid email | Validation error | Passed |
+| REG-03 | Password mismatch | Submission prevented | Passed |
+| REG-04 | Invalid password length | Validation error | Passed |
 | REG-05 | Duplicate registration | Contextual error | Passed |
-| REG-06 | Repeated submission | Duplicate request prevented | Pending |
-| REG-07 | Registration success | Success state and login navigation | Pending |
+| REG-06 | Repeated submission | Duplicate request prevented | Passed |
+| REG-07 | Registration success | Success state and login navigation | Passed |
 | REG-08 | Backend unavailable | Contextual error and usable form | Passed |
 
 ### 27.2 Login
@@ -1330,25 +1342,25 @@ screenshots, logs and recorded test evidence.
 | ID | Scenario | Expected result | Status |
 |---|---|---|---|
 | AUTH-01 | Valid regular user login | Authenticated workspace | Passed |
-| AUTH-02 | Valid administrator login | Administration access available | Pending |
+| AUTH-02 | Valid administrator login | Administration access available | Passed |
 | AUTH-03 | Incorrect password | Generic authentication error | Passed |
-| AUTH-04 | Unknown account | Generic authentication error | Pending |
-| AUTH-05 | Inactive account | Generic authentication error | Pending |
-| AUTH-06 | Duplicate submission | Duplicate request prevented | Pending |
-| AUTH-07 | Safe return URL | Approved destination used | Pending |
-| AUTH-08 | Unsafe return URL | Dashboard fallback | Pending |
+| AUTH-04 | Unknown account | Generic authentication error | Passed |
+| AUTH-05 | Inactive account | Generic authentication error | Passed |
+| AUTH-06 | Duplicate submission | Duplicate request prevented | Passed |
+| AUTH-07 | Safe return URL | Approved destination used | Passed |
+| AUTH-08 | Unsafe return URL | Dashboard fallback | Passed |
 | AUTH-09 | Backend unavailable | Contextual authentication error | Passed |
-| AUTH-10 | Rate limit exceeded | Correct error presentation | Pending |
+| AUTH-10 | Rate limit exceeded | Correct error presentation | Passed |
 
 ## 28. Session Lifecycle Acceptance Tests
 
 | ID | Scenario | Expected result | Status |
 |---|---|---|---|
 | SES-01 | Reload with valid session | Session restored | Passed |
-| SES-02 | Reload without refresh cookie | Anonymous state | Pending |
+| SES-02 | Reload without refresh cookie | Anonymous state | Passed |
 | SES-03 | Expired access token | Eligible request refreshes successfully | Passed |
-| SES-04 | Expired refresh session | Authentication rejected | Pending |
-| SES-05 | Revoked session | Protected requests rejected | Pending |
+| SES-04 | Expired refresh session | Authentication rejected | Passed |
+| SES-05 | Revoked session | Protected requests rejected | Passed |
 | SES-06 | Successful logout | Local state cleared and session revoked | Passed |
 | SES-07 | Reload after successful logout | Session remains unauthenticated | Passed |
 | SES-08 | Failed logout | Warning displayed and local state cleared | Passed |
@@ -1372,7 +1384,7 @@ This can expose the prior account on a shared device.
 With FastAPI available, sign-out returned 200, removed the cookie and
 the previous access token received 401 on /auth/me. Reload stayed signed
 out. A separate invalid refresh cookie was rejected with 401 and cleared.
-Natural refresh expiry and an interrupted in-flight refresh remain untested.
+Expiry was simulated with a past database timestamp.
 
 ### SES-09 retest after the pending logout correction
 
@@ -1437,7 +1449,7 @@ called Angular services directly to overlap operations.
   A sign-in attempt showed storage guidance and sent no credentials.
   A fresh tab with storage access restored the existing session.
 
-Loss of the response after server-side token rotation was not simulated.
+See the Step 23.8 results in section 26 for lost-response recovery.
 
 ### 29.3 Required Concurrency Evidence
 
@@ -1568,7 +1580,7 @@ current role state where applicable.
 | USR-10 | API permission failure | Contextual authorization error | Passed |
 | USR-11 | API timeout | Controlled error handling | Passed |
 | USR-12 | Sensitive field review | No password or session secrets exposed | Passed |
-| USR-13 | Pagination parameter bounds | Backend clamps permitted numeric values | Pending |
+| USR-13 | Pagination parameter bounds | Backend clamps permitted numeric values | Passed |
 
 ### 33.3 Server-Side Role Removal
 
@@ -2183,7 +2195,7 @@ planned application scope is complete and verified.
 | Angular production build | Passed |
 | npm audit | 0 vulnerabilities reported |
 | Documentation synchronization | In progress |
-| Full-stack integration testing | In progress |
+| Full-stack integration testing | Reviewed |
 | Final application security verification | Pending |
 | Production deployment | Pending |
 | Continuous integration | Planned |
@@ -2241,7 +2253,7 @@ Current reported verification baseline:
 
 Current activity:
 
-- Complete Step 23 integration review and reconcile outstanding cases.
+- Begin Step 24 security verification.
 
 Subsequent release phases:
 

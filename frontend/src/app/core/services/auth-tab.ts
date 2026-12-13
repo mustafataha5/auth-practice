@@ -12,6 +12,7 @@ import {
   lastValueFrom,
 } from 'rxjs';
 
+import { SessionStorageUnavailableError } from '../utils/auth-error';
 import { AuthStore } from '../stores/auth.store';
 import { AuthLifecycleService } from './auth-lifecycle.service';
 
@@ -125,7 +126,11 @@ export class AuthTabService {
   }
 
   assertCurrentSession(): void {
-    if (this.synchronizeSession()) {
+    const changed = this.synchronizeSession();
+    if (this.revision() === undefined) {
+      throw new SessionStorageUnavailableError();
+    }
+    if (changed) {
       throw new Error(
         'Session changed in another browser tab'
       );
@@ -147,11 +152,16 @@ export class AuthTabService {
     return true;
   }
 
-  private readRevision(): string | null {
+  private readRevision(): string | null | undefined {
     if (!this.isBrowser) {
       return null;
     }
 
-    return localStorage.getItem(this.revisionKey);
+    try {
+      return localStorage.getItem(this.revisionKey);
+    } catch {
+      // An unreadable revision must never be treated as an empty one.
+      return undefined;
+    }
   }
 }

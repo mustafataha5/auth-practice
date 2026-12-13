@@ -1,11 +1,17 @@
 import { HttpErrorResponse } from '@angular/common/http';
 
+export class SessionStorageUnavailableError extends Error {}
+
 export type AuthOperation = 'login' | 'register';
 
 export function getAuthErrorMessage(
   error: unknown,
   operation: AuthOperation,
 ): string {
+  if (error instanceof SessionStorageUnavailableError) {
+    return 'Allow site storage and reload this page to sign in.';
+  }
+
   if (!(error instanceof HttpErrorResponse)) {
     return 'Unable to complete authentication. Please try again.';
   }

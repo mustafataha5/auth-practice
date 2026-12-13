@@ -4,6 +4,7 @@ import { vi } from 'vitest';
 
 import { AuthTabService } from './auth-tab';
 import { AuthLifecycleService } from './auth-lifecycle.service';
+import { SessionStorageUnavailableError, getAuthErrorMessage } from '../utils/auth-error';
 import { AuthStore } from '../stores/auth.store';
 
 describe('AuthTabService', () => {
@@ -88,6 +89,22 @@ describe('AuthTabService', () => {
     window.dispatchEvent(new StorageEvent('storage', { key }));
     expect(service.pendingLogout).toBeNull();
     expect(clearSession).toHaveBeenCalledOnce();
+  });
+
+  it('clears the current identity when reading browser storage fails', () => {
+    vi.spyOn(Storage.prototype, 'getItem').mockImplementation(() => {
+      throw new DOMException('Blocked', 'SecurityError');
+    });
+    expect(() => service.assertCurrentSession()).toThrow(SessionStorageUnavailableError);
+    expect(invalidate).toHaveBeenCalledOnce();
+    expect(clearSession).toHaveBeenCalledOnce();
+    expect(() => service.assertCurrentSession()).toThrow(SessionStorageUnavailableError);
+    expect(clearSession).toHaveBeenCalledOnce();
+  });
+
+  it('explains how to recover when storage is unavailable', () => {
+    expect(getAuthErrorMessage(new SessionStorageUnavailableError(), 'login'))
+      .toContain('Allow site storage');
   });
 
   describe('Session synchronization', () => {

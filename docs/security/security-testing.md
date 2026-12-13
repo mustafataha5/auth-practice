@@ -1204,7 +1204,7 @@ review before the v1.0.0 release.
 
 ## 26. Step 23 — Full-Stack Integration Environment
 
-538 Angular tests passed in 24 files on December 13. The 33 backend passes are from December 12. Browser checks are separate.
+540 Angular tests passed in 24 files on December 13. The 33 backend passes are from December 12. Browser checks are separate.
 
 December 13 browser checks used Chromium 158, PostgreSQL 17.12 and Redis 6.2.14 with disposable accounts.
 
@@ -1355,7 +1355,7 @@ screenshots, logs and recorded test evidence.
 | SES-09 | Reload after failed logout | Stay signed out until explicit sign-in | Passed |
 | SES-10 | Backend interruption | Controlled error handling | Passed |
 | SES-11 | Backend recovery | Expected session behavior restored | Passed |
-| SES-12 | Account switching | Current identity remains consistent | Pending |
+| SES-12 | Account switching | Current identity remains consistent | Passed |
 
 ### December 13 outage results
 
@@ -1397,10 +1397,10 @@ remains a limitation. See authentication.md section 23.3.
 |---|---|---|---|
 | CON-01 | Multiple simultaneous protected requests | Coordinated refresh | Passed |
 | CON-02 | Multiple HTTP 401 responses | Shared in-flight refresh where applicable | Passed |
-| CON-03 | Late HTTP 401 response | No unnecessary refresh or invalid retry | Pending |
-| CON-04 | Login during active refresh | Current lifecycle remains consistent | Pending |
-| CON-05 | Logout during active refresh | Stale authentication responses rejected | Pending |
-| CON-06 | Account switch during pending request | Old response cannot restore previous identity | Pending |
+| CON-03 | Late HTTP 401 response | No unnecessary refresh or invalid retry | Passed |
+| CON-04 | Login during active refresh | Current lifecycle remains consistent | Passed |
+| CON-05 | Logout during active refresh | Stale authentication responses rejected | Passed |
+| CON-06 | Account switch during pending request | Old response cannot restore previous identity | Passed |
 
 ### 29.2 Cross-Tab Concurrency
 
@@ -1409,13 +1409,35 @@ remains a limitation. See authentication.md section 23.3.
 | TAB-01 | Open second tab | Valid session restoration | Passed |
 | TAB-02 | Concurrent refresh in multiple tabs | Coordinated refresh without avoidable replay | Passed |
 | TAB-03 | Logout in first tab | Other tabs invalidate local session | Passed |
-| TAB-04 | Account switch in first tab | Other tabs invalidate outdated identity | Pending |
-| TAB-05 | Session changes while waiting for lock | Stale operation rejected | Pending |
-| TAB-06 | Web Locks unavailable | Coordinated operation fails safely | Pending |
-| TAB-07 | Lock acquisition timeout | Waiting operation aborted | Pending |
-| TAB-08 | BroadcastChannel unavailable | Storage-based behavior verified | Pending |
-| TAB-09 | Storage access restricted | Failure behavior recorded | Pending |
-| TAB-10 | Network interruption while holding lock | Consistent cleanup and recovery | Pending |
+| TAB-04 | Account switch in first tab | Other tabs invalidate outdated identity | Passed |
+| TAB-05 | Session changes while waiting for lock | Stale operation rejected | Passed |
+| TAB-06 | Web Locks unavailable | Coordinated operation fails safely | Passed |
+| TAB-07 | Lock acquisition timeout | Waiting operation aborted | Passed |
+| TAB-08 | BroadcastChannel unavailable | Storage-based behavior verified | Passed |
+| TAB-09 | Storage access restricted | Failure behavior recorded | Passed |
+| TAB-10 | Network interruption while holding lock | Consistent cleanup and recovery | Passed |
+
+### December 13 browser verification
+
+Chromium 158, Angular development build, two disposable administrators,
+PostgreSQL 17.12 and Redis 6.2.14. Playwright delayed responses and
+called Angular services directly to overlap operations.
+
+- A late 401 reused the refreshed token. Two expired requests required
+  one refresh. Both retries returned 200.
+- Login and logout waited for an active refresh. The old refresh result
+  was rejected. A delayed statistics response was discarded after a switch.
+- With BroadcastChannel disabled, storage events cleared the other tab.
+  A queued refresh sent no request after another tab started logout.
+- Without Web Locks, authentication stopped. A 30-second lock timeout
+  issued no refresh. Aborting a refresh before server delivery released
+  the lock and a reload restored the session.
+- On d69c79e a blocked localStorage read caused a blank page. After the
+  fix, even with a valid cookie, the login page loaded without refreshing.
+  A sign-in attempt showed storage guidance and sent no credentials.
+  A fresh tab with storage access restored the existing session.
+
+Loss of the response after server-side token rotation was not simulated.
 
 ### 29.3 Required Concurrency Evidence
 
@@ -1789,7 +1811,7 @@ and deployment considerations.
 | Authentication state | In-memory tokens remain exposed to malicious same-origin JavaScript |
 | Refresh rotation | Actual browser concurrency remains unverified |
 | Browser locking | Authentication coordination depends on browser capabilities |
-| Browser storage | Restricted storage access requires acceptance testing |
+| Browser storage | Blocked storage reads prevent sign-in and restoration until storage is available |
 | Session revocation | Failed logout can leave revocation unconfirmed |
 | Session expiration | Browser cookie lifetime can exceed remaining database session lifetime |
 | CSRF | Current endpoint scope requires review |
@@ -2143,8 +2165,8 @@ planned application scope is complete and verified.
 | Backend development tests | 33 passed |
 | Frontend feature implementation | Completed |
 | Frontend automated verification | Completed through PR #15 |
-| Frontend development tests | 538 passed |
-| Total passing automated tests | 571 |
+| Frontend development tests | 540 passed |
+| Total passing automated tests | 573 |
 | Application TypeScript compilation | Passed |
 | Test TypeScript compilation | Passed |
 | Angular production build | Passed |
@@ -2203,12 +2225,12 @@ Completed development work:
 Current reported verification baseline:
 
 - 33 passing backend tests.
-- 538 passing frontend tests.
-- 571 tests across the two recorded runs.
+- 540 passing frontend tests.
+- 573 tests across the two recorded runs.
 
 Current activity:
 
-- Continue Step 23 with remaining session races, responsive layouts and error pages.
+- Continue Step 23 with responsive layouts and error pages.
 
 Subsequent release phases:
 

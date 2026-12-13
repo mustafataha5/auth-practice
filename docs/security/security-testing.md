@@ -1,7 +1,7 @@
 
 # Security Testing and Release Verification
 
-**Last updated:** December 12, 2026
+**Last updated:** December 13, 2026
 
 **Target release:** v1.0.0
 
@@ -69,7 +69,7 @@ security audit.
 | TypeScript compilation | Verify application and test type correctness | Passed |
 | Production build | Verify Angular production bundle generation | Passed |
 | Frontend dependency audit | Identify reported dependency vulnerabilities | Passed at current checkpoint |
-| Full-stack integration | Verify real frontend and backend interaction | Pending |
+| Full-stack integration | Verify real frontend and backend interaction | In progress |
 | Browser security acceptance | Verify cookies, session behavior and concurrency | Pending |
 | Final security review | Review application controls and outstanding risks | Pending |
 | Deployment verification | Verify production infrastructure and configuration | Pending |
@@ -1205,8 +1205,67 @@ review before the v1.0.0 release.
 
 ## 26. Step 23 — Full-Stack Integration Environment
 
-Full-stack browser acceptance testing is the next
-development phase.
+529 Angular tests passed in 24 files on December 13. The 33 backend passes are from December 12. Browser checks are separate.
+
+December 13 browser checks used Chromium 158, PostgreSQL 17.12 and Redis 6.2.14 with disposable accounts.
+
+### Integration verification results
+
+- Registration and duplicate email rejection passed.
+- Incorrect password handling passed.
+- Login and session restoration passed.
+- Cross-tab logout passed.
+- Automatic access token refresh passed.
+- Concurrent protected requests passed.
+- Cross-tab refresh locking passed.
+- Backend authorization enforcement passed.
+- Active-session administrator role revocation passed.
+
+### Automatic refresh verification
+
+With a one-minute access token, a protected request returned
+HTTP 401 after 65 seconds. Refresh and retry returned HTTP 200.
+
+### Concurrent refresh verification
+
+Four expired requests across two tabs produced one refresh
+per tab. The refresh operations ran sequentially.
+All four retries succeeded.
+
+### Authorization verification
+
+Both administration endpoints returned HTTP 401 for guests,
+HTTP 403 for regular users and HTTP 200 for administrators.
+
+After ADMIN removal, the same access token received HTTP 403
+on both administration endpoints and HTTP 200 on the account
+endpoint.
+
+### Administrator permission synchronization correction
+
+The previous implementation retained stale administration
+navigation after server-side permission revocation.
+
+AdminService now removes administrative access from the local
+store when an eligible administration request returns HTTP 403.
+
+The application retrieves current roles and verifies session
+generation and account identity before updating the store.
+
+Both administration pages successfully hid privileged links
+and protected content without a browser reload.
+
+Eight AdminService regression tests cover permission failures,
+session consistency and overlapping authorization denials.
+
+### Known limitations
+
+- An idle tab can retain stale content until denial or reload.
+- Redis 7 Docker Compose integration remains to be verified.
+- Production HTTPS verification remains pending.
+- Failed logout and session recovery testing remain pending.
+- Final security verification remains pending.
+
 
 ### 26.1 Development Services
 
@@ -1258,11 +1317,11 @@ screenshots, logs and recorded test evidence.
 
 | ID | Scenario | Expected result | Status |
 |---|---|---|---|
-| REG-01 | Valid registration | Account created successfully | Pending |
+| REG-01 | Valid registration | Account created successfully | Passed |
 | REG-02 | Invalid email | Validation error | Pending |
 | REG-03 | Password mismatch | Submission prevented | Pending |
 | REG-04 | Invalid password length | Validation error | Pending |
-| REG-05 | Duplicate registration | Contextual error | Pending |
+| REG-05 | Duplicate registration | Contextual error | Passed |
 | REG-06 | Repeated submission | Duplicate request prevented | Pending |
 | REG-07 | Registration success | Success state and login navigation | Pending |
 | REG-08 | Backend unavailable | Contextual error and usable form | Pending |
@@ -1271,9 +1330,9 @@ screenshots, logs and recorded test evidence.
 
 | ID | Scenario | Expected result | Status |
 |---|---|---|---|
-| AUTH-01 | Valid regular user login | Authenticated workspace | Pending |
+| AUTH-01 | Valid regular user login | Authenticated workspace | Passed |
 | AUTH-02 | Valid administrator login | Administration access available | Pending |
-| AUTH-03 | Incorrect password | Generic authentication error | Pending |
+| AUTH-03 | Incorrect password | Generic authentication error | Passed |
 | AUTH-04 | Unknown account | Generic authentication error | Pending |
 | AUTH-05 | Inactive account | Generic authentication error | Pending |
 | AUTH-06 | Duplicate submission | Duplicate request prevented | Pending |
@@ -1286,13 +1345,13 @@ screenshots, logs and recorded test evidence.
 
 | ID | Scenario | Expected result | Status |
 |---|---|---|---|
-| SES-01 | Reload with valid session | Session restored | Pending |
+| SES-01 | Reload with valid session | Session restored | Passed |
 | SES-02 | Reload without refresh cookie | Anonymous state | Pending |
-| SES-03 | Expired access token | Eligible request refreshes successfully | Pending |
+| SES-03 | Expired access token | Eligible request refreshes successfully | Passed |
 | SES-04 | Expired refresh session | Authentication rejected | Pending |
 | SES-05 | Revoked session | Protected requests rejected | Pending |
 | SES-06 | Successful logout | Local state cleared and session revoked | Pending |
-| SES-07 | Reload after successful logout | Session remains unauthenticated | Pending |
+| SES-07 | Reload after successful logout | Session remains unauthenticated | Passed |
 | SES-08 | Failed logout | Warning displayed and local state cleared | Pending |
 | SES-09 | Reload after failed logout | Actual recovery behavior recorded | Pending |
 | SES-10 | Backend interruption | Controlled error handling | Pending |
@@ -1314,8 +1373,8 @@ during integration acceptance.
 
 | ID | Scenario | Expected result | Status |
 |---|---|---|---|
-| CON-01 | Multiple simultaneous protected requests | Coordinated refresh | Pending |
-| CON-02 | Multiple HTTP 401 responses | Shared in-flight refresh where applicable | Pending |
+| CON-01 | Multiple simultaneous protected requests | Coordinated refresh | Passed |
+| CON-02 | Multiple HTTP 401 responses | Shared in-flight refresh where applicable | Passed |
 | CON-03 | Late HTTP 401 response | No unnecessary refresh or invalid retry | Pending |
 | CON-04 | Login during active refresh | Current lifecycle remains consistent | Pending |
 | CON-05 | Logout during active refresh | Stale authentication responses rejected | Pending |
@@ -1325,9 +1384,9 @@ during integration acceptance.
 
 | ID | Scenario | Expected result | Status |
 |---|---|---|---|
-| TAB-01 | Open second tab | Valid session restoration | Pending |
-| TAB-02 | Concurrent refresh in multiple tabs | Coordinated refresh without avoidable replay | Pending |
-| TAB-03 | Logout in first tab | Other tabs invalidate local session | Pending |
+| TAB-01 | Open second tab | Valid session restoration | Passed |
+| TAB-02 | Concurrent refresh in multiple tabs | Coordinated refresh without avoidable replay | Passed |
+| TAB-03 | Logout in first tab | Other tabs invalidate local session | Passed |
 | TAB-04 | Account switch in first tab | Other tabs invalidate outdated identity | Pending |
 | TAB-05 | Session changes while waiting for lock | Stale operation rejected | Pending |
 | TAB-06 | Web Locks unavailable | Coordinated operation fails safely | Pending |
@@ -1375,9 +1434,9 @@ current role state where applicable.
 ### 30.2 Browser Guard Verification
 
 - [ ] Verify direct protected URL navigation.
-- [ ] Verify anonymous administration route rejection.
-- [ ] Verify regular-user administration route rejection.
-- [ ] Verify administrator route access.
+- [x] Verify anonymous administration route rejection.
+- [x] Verify regular-user administration route rejection.
+- [x] Verify administrator route access.
 - [ ] Verify authenticated guest-route rejection.
 - [ ] Verify navigation during session initialization.
 - [ ] Verify navigation during authentication operations.
@@ -1394,7 +1453,7 @@ current role state where applicable.
 - [ ] Verify regular users cannot see administration links.
 - [ ] Verify administrators can see administration links.
 - [ ] Verify role labels match current frontend state.
-- [ ] Verify administration links disappear after role state changes.
+- [x] Verify administration links disappear after role state changes.
 - [ ] Verify direct API access remains independently enforced.
 
 ### 31.2 Responsive Layout
@@ -1441,19 +1500,19 @@ current role state where applicable.
 
 | ID | Scenario | Expected result | Status |
 |---|---|---|---|
-| ADM-01 | Administrator accesses dashboard | Statistics displayed | Pending |
-| ADM-02 | Regular user accesses dashboard | Access denied | Pending |
+| ADM-01 | Administrator accesses dashboard | Statistics displayed | Passed |
+| ADM-02 | Regular user accesses dashboard | Access denied | Passed |
 | ADM-03 | Statistics request pending | Loading state displayed | Pending |
 | ADM-04 | Statistics request fails | Contextual error | Pending |
-| ADM-05 | ADMIN role removed | Subsequent API request denied | Pending |
+| ADM-05 | ADMIN role removed | Subsequent API request denied | Passed |
 | ADM-06 | Backend unavailable | Controlled error handling | Pending |
-| ADM-07 | Statistics accuracy | Values match test database | Pending |
+| ADM-07 | Statistics accuracy | Values match test database | Passed |
 
 ### 33.2 Administration User Listing
 
 | ID | Scenario | Expected result | Status |
 |---|---|---|---|
-| USR-01 | Administrator opens user listing | User records displayed | Pending |
+| USR-01 | Administrator opens user listing | User records displayed | Passed |
 | USR-02 | First page exceeds 20 records | Next-page control available | Pending |
 | USR-03 | Navigate to next page | Correct offset requested | Pending |
 | USR-04 | Navigate to previous page | Correct page restored | Pending |
@@ -1479,8 +1538,8 @@ current role state where applicable.
 7. Verify role visibility after authentication state
    is refreshed.
 
-- [ ] Complete the server-side role removal scenario.
-- [ ] Record backend and frontend observations.
+- [x] Complete the server-side role removal scenario.
+- [x] Record backend and frontend observations.
 
 ## 34. Dynamic Error Page Acceptance
 
@@ -2062,14 +2121,14 @@ planned application scope is complete and verified.
 | Backend development tests | 33 passed |
 | Frontend feature implementation | Completed |
 | Frontend automated verification | Completed through PR #15 |
-| Frontend development tests | 522 passed |
-| Total passing automated tests | 555 |
+| Frontend development tests | 529 passed |
+| Total passing automated tests | 562 |
 | Application TypeScript compilation | Passed |
 | Test TypeScript compilation | Passed |
 | Angular production build | Passed |
 | npm audit | 0 vulnerabilities reported |
 | Documentation synchronization | In progress |
-| Full-stack integration testing | Pending |
+| Full-stack integration testing | In progress |
 | Final application security verification | Pending |
 | Production deployment | Pending |
 | Continuous integration | Planned |
@@ -2102,7 +2161,7 @@ established.
 
 ## 47. Current Development Checkpoint
 
-Date: December 12, 2026.
+Date: December 13, 2026.
 
 Completed development work:
 
@@ -2122,18 +2181,12 @@ Completed development work:
 Current reported verification baseline:
 
 - 33 passing backend tests.
-- 522 passing frontend tests.
-- 555 passing automated tests in total.
+- 529 passing frontend tests.
+- 562 passing automated tests in total.
 
 Current activity:
 
-- Complete documentation synchronization.
-- Reconcile the backend dependency manifest.
-- Review the documentation pull request.
-
-Next development phase:
-
-- Step 23 — Full-stack integration testing.
+- Continue Step 23 with API interruption, failed logout and recovery.
 
 Subsequent release phases:
 

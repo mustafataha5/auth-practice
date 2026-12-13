@@ -1,7 +1,7 @@
 
 # Auth Practice — V1.0.0 Roadmap
 
-Last updated: December 12, 2026.
+Last updated: December 13, 2026.
 
 ## Current Development Status
 
@@ -11,22 +11,22 @@ Last updated: December 12, 2026.
 - Frontend feature implementation: Completed
 - Backend corrections: Completed through PR #14
 - Frontend automated verification: Completed through PR #15
-- Documentation synchronization: In progress
-- Full-stack integration testing: Pending
+- Documentation checkpoint merged through PR #16.
+- Full-stack integration testing: In progress
 - Final security verification: Pending
 - Deployment and release: Pending
 
 ### Latest Verification Baseline
 
-Reported development results on December 12, 2026:
+529 Angular tests passed in 24 files on December 13. The 33 backend passes are from December 12. Browser checks are separate. Bundle sizes and dependency audits are from December 12.
 
 | Verification | Result |
 |---|---|
 | Backend test files | 6 |
 | Backend tests | 33 passed |
 | Frontend test files | 24 |
-| Frontend tests | 522 passed |
-| Total automated tests | 555 passed |
+| Frontend tests | 529 passed |
+| Total automated tests | 562 passed |
 | Backend test configuration | DEBUG=false |
 | TypeScript application compilation | Passed |
 | TypeScript test compilation | Passed |
@@ -472,42 +472,42 @@ and the completed frontend verification phase.
 
 ## Step 23 — Full-Stack Integration Testing
 
-Status: Pending.
+Status: In progress. Admin controls now disappear on an admin 403 without reload.
 
 ### Authentication
 
-- [ ] Registration with valid credentials
+- [x] Registration with valid credentials
 - [ ] Registration with invalid credentials
-- [ ] Duplicate email registration
-- [ ] Successful login
+- [x] Duplicate email registration
+- [x] Successful login
 - [ ] Invalid credential handling
 - [ ] Inactive account login rejection
 - [ ] Logout and session revocation
-- [ ] Session restoration after page reload
-- [ ] Automatic access token refresh
+- [x] Session restoration after page reload
+- [x] Automatic access token refresh
 - [ ] Expired or invalid session handling
-- [ ] Concurrent protected API requests
+- [x] Concurrent protected API requests
 - [ ] Cross-tab login and logout coordination
 - [ ] Login, logout and refresh race conditions
 
 ### Authorization
 
-- [ ] Guest access to protected routes is denied
-- [ ] Authenticated users can access their dashboard
-- [ ] Authenticated users can access their profile
-- [ ] Regular users cannot access administration routes
-- [ ] Regular users cannot access admin API endpoints
-- [ ] Administrators can access statistics
-- [ ] Administrators can access user listings
-- [ ] Direct URL navigation respects authorization rules
-- [ ] User role names are handled consistently
-- [ ] Role revocation takes effect on protected API requests
+- [x] Guest access to protected routes is denied
+- [x] Authenticated users can access their dashboard
+- [x] Authenticated users can access their profile
+- [x] Regular users cannot access administration routes
+- [x] Regular users cannot access admin API endpoints
+- [x] Administrators can access statistics
+- [x] Administrators can access user listings
+- [x] Direct URL navigation respects authorization rules
+- [x] User role names are handled consistently
+- [x] Role revocation takes effect on protected API requests
 
 ### Application UI
 
 - [ ] Desktop and mobile navigation
 - [ ] Dashboard and profile rendering
-- [ ] Admin statistics rendering
+- [x] Admin statistics rendering
 - [ ] User pagination
 - [ ] Page-local search and filtering
 - [ ] Loading and empty states
@@ -520,7 +520,7 @@ Status: Pending.
 
 - [ ] Verify frontend and backend API compatibility
 - [ ] Verify browser cookie behavior
-- [ ] Verify real browser cross-tab locking
+- [x] Verify real browser cross-tab locking
 - [ ] Verify application behavior after API interruption
 - [ ] Record integration acceptance results
 - [ ] Resolve release-blocking integration defects
@@ -654,7 +654,7 @@ to resolve a release-blocking security or correctness issue.
 
 ## Current Development Checkpoint
 
-Date: December 12, 2026.
+Date: December 13, 2026.
 
 Completed:
 
@@ -669,11 +669,7 @@ Completed:
 
 Current task:
 
-- Synchronize project documentation.
-
-Next development task:
-
-- Step 23 — Full-stack integration testing.
+- Continue Step 23 with API interruption, failed logout and recovery.
 
 Target:
 

@@ -1046,8 +1046,7 @@ frontend/src/app/shared/layouts/app-layout/app-layout.spec.ts
 Backend regression tests independently verify
 server-side session revocation.
 
-Real browser reload behavior after failed logout
-remains subject to integration testing.
+Section 28 records the failed logout and reload results.
 
 ## 22. Role-Based Navigation Verification
 
@@ -1205,7 +1204,7 @@ review before the v1.0.0 release.
 
 ## 26. Step 23 — Full-Stack Integration Environment
 
-529 Angular tests passed in 24 files on December 13. The 33 backend passes are from December 12. Browser checks are separate.
+538 Angular tests passed in 24 files on December 13. The 33 backend passes are from December 12. Browser checks are separate.
 
 December 13 browser checks used Chromium 158, PostgreSQL 17.12 and Redis 6.2.14 with disposable accounts.
 
@@ -1263,7 +1262,7 @@ session consistency and overlapping authorization denials.
 - An idle tab can retain stale content until denial or reload.
 - Redis 7 Docker Compose integration remains to be verified.
 - Production HTTPS verification remains pending.
-- Failed logout and session recovery testing remain pending.
+- SES-09 passed after the pending logout correction. See section 28 for limits.
 - Final security verification remains pending.
 
 
@@ -1324,7 +1323,7 @@ screenshots, logs and recorded test evidence.
 | REG-05 | Duplicate registration | Contextual error | Passed |
 | REG-06 | Repeated submission | Duplicate request prevented | Pending |
 | REG-07 | Registration success | Success state and login navigation | Pending |
-| REG-08 | Backend unavailable | Contextual error and usable form | Pending |
+| REG-08 | Backend unavailable | Contextual error and usable form | Passed |
 
 ### 27.2 Login
 
@@ -1338,7 +1337,7 @@ screenshots, logs and recorded test evidence.
 | AUTH-06 | Duplicate submission | Duplicate request prevented | Pending |
 | AUTH-07 | Safe return URL | Approved destination used | Pending |
 | AUTH-08 | Unsafe return URL | Dashboard fallback | Pending |
-| AUTH-09 | Backend unavailable | Contextual authentication error | Pending |
+| AUTH-09 | Backend unavailable | Contextual authentication error | Passed |
 | AUTH-10 | Rate limit exceeded | Correct error presentation | Pending |
 
 ## 28. Session Lifecycle Acceptance Tests
@@ -1350,22 +1349,45 @@ screenshots, logs and recorded test evidence.
 | SES-03 | Expired access token | Eligible request refreshes successfully | Passed |
 | SES-04 | Expired refresh session | Authentication rejected | Pending |
 | SES-05 | Revoked session | Protected requests rejected | Pending |
-| SES-06 | Successful logout | Local state cleared and session revoked | Pending |
+| SES-06 | Successful logout | Local state cleared and session revoked | Passed |
 | SES-07 | Reload after successful logout | Session remains unauthenticated | Passed |
-| SES-08 | Failed logout | Warning displayed and local state cleared | Pending |
-| SES-09 | Reload after failed logout | Actual recovery behavior recorded | Pending |
-| SES-10 | Backend interruption | Controlled error handling | Pending |
-| SES-11 | Backend recovery | Expected session behavior restored | Pending |
+| SES-08 | Failed logout | Warning displayed and local state cleared | Passed |
+| SES-09 | Reload after failed logout | Stay signed out until explicit sign-in | Passed |
+| SES-10 | Backend interruption | Controlled error handling | Passed |
+| SES-11 | Backend recovery | Expected session behavior restored | Passed |
 | SES-12 | Account switching | Current identity remains consistent | Pending |
 
-For failed logout, server-side session revocation
-may remain unconfirmed.
+### December 13 outage results
 
-A retained valid refresh cookie may allow session
-restoration after application reload.
+Chromium 158, commit 68715da, DEBUG=false, PostgreSQL 17.12 and Redis
+6.2.14. Only FastAPI was stopped and restarted. Registration, login
+and statistics displayed connection errors and worked on manual retry.
 
-This behavior must be documented and reviewed
-during integration acceptance.
+Before the correction, SES-09 reproduced twice. Stop FastAPI while signed in, sign out, restart
+FastAPI and reload /login. The warning appeared and the admin page closed.
+The refresh cookie survived. Reload sent a successful refresh, rotated
+the cookie and reopened the authenticated dashboard without credentials.
+This can expose the prior account on a shared device.
+
+With FastAPI available, sign-out returned 200, removed the cookie and
+the previous access token received 401 on /auth/me. Reload stayed signed
+out. A separate invalid refresh cookie was rejected with 401 and cleared.
+Natural refresh expiry and an interrupted in-flight refresh remain untested.
+
+### SES-09 retest after the pending logout correction
+
+With the same setup, stopping FastAPI and signing out cleared both tabs.
+Reloading offline and again after restart sent only logout requests,
+never refresh. The second reload confirmed logout and cleared the cookie.
+Independent runs verified the five-second retry, a simulated online event
+and explicit login after confirmation. A later event and timer did not
+close the new session. With a simulated rejected revision write and the
+API available, sign-out still removed the cookie.
+
+Nine new Angular regression cases passed. Both TypeScript checks and
+the production build passed. Browser scenarios are separate from the
+538 Angular tests. Simultaneous loss of storage and API connectivity
+remains a limitation. See authentication.md section 23.3.
 
 ## 29. Authentication Concurrency Acceptance
 
@@ -1505,7 +1527,7 @@ current role state where applicable.
 | ADM-03 | Statistics request pending | Loading state displayed | Pending |
 | ADM-04 | Statistics request fails | Contextual error | Pending |
 | ADM-05 | ADMIN role removed | Subsequent API request denied | Passed |
-| ADM-06 | Backend unavailable | Controlled error handling | Pending |
+| ADM-06 | Backend unavailable | Controlled error handling | Passed |
 | ADM-07 | Statistics accuracy | Values match test database | Passed |
 
 ### 33.2 Administration User Listing
@@ -2121,8 +2143,8 @@ planned application scope is complete and verified.
 | Backend development tests | 33 passed |
 | Frontend feature implementation | Completed |
 | Frontend automated verification | Completed through PR #15 |
-| Frontend development tests | 529 passed |
-| Total passing automated tests | 562 |
+| Frontend development tests | 538 passed |
+| Total passing automated tests | 571 |
 | Application TypeScript compilation | Passed |
 | Test TypeScript compilation | Passed |
 | Angular production build | Passed |
@@ -2181,12 +2203,12 @@ Completed development work:
 Current reported verification baseline:
 
 - 33 passing backend tests.
-- 529 passing frontend tests.
-- 562 passing automated tests in total.
+- 538 passing frontend tests.
+- 571 tests across the two recorded runs.
 
 Current activity:
 
-- Continue Step 23 with API interruption, failed logout and recovery.
+- Continue Step 23 with remaining session races, responsive layouts and error pages.
 
 Subsequent release phases:
 

@@ -8,10 +8,13 @@ from app.services.session_service import (
     refresh_user_session,
 )
 
+CSRF_HEADERS = {"Origin": "http://localhost:4200", "X-CSRF-Intent": "1"}
+
 
 def create_session(db_session, client):
     response = client.post(
         "/api/v1/auth/register",
+        headers=CSRF_HEADERS,
         json={
             "email": "security@example.com",
             "password": "SecureTestPassword2026!",

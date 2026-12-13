@@ -5,7 +5,7 @@ from sqlalchemy.orm import Session
 
 from typing import Annotated
 
-from fastapi import Cookie, Header, Response
+from fastapi import Cookie, Response
 from fastapi.responses import JSONResponse
 from app.api.dependencies import get_current_user
 from app.api.csrf import require_csrf
@@ -51,7 +51,7 @@ router = APIRouter(
     "/register",
     response_model=UserResponse,
     status_code=status.HTTP_201_CREATED,
-    dependencies=[Depends(registration_rate_limit)],
+    dependencies=[Depends(require_csrf), Depends(registration_rate_limit)],
 )
 def register(
     data: UserRegister,
@@ -74,38 +74,10 @@ def register(
 
 
 
-#### delete this funcation replaced by crsf_required
-# def require_cookie_request(
-#     x_csrf_intent: Annotated[
-#         str | None,
-#         Header(alias="X-CSRF-Intent"),
-#     ] = None,
-#     origin: Annotated[
-#         str | None,
-#         Header(),
-#     ] = None,
-# ):
-#     if x_csrf_intent != "1":
-#         raise HTTPException(
-#             status_code=403,
-#             detail="Missing CSRF request header",
-#         )
-
-#     # Only allow these browser origins for local practice.
-#     if origin is not None and origin not in {
-#         "http://localhost:4200",
-#         "http://localhost:8000",
-#     }:
-#         raise HTTPException(
-#             status_code=403,
-#             detail="Disallowed origin",
-#         )
-
-
 @router.post(
     "/login",
     response_model=TokenResponse,
-    dependencies=[Depends(login_rate_limit)],
+    dependencies=[Depends(require_csrf), Depends(login_rate_limit)],
 )
 def login(
     data: LoginRequest,

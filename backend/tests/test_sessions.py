@@ -14,6 +14,7 @@ CSRF_HEADERS = {
 def create_account(client):
     response = client.post(
         f"{BASE}/register",
+        headers=CSRF_HEADERS,
         json={
             "email": "session@example.com",
             "password": "SecureTestPassword2026!",
@@ -25,6 +26,7 @@ def create_account(client):
 def do_login(client):
     return client.post(
         f"{BASE}/login",
+        headers=CSRF_HEADERS,
         json={
             "email": "session@example.com",
             "password": "SecureTestPassword2026!",
@@ -59,6 +61,7 @@ def test_login_wrong_password(client):
 
     response = client.post(
         f"{BASE}/login",
+        headers=CSRF_HEADERS,
         json={
             "email": "session@example.com",
             "password": "wrong-password",
@@ -71,6 +74,7 @@ def test_login_wrong_password(client):
 def test_login_unknown_user(client):
     response = client.post(
         f"{BASE}/login",
+        headers=CSRF_HEADERS,
         json={
             "email": "missing@example.com",
             "password": "SomePassword2026!",

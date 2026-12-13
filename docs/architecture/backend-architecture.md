@@ -267,8 +267,8 @@ the versioned prefix:
 
 | Method | Path | Access | Success response |
 |---|---|---|---|
-| POST | /auth/register | Public, rate-limited | 201 UserResponse |
-| POST | /auth/login | Public, rate-limited | 200 TokenResponse + refresh cookie |
+| POST | /auth/register | Public, rate-limited, CSRF validation | 201 UserResponse |
+| POST | /auth/login | Public, rate-limited, CSRF validation | 200 TokenResponse + refresh cookie |
 | POST | /auth/refresh | Valid refresh cookie and CSRF validation | 200 TokenResponse + rotated cookie |
 | POST | /auth/logout | CSRF validation; refresh cookie when present | 200 LogoutResponse |
 | GET | /auth/me | Valid Bearer authentication | 200 UserResponse |
@@ -820,7 +820,7 @@ environment configuration.
 
 ### 11.3 CSRF Protection
 
-The refresh and logout endpoints enforce CSRF
+Registration, login, refresh and logout enforce CSRF
 validation through `require_csrf`.
 
 Location:

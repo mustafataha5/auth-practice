@@ -5,6 +5,8 @@ from app.models.user import User
 from app.models.role import Role
 from app.models.user_role import UserRole
 
+CSRF_HEADERS = {"Origin": "http://localhost:4200", "X-CSRF-Intent": "1"}
+
 
 BASE = "/api/v1"
 
@@ -14,6 +16,7 @@ def register_and_login(client, email="rbac@example.com"):
 
     registration = client.post(
         f"{BASE}/auth/register",
+        headers=CSRF_HEADERS,
         json={
             "email": email,
             "password": password,
@@ -23,6 +26,7 @@ def register_and_login(client, email="rbac@example.com"):
 
     login = client.post(
         f"{BASE}/auth/login",
+        headers=CSRF_HEADERS,
         json={
             "email": email,
             "password": password,

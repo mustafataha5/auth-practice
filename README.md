@@ -33,14 +33,14 @@ The project aims to establish a reusable, maintainable authentication foundation
 
 ## 📊 Verification Status
 
-541 Angular tests passed in 24 files on December 13. All 33 backend tests passed again on December 13. Browser checks are separate.
+541 Angular tests passed in 24 files on December 13. All 46 backend tests passed on December 13. Browser checks are separate.
 
 | Verification | Result |
 |---|---|
-| Backend automated tests | 33 passed |
+| Backend automated tests | 46 passed |
 | Frontend automated tests | 541 passed |
-| Total automated tests | 574 recorded |
-| Backend test files | 6 |
+| Total automated tests | 587 recorded |
+| Backend test files | 7 |
 | Frontend test files | 24 |
 | Backend test configuration | DEBUG=false |
 | TypeScript application compilation | Passed |
@@ -232,7 +232,7 @@ auth-practice/
 ### Backend Request Security
 
 - Request schema validation.
-- CSRF intent header.
+- All four authentication POSTs require X-CSRF-Intent: 1 and a trusted Origin or Referer.
 - Trusted-origin validation.
 - CORS configuration.
 - Redis-backed rate limiting.
@@ -406,8 +406,8 @@ API base path: `/api/v1`
 
 | Method | Endpoint | Required access |
 |---|---|---|
-| POST | /auth/register | Public |
-| POST | /auth/login | Public |
+| POST | /auth/register | Public + CSRF checks |
+| POST | /auth/login | Public + CSRF checks |
 | POST | /auth/refresh | Refresh cookie + CSRF checks |
 | POST | /auth/logout | Refresh cookie + CSRF checks |
 | GET | /auth/me | Bearer access token |
@@ -532,25 +532,27 @@ documentation for detailed schema information.
 
 ## 🧪 Backend Testing
 
-Latest reported results: December 12, 2026.
+Latest reported results: December 13, 2026.
 
-**33 passed in 4.04 seconds with DEBUG=false.**
+**46 passed in 5.29 seconds with DEBUG=false.**
 
 | Test suite | Passed |
 |---|---:|
+| Login and registration CSRF | 13 |
 | Login rejection | 3 |
 | Rate limiting | 1 |
 | Role-based authorization | 7 |
 | Refresh security | 3 |
 | Registration | 7 |
 | Session management | 12 |
-| **Total** | **33** |
+| **Total** | **46** |
 
 ### Backend Test Files
 
 ```text
 backend/tests/
 ├── conftest.py
+├── test_auth_csrf.py
 ├── test_login_rejection.py
 ├── test_rate_limit.py
 ├── test_rbac.py
@@ -698,11 +700,11 @@ Reported on December 13, 2026.
 
 | Bundle | Raw size | Estimated transfer size |
 |---|---:|---:|
-| Main JavaScript | 310.98 kB | 83.89 kB |
+| Main JavaScript | 311.08 kB | 83.90 kB |
 | Styles | 26.83 kB | 5.05 kB |
-| **Initial total** | **337.81 kB** | **88.94 kB** |
+| **Initial total** | **337.91 kB** | **88.95 kB** |
 
-Build generation completed in 4.481 seconds.
+Build generation completed in 3.638 seconds.
 
 ### Lazy-Loaded Feature Bundles
 

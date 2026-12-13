@@ -95,6 +95,7 @@ describe('AuthService', () => {
       );
 
       expect(request.request.method).toBe('POST');
+      expect(request.request.headers.get('X-CSRF-Intent')).toBe('1');
       expect(request.request.body).toEqual(
         mockRegistration,
       );
@@ -149,6 +150,7 @@ describe('AuthService', () => {
       );
 
       expect(request.request.method).toBe('POST');
+      expect(request.request.headers.get('X-CSRF-Intent')).toBe('1');
       expect(request.request.body).toEqual(
         mockCredentials,
       );

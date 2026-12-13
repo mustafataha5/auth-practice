@@ -1336,7 +1336,7 @@ Implementation:
 backend/app/api/csrf.py
 ```
 
-The refresh and logout endpoints require CSRF validation.
+Registration, login, refresh and logout require CSRF validation.
 
 ### 25.1 Required Header
 
@@ -1357,17 +1357,8 @@ Requests failing the CSRF requirements receive HTTP 403.
 
 ### 25.3 Current CSRF Scope
 
-Explicit CSRF validation is applied to:
-
-- POST /api/v1/auth/refresh
-- POST /api/v1/auth/logout
-
-Login and registration use request validation
-and rate limiting.
-
-The current CSRF scope must be reviewed during
-final security verification, including login CSRF
-and any future cookie-authenticated write operations.
+All four authentication POST routes use require_csrf.
+Login and registration also enforce rate limits.
 
 SameSite cookie configuration supplements explicit
 CSRF validation.
@@ -1857,7 +1848,7 @@ See the consolidated verification plan in
 - [x] Refresh token reuse detection.
 - [x] Row-level session locking.
 - [x] Session revocation.
-- [x] CSRF checks on refresh and logout.
+- [x] CSRF checks on all four authentication POST routes.
 - [x] Credentialed CORS configuration.
 - [x] Redis-backed login rate limiting.
 - [x] Redis-backed registration rate limiting.

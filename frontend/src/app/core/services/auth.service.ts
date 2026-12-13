@@ -23,12 +23,14 @@ export class AuthService {
   private readonly http = inject(HttpClient);
   private readonly apiUrl = environment.apiUrl;
 
+  private readonly csrfHeaders = { 'X-CSRF-Intent': '1' };
   private readonly requestTimeout = 10_000;
 
   register(data: UserRegister): Observable<UserResponse> {
     return this.http.post<UserResponse>(
       `${this.apiUrl}/auth/register`,
-      data
+      data,
+      { headers: this.csrfHeaders },
     );
   }
 
@@ -37,6 +39,7 @@ export class AuthService {
       `${this.apiUrl}/auth/login`,
       data,
       {
+        headers: this.csrfHeaders,
         withCredentials: true,
       }
     );
@@ -48,9 +51,7 @@ export class AuthService {
       null,
       {
         withCredentials: true,
-        headers: {
-          'X-CSRF-Intent': '1',
-        },
+        headers: this.csrfHeaders,
         timeout: this.requestTimeout,
       },
     );
@@ -63,9 +64,7 @@ export class AuthService {
       {
         timeout: this.requestTimeout,
         withCredentials: true,
-        headers: {
-          'X-CSRF-Intent': '1',
-        },
+        headers: this.csrfHeaders,
       }
     );
   }

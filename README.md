@@ -9,6 +9,8 @@ The project aims to establish a reusable, maintainable authentication foundation
 
 > **Project status** — Step 23 is in progress. Final security review, deployment and release remain pending.
 >
+> **Logout recovery** — A pending sign-out blocks automatic restoration and retries logout when the API recovers. This requires shared browser storage and Web Locks. See section 28 of [Security testing](docs/security/security-testing.md).
+>
 > **Backend API version:** 0.1.0
 >
 > **Last updated:** December 13, 2026
@@ -31,13 +33,13 @@ The project aims to establish a reusable, maintainable authentication foundation
 
 ## 📊 Verification Status
 
-529 Angular tests passed in 24 files on December 13. The 33 backend passes are from December 12. Browser checks are separate.
+538 Angular tests passed in 24 files on December 13. The 33 backend passes are from December 12. Browser checks are separate.
 
 | Verification | Result |
 |---|---|
 | Backend automated tests | 33 passed |
-| Frontend automated tests | 529 passed |
-| Total automated tests | 562 passed |
+| Frontend automated tests | 538 passed |
+| Total automated tests | 571 recorded |
 | Backend test files | 6 |
 | Frontend test files | 24 |
 | Backend test configuration | DEBUG=false |

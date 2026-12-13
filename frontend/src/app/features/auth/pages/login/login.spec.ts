@@ -64,6 +64,7 @@ describe('Login', () => {
         {
           provide: AuthFacade,
           useValue: {
+            pendingLogout: signal(null),
             isBusy,
             isLoading,
             isAuthenticated,

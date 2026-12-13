@@ -1,6 +1,11 @@
-import { inject, Injectable } from '@angular/core';
+import { computed, effect, inject, Injectable } from '@angular/core';
 
 import {
+  EMPTY,
+  exhaustMap,
+  fromEvent,
+  merge,
+  timer,
   Observable,
   ReplaySubject,
   catchError,
@@ -52,6 +57,44 @@ export class AuthFacade {
   readonly isInitialized = this.authStore.isInitialized;
   readonly isBusy = this.lifecycle.busy;
 
+  readonly pendingLogout = computed(() => this.authTabService.pendingLogout);
+
+  constructor() {
+    effect(onCleanup => {
+      const intent = this.pendingLogout();
+      if (!intent || typeof window === 'undefined') return;
+
+      // A server restart does not necessarily trigger a browser online event.
+      const retry = merge(
+        timer(5_000), timer(30_000), timer(120_000),
+        fromEvent(window, 'online'),
+      ).pipe(
+        exhaustMap(() => {
+          if (this.lifecycle.busy()) return EMPTY;
+          return this.authTabService.runExclusive(() =>
+            this.confirmLogout(intent)
+          ).pipe(catchError(() => EMPTY));
+        }),
+      ).subscribe();
+      onCleanup(() => retry.unsubscribe());
+    });
+  }
+
+  // Always called under the same Web Lock as login and refresh.
+  private confirmLogout(intent: string): Observable<void> {
+    if (this.pendingLogout() !== intent) return of(undefined);
+
+    return this.authService.logout().pipe(
+      tap(() => {
+        this.authTabService.assertCurrentSession();
+        if (this.pendingLogout() === intent) {
+          this.authTabService.publishSessionChange();
+        }
+      }),
+      map(() => undefined),
+    );
+  }
+
   // Registration
   register(data: UserRegister): Observable<UserResponse> {
     return this.authService.register(data);
@@ -74,9 +117,15 @@ export class AuthFacade {
           this.authTabService.runExclusive(() => {
             this.assertSession(generation);
 
-            this.authTabService.publishSessionChange();
+            const intent = this.pendingLogout();
+            const ready = intent ? this.confirmLogout(intent) : of(undefined);
 
-            return this.authService.login(data).pipe(
+            return ready.pipe(
+              switchMap(() => {
+                this.assertSession(generation);
+                this.authTabService.publishSessionChange();
+                return this.authService.login(data);
+              }),
               switchMap(response => {
                 this.assertSession(generation);
 
@@ -110,14 +159,22 @@ export class AuthFacade {
       this.authStore.clearSession();
       this.authStore.setStatus('loading');
 
+      // Mark the intent before waiting for in-flight refresh or a browser lock.
+      // A rejected storage write must not prevent the server logout attempt.
+      try {
+        this.authTabService.publishSessionChange(true);
+      } catch {
+        // No durable retry is possible if storage refused the revision.
+      }
+      const intent = this.pendingLogout();
+
       return this.tokenRefreshService.waitForRefresh().pipe(
         switchMap(() =>
           this.authTabService.runExclusive(() => {
             this.assertSession(generation);
-
-            this.authTabService.publishSessionChange();
-
-            return this.authService.logout();
+            return intent
+              ? this.confirmLogout(intent)
+              : this.authService.logout().pipe(map(() => undefined));
           }),
         ),
 
@@ -138,8 +195,6 @@ export class AuthFacade {
   }
 
   // Restore session during application startup
-
-  // Restore session during application startup
   initialize(): Observable<void> {
     return defer(() => {
       // Share an initialization operation that is already running.
@@ -156,6 +211,14 @@ export class AuthFacade {
 
       this.initializationRequest$ = this.lifecycle
         .runExclusive(() => {
+          const intent = this.pendingLogout();
+          if (intent) {
+            this.authStore.clearSession();
+            return this.authTabService.runExclusive(() =>
+              this.confirmLogout(intent)
+            ).pipe(catchError(() => of(undefined)));
+          }
+
           return defer(() =>
             this.tokenRefreshService.refreshAccessToken(true),
           ).pipe(

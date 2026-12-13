@@ -60,6 +60,10 @@ export class TokenRefreshService {
             throw new Error('Stale refresh operation');
           }
 
+          if (this.authTabService.pendingLogout) {
+            throw new Error('Logout awaiting confirmation');
+          }
+
           return this.authService.refresh();
         })
         .pipe(

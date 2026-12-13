@@ -3,6 +3,7 @@ import {
   Component,
   DestroyRef,
   computed,
+  linkedSignal,
   inject,
   signal,
 } from '@angular/core';
@@ -52,7 +53,7 @@ import { Icon } from '../../../../shared/components/icon/icon';
 export class Login {
   // Dependencies
   private readonly fb = inject(FormBuilder);
-  private readonly authFacade = inject(AuthFacade);
+  protected readonly authFacade = inject(AuthFacade);
   private readonly router = inject(Router);
   private readonly route = inject(ActivatedRoute);
   private readonly destroyRef = inject(DestroyRef);
@@ -69,10 +70,12 @@ export class Login {
       this.authFacade.isBusy() ||
       this.authFacade.isLoading(),
   );
-  readonly logoutFailed = signal(
-  this.router.currentNavigation()?.extras.state?.['logoutFailed']
-    === true
-);
+  private readonly untrackedFailure = !this.authFacade.pendingLogout() &&
+    this.router.currentNavigation()?.extras.state?.['logoutFailed'] === true;
+
+  readonly logoutFailed = linkedSignal(() =>
+    !!this.authFacade.pendingLogout() || this.untrackedFailure
+  );
   // Reactive form
   readonly loginForm = this.fb.nonNullable.group({
     email: [

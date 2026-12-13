@@ -18,15 +18,15 @@ Last updated: December 13, 2026.
 
 ### Latest Verification Baseline
 
-529 Angular tests passed in 24 files on December 13. The 33 backend passes are from December 12. Browser checks are separate. Bundle sizes and dependency audits are from December 12.
+538 Angular tests passed in 24 files on December 13. The 33 backend passes are from December 12. Browser checks are separate. Bundle sizes and dependency audits are from December 12.
 
 | Verification | Result |
 |---|---|
 | Backend test files | 6 |
 | Backend tests | 33 passed |
 | Frontend test files | 24 |
-| Frontend tests | 529 passed |
-| Total automated tests | 562 passed |
+| Frontend tests | 538 passed |
+| Total automated tests | 571 recorded |
 | Backend test configuration | DEBUG=false |
 | TypeScript application compilation | Passed |
 | TypeScript test compilation | Passed |
@@ -482,7 +482,7 @@ Status: In progress. Admin controls now disappear on an admin 403 without reload
 - [x] Successful login
 - [ ] Invalid credential handling
 - [ ] Inactive account login rejection
-- [ ] Logout and session revocation
+- [x] Logout and session revocation
 - [x] Session restoration after page reload
 - [x] Automatic access token refresh
 - [ ] Expired or invalid session handling
@@ -514,14 +514,14 @@ Status: In progress. Admin controls now disappear on an admin 403 without reload
 - [ ] API error handling
 - [ ] All supported dynamic error pages
 - [ ] Unknown route handling
-- [ ] Logout failure notification
+- [x] Logout failure notification
 
 ### Integration Acceptance
 
 - [ ] Verify frontend and backend API compatibility
 - [ ] Verify browser cookie behavior
 - [x] Verify real browser cross-tab locking
-- [ ] Verify application behavior after API interruption
+- [x] Verify application behavior after API interruption
 - [ ] Record integration acceptance results
 - [ ] Resolve release-blocking integration defects
 
@@ -669,7 +669,8 @@ Completed:
 
 Current task:
 
-- Continue Step 23 with API interruption, failed logout and recovery.
+- [x] Prevent automatic session restoration after an unconfirmed logout and repeat SES-09.
+- [ ] Continue Step 23 with remaining session races, responsive layouts and error pages.
 
 Target:
 

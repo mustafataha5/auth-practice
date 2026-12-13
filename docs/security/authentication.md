@@ -1,7 +1,7 @@
 
 # Authentication and Session Lifecycle
 
-**Last updated:** December 12, 2026
+**Last updated:** December 13, 2026
 
 **API version:** 0.1.0
 
@@ -1269,11 +1269,22 @@ Server-side session revocation may remain unconfirmed.
 A failed server-side logout can leave an existing
 refresh session or browser refresh cookie usable.
 
-Reloading the application may restore such a session
-if the backend session remains valid.
+Before waiting on refresh or a Web Lock, the client marks its shared
+revision with a logout prefix and a fresh random identifier. It stores
+no credentials. Startup retries logout instead of restoring the session.
+Refresh checks the marker under the session lock. Login first confirms
+any outstanding logout under the same lock.
 
-Actual recovery behavior must be verified during
-full-stack integration testing.
+The client schedules retries after 5, 30 and 120 seconds and on browser
+online events. Busy operations can skip retries. Reload also retries.
+A retry checks the original revision after taking the lock so it cannot
+act on a replacement session. The logout HTTP timeout is ten seconds.
+
+The marker is a browser safeguard. Server revocation requires API access.
+If a revision write fails, the client still attempts immediate server
+logout. If both fail, or storage is cleared independently of cookies,
+the marker cannot prevent restoration. On a shared browser, clear site
+cookies and data before leaving if confirmation is unavailable.
 
 ### 23.4 Logout Scope
 
@@ -1798,11 +1809,11 @@ publishing v1.0.0.
 - [ ] Verify logout during active refresh.
 - [ ] Verify simultaneous authentication operations.
 - [ ] Verify real multi-tab session coordination.
-- [ ] Verify cross-tab logout synchronization.
+- [x] Verify cross-tab logout synchronization.
 - [ ] Verify unsupported browser locking behavior.
 - [ ] Verify network interruption handling.
-- [ ] Verify logout failure warnings.
-- [ ] Verify reload behavior after failed logout.
+- [x] Verify logout failure warnings.
+- [x] Verify reload behavior after failed logout.
 - [ ] Verify access tokens are absent from persistent storage.
 - [ ] Verify sensitive data is absent from browser logs.
 

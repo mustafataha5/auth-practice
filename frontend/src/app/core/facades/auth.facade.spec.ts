@@ -1,10 +1,12 @@
 
+import { signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { vi } from 'vitest';
 
 import {
   Observable,
   Subject,
+  switchMap,
   defer,
   of,
   throwError,
@@ -91,10 +93,14 @@ describe('AuthFacade', () => {
     >(),
   };
 
+  const pending = signal<string | null>(null);
   const authTabMock = {
     assertCurrentSession: vi.fn(),
 
-    publishSessionChange: vi.fn(),
+    get pendingLogout() { return pending(); },
+    publishSessionChange: vi.fn((loggingOut = false) => {
+      pending.set(loggingOut ? 'logout:test' : null);
+    }),
 
     runExclusive: vi.fn(
       <T>(operation: () => Observable<T>): Observable<T> =>
@@ -104,6 +110,7 @@ describe('AuthFacade', () => {
 
   beforeEach(() => {
     vi.resetAllMocks();
+    pending.set(null);
 
     authServiceMock.register.mockReturnValue(
       of(mockUser),
@@ -606,6 +613,80 @@ describe('AuthFacade', () => {
 
       expect(store.accessToken()).toBe('newer-access-token');
       expect(facade.isAuthenticated()).toBe(true);
+    });
+  });
+
+  describe('Pending logout', () => {
+    it('still requests server logout when the storage write fails', () => {
+      establishSession();
+      authTabMock.publishSessionChange.mockImplementationOnce(() => {
+        throw new DOMException('Storage full', 'QuotaExceededError');
+      });
+      facade.logout().subscribe();
+      expect(authServiceMock.logout).toHaveBeenCalledTimes(1);
+      expectAnonymousSession();
+    });
+
+    it('retains the intent after a failed logout', () => {
+      establishSession();
+      authServiceMock.logout.mockReturnValue(throwError(() => new Error('offline')));
+      facade.logout().subscribe({ error: vi.fn() });
+      expectAnonymousSession();
+      expect(pending()).toBe('logout:test');
+    });
+
+    it('retries logout instead of restoring the session at startup', () => {
+      pending.set('logout:old');
+      facade.initialize().subscribe();
+      expect(authServiceMock.logout).toHaveBeenCalledTimes(1);
+      expect(tokenRefreshMock.refreshAccessToken).not.toHaveBeenCalled();
+      expect(pending()).toBeNull();
+      expectAnonymousSession();
+    });
+
+    it('stays anonymous if the API is still unavailable on reload', () => {
+      pending.set('logout:old');
+      authServiceMock.logout.mockReturnValue(throwError(() => new Error('offline')));
+      facade.initialize().subscribe();
+      expect(tokenRefreshMock.refreshAccessToken).not.toHaveBeenCalled();
+      expect(pending()).toBe('logout:old');
+      expectAnonymousSession();
+    });
+
+    it('does not replace an unconfirmed cookie with a login', () => {
+      pending.set('logout:old');
+      authServiceMock.logout.mockReturnValue(throwError(() => new Error('offline')));
+      facade.login(credentials).subscribe({ error: vi.fn() });
+      expect(authServiceMock.login).not.toHaveBeenCalled();
+      expect(pending()).toBe('logout:old');
+    });
+
+    it('waits for confirmation before sending credentials', () => {
+      pending.set('logout:old');
+      const confirmation = new Subject<LogoutResponse>();
+      authServiceMock.logout.mockReturnValue(confirmation);
+      facade.login(credentials).subscribe();
+      expect(authServiceMock.login).not.toHaveBeenCalled();
+      confirmation.next({});
+      confirmation.complete();
+      expect(pending()).toBeNull();
+      expect(facade.isAuthenticated()).toBe(true);
+    });
+
+    it('does not log out a new session when a queued retry gets the lock', () => {
+      pending.set('logout:old');
+      const gate = new Subject<void>();
+      authTabMock.runExclusive.mockImplementationOnce(
+        operation => gate.pipe(switchMap(() => operation())),
+      );
+      facade.initialize().subscribe();
+      pending.set(null);
+      lifecycle.invalidate();
+      store.setSession('new', mockUser, ['user']);
+      gate.next();
+      gate.complete();
+      expect(authServiceMock.logout).not.toHaveBeenCalled();
+      expect(store.accessToken()).toBe('new');
     });
   });
 

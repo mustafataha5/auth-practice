@@ -43,6 +43,7 @@ describe('TokenRefreshService', () => {
   };
 
   const authTabMock = {
+    pendingLogout: null as string | null,
     assertCurrentSession: vi.fn(),
 
     runExclusive: vi.fn(
@@ -54,6 +55,7 @@ describe('TokenRefreshService', () => {
   beforeEach(() => {
     authServiceMock.refresh.mockReset();
 
+    authTabMock.pendingLogout = null;
     authTabMock.assertCurrentSession.mockReset();
 
     authTabMock.runExclusive.mockReset();
@@ -84,6 +86,14 @@ describe('TokenRefreshService', () => {
       mockUser,
       ['user'],
     );
+  });
+
+  it('blocks cookie refresh while waiting for logout confirmation', () => {
+    authTabMock.pendingLogout = 'logout:test';
+    const error = vi.fn();
+    service.refreshAccessToken().subscribe({ error });
+    expect(error).toHaveBeenCalledOnce();
+    expect(authServiceMock.refresh).not.toHaveBeenCalled();
   });
 
   describe('Service initialization', () => {

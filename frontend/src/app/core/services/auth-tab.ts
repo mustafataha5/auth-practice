@@ -2,6 +2,7 @@ import {
   Injectable,
   inject,
   DestroyRef,
+  signal,
 } from '@angular/core';
 
 import {
@@ -34,7 +35,12 @@ export class AuthTabService {
       ? new BroadcastChannel(this.channelName)
       : null;
 
-  private revision = this.readRevision();
+  private readonly revision = signal(this.readRevision());
+
+  get pendingLogout(): string | null {
+    const value = this.revision();
+    return value?.startsWith('logout:') ? value : null;
+  }
 
   constructor() {
     if (!this.isBrowser) {
@@ -107,13 +113,11 @@ export class AuthTabService {
     });
   }
 
-  publishSessionChange(): void {
-    this.revision = crypto.randomUUID();
-
-    localStorage.setItem(
-      this.revisionKey,
-      this.revision
-    );
+  publishSessionChange(loggingOut = false): void {
+    // One atomic write shares both the revision and logout intent.
+    const revision = (loggingOut ? 'logout:' : '') + crypto.randomUUID();
+    localStorage.setItem(this.revisionKey, revision);
+    this.revision.set(revision);
 
     this.channel?.postMessage({
       type: 'SESSION_CHANGED',
@@ -131,11 +135,11 @@ export class AuthTabService {
   private synchronizeSession(): boolean {
     const currentRevision = this.readRevision();
 
-    if (currentRevision === this.revision) {
+    if (currentRevision === this.revision()) {
       return false;
     }
 
-    this.revision = currentRevision;
+    this.revision.set(currentRevision);
 
     this.lifecycle.invalidate();
     this.store.clearSession();

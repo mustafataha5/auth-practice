@@ -94,9 +94,12 @@
           </p>
 
           <p class="mt-2 text-xs leading-relaxed text-amber-700">
-            If you are using a shared device, do not leave
-            it unattended. Sign in again and retry logout
-            when the service becomes available.
+            On a shared device, stay here until sign-out is confirmed.
+            @if (authFacade.pendingLogout()) {
+              Reconnect and reload this page to retry sign-out.
+            } @else {
+              Clear this site’s cookies and data before closing the browser.
+            }
           </p>
 
         </div>

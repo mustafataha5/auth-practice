@@ -61,6 +61,7 @@ export class AuthService {
       `${this.apiUrl}/auth/logout`,
       null,
       {
+        timeout: this.requestTimeout,
         withCredentials: true,
         headers: {
           'X-CSRF-Intent': '1',

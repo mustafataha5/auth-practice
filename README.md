@@ -33,13 +33,13 @@ The project aims to establish a reusable, maintainable authentication foundation
 
 ## 📊 Verification Status
 
-540 Angular tests passed in 24 files on December 13. The 33 backend passes are from December 12. Browser checks are separate.
+541 Angular tests passed in 24 files on December 13. The 33 backend passes are from December 12. Browser checks are separate.
 
 | Verification | Result |
 |---|---|
 | Backend automated tests | 33 passed |
-| Frontend automated tests | 540 passed |
-| Total automated tests | 573 recorded |
+| Frontend automated tests | 541 passed |
+| Total automated tests | 574 recorded |
 | Backend test files | 6 |
 | Frontend test files | 24 |
 | Backend test configuration | DEBUG=false |
@@ -607,13 +607,13 @@ December 12, 2026, and merged through PR #15.
 ### Latest Results
 
 - Test files: 24 passed.
-- Tests: 522 passed.
+- Tests: 541 passed.
 - Failed tests: 0.
-- Execution time: 14.49 seconds.
+- Execution time: 10.32 seconds.
 - TypeScript application compilation: Passed.
 - TypeScript test compilation: Passed.
 - Angular production build: Passed.
-- npm audit: 0 vulnerabilities reported.
+- December 12 npm audit: 0 vulnerabilities reported.
 
 ### Frontend Test Coverage
 
@@ -695,28 +695,28 @@ npm run build -- --configuration production
 
 ### Latest Production Build Results
 
-Reported on December 12, 2026.
+Reported on December 13, 2026.
 
 | Bundle | Raw size | Estimated transfer size |
 |---|---:|---:|
-| Main JavaScript | 303.69 kB | 82.07 kB |
-| Styles | 26.43 kB | 4.98 kB |
-| **Initial total** | **330.12 kB** | **87.05 kB** |
+| Main JavaScript | 310.98 kB | 83.89 kB |
+| Styles | 26.83 kB | 5.05 kB |
+| **Initial total** | **337.81 kB** | **88.94 kB** |
 
-Build generation completed in 6.801 seconds.
+Build generation completed in 4.481 seconds.
 
 ### Lazy-Loaded Feature Bundles
 
 | Feature | Raw size | Estimated transfer size |
 |---|---:|---:|
-| Application layout | 18.62 kB | 4.77 kB |
-| Registration | 13.02 kB | 3.77 kB |
-| Login | 10.51 kB | 3.47 kB |
-| Administration users | 6.26 kB | 2.12 kB |
-| Dashboard chunk 1 | 6.14 kB | 1.78 kB |
+| Application layout | 19.52 kB | 5.11 kB |
+| Registration | 13.02 kB | 3.78 kB |
+| Login | 10.83 kB | 3.54 kB |
+| Administration users | 6.72 kB | 2.21 kB |
+| Dashboard chunk 1 | 6.15 kB | 1.80 kB |
 | Dashboard chunk 2 | 4.16 kB | 1.46 kB |
 | Profile | 3.81 kB | 1.41 kB |
-| Dynamic error page | 3.75 kB | 1.32 kB |
+| Dynamic error page | 3.76 kB | 1.33 kB |
 
 Shared and supporting lazy chunks are omitted from
 the feature table.

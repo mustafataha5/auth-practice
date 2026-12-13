@@ -3,6 +3,8 @@ import {
   ChangeDetectionStrategy,
   Component,
   DestroyRef,
+  ElementRef,
+  afterRenderEffect,
   computed,
   effect,
   inject,
@@ -84,6 +86,18 @@ export class AppLayout {
   constructor() {
     this.updatePageTitle();
 
+    const host = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
+    let wasOpen = false;
+    afterRenderEffect(() => {
+      const open = this.sidebarOpen();
+      if (open === wasOpen) return;
+      wasOpen = open;
+      const selector = open
+        ? '#application-sidebar button[aria-label="Close navigation"]'
+        : '[aria-controls="application-sidebar"]';
+      if (!this.isDesktop()) host.querySelector<HTMLElement>(selector)?.focus();
+    });
+
     // Update title after successful navigation
     this.router.events
       .pipe(
@@ -141,6 +155,21 @@ export class AppLayout {
 
   closeSidebar(): void {
     this.sidebarOpen.set(false);
+  }
+
+  keepFocus(event: KeyboardEvent): void {
+    if (event.key !== 'Tab' || !this.sidebarOpen()) return;
+    const panel = event.currentTarget as HTMLElement;
+    const controls = Array.from(
+      panel.querySelectorAll<HTMLElement>('button:enabled, a[href]'),
+    ).filter(control => control.getClientRects().length > 0);
+    const first = controls[0];
+    const last = controls.at(-1);
+    if (!first || !last) return;
+    if (event.target === (event.shiftKey ? first : last)) {
+      event.preventDefault();
+      (event.shiftKey ? last : first).focus();
+    }
   }
 
   // Desktop sidebar

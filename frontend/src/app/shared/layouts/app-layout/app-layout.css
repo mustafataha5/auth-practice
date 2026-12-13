@@ -31,6 +31,8 @@
 
 /* Open mobile sidebar */
 .sidebar-container.sidebar-open {
+  /* Make the close button focusable before the slide animation starts. */
+  transition-property: width, transform;
   transform: translateX(0);
   visibility: visible;
 }

@@ -8,7 +8,8 @@
 
       <button
         type="button"
-        aria-label="Close navigation"
+        aria-hidden="true"
+        tabindex="-1"
         class="fixed inset-0 z-30 bg-slate-950/50"
         (click)="closeSidebar()"
       ></button>
@@ -18,6 +19,11 @@
     <!-- Responsive sidebar -->
     <div
       id="application-sidebar"
+      [attr.role]="sidebarOpen() ? 'dialog' : null"
+      [attr.aria-modal]="sidebarOpen() ? 'true' : null"
+      [attr.aria-label]="sidebarOpen() ? 'Navigation' : null"
+      [attr.inert]="!isDesktop() && !sidebarOpen() ? '' : null"
+      (keydown)="keepFocus($event)"
       class="sidebar-container"
       [class.sidebar-open]="sidebarOpen()"
       [class.sidebar-collapsed]="effectiveCollapsed()"
@@ -34,6 +40,7 @@
     <!-- Main application layout -->
     <div
       class="main-container"
+      [attr.inert]="sidebarOpen() ? '' : null"
       [class.sidebar-collapsed]="effectiveCollapsed()"
     >
 

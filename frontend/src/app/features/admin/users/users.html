@@ -116,7 +116,7 @@
 
           <table class="w-full text-left text-sm">
 
-            <thead class="border-b border-slate-200 text-slate-500">
+            <thead class="max-sm:sr-only border-b border-slate-200 text-slate-500">
 
               <tr>
                 <th scope="col" class="p-3">Email</th>
@@ -130,17 +130,20 @@
 
               @for (user of filteredUsers(); track user.id) {
 
-                <tr class="border-b border-slate-100">
+                <tr class="border-b border-slate-100 max-sm:block max-sm:py-3">
 
-                  <td class="break-all p-3 font-medium text-slate-900">
+                  <td class="break-all p-3 font-medium text-slate-900 max-sm:block max-sm:p-1">
+                    <span aria-hidden="true" class="block text-xs text-slate-500 sm:hidden">Email</span>
                     {{ user.email }}
                   </td>
 
-                  <td class="break-all p-3 font-mono text-xs text-slate-600">
+                  <td class="break-all p-3 font-mono text-xs text-slate-600 max-sm:block max-sm:p-1">
+                    <span aria-hidden="true" class="block font-sans text-slate-500 sm:hidden">Account ID</span>
                     {{ user.id }}
                   </td>
 
-                  <td class="p-3">
+                  <td class="p-3 max-sm:block max-sm:p-1">
+                    <span aria-hidden="true" class="mr-2 text-xs text-slate-500 sm:hidden">Status</span>
 
                     <span
                       class="whitespace-nowrap rounded-full

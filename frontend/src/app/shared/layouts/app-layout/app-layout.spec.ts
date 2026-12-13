@@ -98,6 +98,23 @@ vi.mocked(router.navigate).mockClear();
     vi.restoreAllMocks();
   });
 
+  it('isolates the mobile drawer and restores focus on Escape', async () => {
+    const host: HTMLElement = fixture.nativeElement;
+    const trigger = host.querySelector<HTMLButtonElement>('[aria-controls="application-sidebar"]')!;
+    const panel = host.querySelector<HTMLElement>('#application-sidebar')!;
+    const content = host.querySelector<HTMLElement>('.main-container')!;
+    expect(panel.hasAttribute('inert')).toBe(true);
+    trigger.click();
+    await fixture.whenStable();
+    expect(content.hasAttribute('inert')).toBe(true);
+    expect(panel.getAttribute('aria-modal')).toBe('true');
+    expect(panel.contains(document.activeElement)).toBe(true);
+    document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' }));
+    await fixture.whenStable();
+    expect(content.hasAttribute('inert')).toBe(false);
+    expect(document.activeElement).toBe(trigger);
+  });
+
   describe('Initialization', () => {
     it('should create', () => {
       expect(component).toBeTruthy();

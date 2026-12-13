@@ -1204,7 +1204,7 @@ review before the v1.0.0 release.
 
 ## 26. Step 23 — Full-Stack Integration Environment
 
-540 Angular tests passed in 24 files on December 13. The 33 backend passes are from December 12. Browser checks are separate.
+541 Angular tests passed in 24 files on December 13. The 33 backend passes are from December 12. Browser checks are separate.
 
 December 13 browser checks used Chromium 158, PostgreSQL 17.12 and Redis 6.2.14 with disposable accounts.
 
@@ -1477,65 +1477,65 @@ current role state where applicable.
 
 ### 30.2 Browser Guard Verification
 
-- [ ] Verify direct protected URL navigation.
+- [x] Verify direct protected URL navigation.
 - [x] Verify anonymous administration route rejection.
 - [x] Verify regular-user administration route rejection.
 - [x] Verify administrator route access.
-- [ ] Verify authenticated guest-route rejection.
+- [x] Verify authenticated guest-route rejection.
 - [ ] Verify navigation during session initialization.
 - [ ] Verify navigation during authentication operations.
-- [ ] Verify safe return URL behavior.
-- [ ] Verify browser refresh on protected routes.
-- [ ] Verify browser back and forward navigation.
-- [ ] Verify unknown route handling.
+- [x] Verify safe return URL behavior.
+- [x] Verify browser refresh on protected routes.
+- [x] Verify browser back and forward navigation.
+- [x] Verify unknown route handling.
 
 ## 31. Application Layout and Navigation Acceptance
 
 ### 31.1 Navigation Security
 
 - [ ] Verify anonymous users cannot see protected workspace navigation.
-- [ ] Verify regular users cannot see administration links.
-- [ ] Verify administrators can see administration links.
+- [x] Verify regular users cannot see administration links.
+- [x] Verify administrators can see administration links.
 - [ ] Verify role labels match current frontend state.
 - [x] Verify administration links disappear after role state changes.
 - [ ] Verify direct API access remains independently enforced.
 
 ### 31.2 Responsive Layout
 
-- [ ] Verify desktop sidebar expansion.
-- [ ] Verify desktop sidebar collapse.
-- [ ] Verify sidebar preference persistence.
-- [ ] Verify mobile sidebar opening and closing.
-- [ ] Verify mobile backdrop dismissal.
-- [ ] Verify responsive transitions.
-- [ ] Verify header and account dropdown.
-- [ ] Verify current page titles.
-- [ ] Verify active navigation highlighting.
-- [ ] Verify keyboard accessibility.
-- [ ] Verify reduced-motion behavior.
-- [ ] Verify logout from desktop and mobile layouts.
+- [x] Verify desktop sidebar expansion.
+- [x] Verify desktop sidebar collapse.
+- [x] Verify sidebar preference persistence.
+- [x] Verify mobile sidebar opening and closing.
+- [x] Verify mobile backdrop dismissal.
+- [x] Verify responsive transitions.
+- [x] Verify header and account dropdown.
+- [x] Verify current page titles.
+- [x] Verify active navigation highlighting.
+- [x] Verify keyboard accessibility.
+- [x] Verify reduced-motion behavior.
+- [x] Verify logout from desktop and mobile layouts.
 
 ## 32. Dashboard and Profile Acceptance
 
 ### 32.1 User Dashboard
 
-- [ ] Verify authenticated dashboard rendering.
-- [ ] Verify correct account email.
-- [ ] Verify correct account activation state.
-- [ ] Verify session status.
+- [x] Verify authenticated dashboard rendering.
+- [x] Verify correct account email.
+- [x] Verify correct account activation state.
+- [x] Verify session status.
 - [ ] Verify account creation date.
-- [ ] Verify assigned role display.
-- [ ] Verify profile quick link.
-- [ ] Verify administrator quick link restrictions.
+- [x] Verify assigned role display.
+- [x] Verify profile quick link.
+- [x] Verify administrator quick link restrictions.
 
 ### 32.2 User Profile
 
-- [ ] Verify authenticated profile access.
-- [ ] Verify correct current user identity.
-- [ ] Verify account information.
-- [ ] Verify assigned roles.
+- [x] Verify authenticated profile access.
+- [x] Verify correct current user identity.
+- [x] Verify account information.
+- [x] Verify assigned roles.
 - [ ] Verify account initials.
-- [ ] Verify read-only account presentation.
+- [x] Verify read-only account presentation.
 - [ ] Verify behavior after session invalidation.
 
 ## 33. Administration Acceptance Tests
@@ -1546,8 +1546,8 @@ current role state where applicable.
 |---|---|---|---|
 | ADM-01 | Administrator accesses dashboard | Statistics displayed | Passed |
 | ADM-02 | Regular user accesses dashboard | Access denied | Passed |
-| ADM-03 | Statistics request pending | Loading state displayed | Pending |
-| ADM-04 | Statistics request fails | Contextual error | Pending |
+| ADM-03 | Statistics request pending | Loading state displayed | Passed |
+| ADM-04 | Statistics request fails | Contextual error | Passed |
 | ADM-05 | ADMIN role removed | Subsequent API request denied | Passed |
 | ADM-06 | Backend unavailable | Controlled error handling | Passed |
 | ADM-07 | Statistics accuracy | Values match test database | Passed |
@@ -1557,17 +1557,17 @@ current role state where applicable.
 | ID | Scenario | Expected result | Status |
 |---|---|---|---|
 | USR-01 | Administrator opens user listing | User records displayed | Passed |
-| USR-02 | First page exceeds 20 records | Next-page control available | Pending |
-| USR-03 | Navigate to next page | Correct offset requested | Pending |
-| USR-04 | Navigate to previous page | Correct page restored | Pending |
-| USR-05 | Final page | Next-page control disabled | Pending |
-| USR-06 | Page-local email search | Matching loaded users displayed | Pending |
-| USR-07 | Active status filter | Active loaded users displayed | Pending |
-| USR-08 | Inactive status filter | Inactive loaded users displayed | Pending |
-| USR-09 | Empty result | Empty-state presentation | Pending |
-| USR-10 | API permission failure | Contextual authorization error | Pending |
-| USR-11 | API timeout | Controlled error handling | Pending |
-| USR-12 | Sensitive field review | No password or session secrets exposed | Pending |
+| USR-02 | First page exceeds 20 records | Next-page control available | Passed |
+| USR-03 | Navigate to next page | Correct offset requested | Passed |
+| USR-04 | Navigate to previous page | Correct page restored | Passed |
+| USR-05 | Final page | Next-page control disabled | Passed |
+| USR-06 | Page-local email search | Matching loaded users displayed | Passed |
+| USR-07 | Active status filter | Active loaded users displayed | Passed |
+| USR-08 | Inactive status filter | Inactive loaded users displayed | Passed |
+| USR-09 | Empty result | Empty-state presentation | Passed |
+| USR-10 | API permission failure | Contextual authorization error | Passed |
+| USR-11 | API timeout | Controlled error handling | Passed |
+| USR-12 | Sensitive field review | No password or session secrets exposed | Passed |
 | USR-13 | Pagination parameter bounds | Backend clamps permitted numeric values | Pending |
 
 ### 33.3 Server-Side Role Removal
@@ -1596,15 +1596,26 @@ Supported error categories:
 
 Acceptance requirements:
 
-- [ ] Verify all supported error routes.
-- [ ] Verify error-specific messages.
-- [ ] Verify error-specific icons.
-- [ ] Verify navigation actions.
-- [ ] Verify unknown route fallback.
-- [ ] Verify contextual API errors do not cause
+- [x] Verify all supported error routes.
+- [x] Verify error-specific messages.
+- [x] Verify error-specific icons.
+- [x] Verify navigation actions.
+- [x] Verify unknown route fallback.
+- [x] Verify contextual API errors do not cause
   inappropriate full-page redirection.
-- [ ] Verify desktop and mobile presentation.
-- [ ] Verify keyboard interaction.
+- [x] Verify desktop and mobile presentation.
+- [x] Verify keyboard interaction.
+
+### December 13 UI verification
+
+Chromium 158 checked the Users layout at widths of 320, 360, 390, 768,
+1024 and 1366 pixels. The 24 accounts produced pages of 20 and 4.
+Search, status filters, empty states and recovery after timeout passed.
+At 360 pixels, focus entered the drawer, Tab and Shift+Tab wrapped and
+Escape returned focus to the trigger. Reduced motion disabled the sidebar
+transition. All 13 error routes and the fallback rendered the configured
+messages and icons at 360 and 1366 pixels. Primary actions worked with
+Tab and Enter. These checks do not cover all browsers or assistive technology.
 
 ## 35. HTTP Interceptor Integration Verification
 
@@ -2165,8 +2176,8 @@ planned application scope is complete and verified.
 | Backend development tests | 33 passed |
 | Frontend feature implementation | Completed |
 | Frontend automated verification | Completed through PR #15 |
-| Frontend development tests | 540 passed |
-| Total passing automated tests | 573 |
+| Frontend development tests | 541 passed |
+| Total passing automated tests | 574 |
 | Application TypeScript compilation | Passed |
 | Test TypeScript compilation | Passed |
 | Angular production build | Passed |
@@ -2225,12 +2236,12 @@ Completed development work:
 Current reported verification baseline:
 
 - 33 passing backend tests.
-- 540 passing frontend tests.
-- 573 tests across the two recorded runs.
+- 541 passing frontend tests.
+- 574 tests across the two recorded runs.
 
 Current activity:
 
-- Continue Step 23 with responsive layouts and error pages.
+- Complete Step 23 integration review and reconcile outstanding cases.
 
 Subsequent release phases:
 

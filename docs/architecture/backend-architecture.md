@@ -267,8 +267,8 @@ the versioned prefix:
 
 | Method | Path | Access | Success response |
 |---|---|---|---|
-| POST | /auth/register | Public, rate-limited | 201 UserResponse |
-| POST | /auth/login | Public, rate-limited | 200 TokenResponse + refresh cookie |
+| POST | /auth/register | Public, rate-limited, CSRF validation | 201 UserResponse |
+| POST | /auth/login | Public, rate-limited, CSRF validation | 200 TokenResponse + refresh cookie |
 | POST | /auth/refresh | Valid refresh cookie and CSRF validation | 200 TokenResponse + rotated cookie |
 | POST | /auth/logout | CSRF validation; refresh cookie when present | 200 LogoutResponse |
 | GET | /auth/me | Valid Bearer authentication | 200 UserResponse |
@@ -286,7 +286,7 @@ API prefix.
 | Method | Path | Responsibility |
 |---|---|---|
 | GET | /health | Confirm application availability |
-| GET | /health/db | Confirm database connectivity using SELECT 1 |
+| GET | /health/db | Internal app only, SELECT 1 returns 200 or database failure returns 503 |
 
 The application health endpoint does not independently
 verify all infrastructure dependencies.
@@ -296,7 +296,7 @@ implemented.
 
 ### 6.3 API Documentation
 
-FastAPI exposes interactive API documentation and
+Only DEBUG=true enables interactive API documentation and
 an OpenAPI schema at:
 
 ```text
@@ -305,8 +305,7 @@ an OpenAPI schema at:
 /openapi.json
 ```
 
-Production exposure of these endpoints will be reviewed
-during deployment preparation.
+Keep DEBUG=false in production. Run app.main:internal_app only on a private listener outside the public proxy.
 
 ## 7. Authentication Architecture
 
@@ -820,7 +819,7 @@ environment configuration.
 
 ### 11.3 CSRF Protection
 
-The refresh and logout endpoints enforce CSRF
+Registration, login, refresh and logout enforce CSRF
 validation through `require_csrf`.
 
 Location:
@@ -939,7 +938,6 @@ Important configuration variables include:
 | DB_PORT | Database port |
 | REDIS_URL | Redis connection URL |
 | JWT_SECRET_KEY | JWT signing secret |
-| JWT_ALGORITHM | JWT signing algorithm |
 | JWT_ISSUER | Expected token issuer |
 | JWT_AUDIENCE | Expected token audience |
 | ACCESS_TOKEN_MINUTES | Access token lifetime |

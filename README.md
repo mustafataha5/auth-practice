@@ -7,7 +7,7 @@ Auth Practice explores secure authentication, role-based authorization, session 
 
 The project aims to establish a reusable, maintainable authentication foundation for future full-stack applications.
 
-> **Project status** — Step 23 reviewed. Step 24 is next. Final security review, deployment and release remain pending.
+> **Project status** — Step 23 reviewed. Step 24 is in progress. Final security review, deployment and release remain pending.
 >
 > **Logout recovery** — A pending sign-out blocks automatic restoration and retries logout when the API recovers. This requires shared browser storage and Web Locks. See section 28 of [Security testing](docs/security/security-testing.md).
 >
@@ -33,14 +33,14 @@ The project aims to establish a reusable, maintainable authentication foundation
 
 ## 📊 Verification Status
 
-541 Angular tests passed in 24 files on December 13. All 33 backend tests passed again on December 13. Browser checks are separate.
+541 Angular tests passed in 24 files on December 13. All 50 backend tests passed on December 13. Browser checks are separate.
 
 | Verification | Result |
 |---|---|
-| Backend automated tests | 33 passed |
+| Backend automated tests | 50 passed |
 | Frontend automated tests | 541 passed |
-| Total automated tests | 574 recorded |
-| Backend test files | 6 |
+| Total automated tests | 591 recorded |
+| Backend test files | 8 |
 | Frontend test files | 24 |
 | Backend test configuration | DEBUG=false |
 | TypeScript application compilation | Passed |
@@ -232,7 +232,7 @@ auth-practice/
 ### Backend Request Security
 
 - Request schema validation.
-- CSRF intent header.
+- All four authentication POSTs require X-CSRF-Intent: 1 and a trusted Origin or Referer.
 - Trusted-origin validation.
 - CORS configuration.
 - Redis-backed rate limiting.
@@ -406,8 +406,8 @@ API base path: `/api/v1`
 
 | Method | Endpoint | Required access |
 |---|---|---|
-| POST | /auth/register | Public |
-| POST | /auth/login | Public |
+| POST | /auth/register | Public + CSRF checks |
+| POST | /auth/login | Public + CSRF checks |
 | POST | /auth/refresh | Refresh cookie + CSRF checks |
 | POST | /auth/logout | Refresh cookie + CSRF checks |
 | GET | /auth/me | Bearer access token |
@@ -420,7 +420,7 @@ API base path: `/api/v1`
 | Method | Endpoint | Purpose |
 |---|---|---|
 | GET | /health | Application health |
-| GET | /health/db | Database connectivity |
+| GET | /health/db | Internal app only |
 
 Registration returns a user object.
 
@@ -441,9 +441,10 @@ v1 API scope.
 - OpenAPI specification: `/openapi.json`
 - Exported frontend contract: `frontend/openapi.json`
 
-Interactive API documentation is currently available through
-the FastAPI application. Production exposure will be reviewed
-during deployment preparation.
+Only DEBUG=true enables Swagger UI, ReDoc (/redoc) and OpenAPI.
+Keep DEBUG=false in production. For optional local database checks run
+    python -m uvicorn app.main:internal_app --host 127.0.0.1 --port 8001
+from backend. Never publish or proxy this port.
 
 ## 🛡️ Security
 
@@ -532,25 +533,29 @@ documentation for detailed schema information.
 
 ## 🧪 Backend Testing
 
-Latest reported results: December 12, 2026.
+Latest reported results: December 13, 2026.
 
-**33 passed in 4.04 seconds with DEBUG=false.**
+**50 passed in 7.30 seconds with DEBUG=false.**
 
 | Test suite | Passed |
 |---|---:|
+| Login and registration CSRF | 13 |
+| API exposure | 4 |
 | Login rejection | 3 |
 | Rate limiting | 1 |
 | Role-based authorization | 7 |
 | Refresh security | 3 |
 | Registration | 7 |
 | Session management | 12 |
-| **Total** | **33** |
+| **Total** | **50** |
 
 ### Backend Test Files
 
 ```text
 backend/tests/
 ├── conftest.py
+├── test_api_exposure.py
+├── test_auth_csrf.py
 ├── test_login_rejection.py
 ├── test_rate_limit.py
 ├── test_rbac.py
@@ -698,11 +703,11 @@ Reported on December 13, 2026.
 
 | Bundle | Raw size | Estimated transfer size |
 |---|---:|---:|
-| Main JavaScript | 310.98 kB | 83.89 kB |
+| Main JavaScript | 311.08 kB | 83.90 kB |
 | Styles | 26.83 kB | 5.05 kB |
-| **Initial total** | **337.81 kB** | **88.94 kB** |
+| **Initial total** | **337.91 kB** | **88.95 kB** |
 
-Build generation completed in 4.481 seconds.
+Build generation completed in 4.077 seconds.
 
 ### Lazy-Loaded Feature Bundles
 
@@ -773,7 +778,6 @@ REDIS_URL=redis://localhost:6379/0
 
 JWT_SECRET_KEY=replace-with-a-random-secret-at-least-32-characters
 
-JWT_ALGORITHM=HS256
 JWT_ISSUER=auth-practice
 JWT_AUDIENCE=auth-practice-api
 
@@ -842,9 +846,9 @@ Development endpoints:
 | Resource | URL |
 |---|---|
 | FastAPI | http://localhost:8000 |
-| Swagger UI | http://localhost:8000/docs |
+| Swagger UI (DEBUG=true) | http://localhost:8000/docs |
 | Application health | http://localhost:8000/health |
-| Database health | http://localhost:8000/health/db |
+| Optional internal database health | http://127.0.0.1:8001/health/db |
 
 ### 7. Start Angular
 
@@ -925,7 +929,7 @@ between normal container shutdowns.
 | Step 22 — Frontend verification | Completed through PR #15 |
 | Documentation synchronization | In progress |
 | Step 23 — Full-stack integration | Reviewed |
-| Step 24 — Security verification | Pending |
+| Step 24 — Security verification | In progress |
 | Step 25 — Deployment preparation | Pending |
 | Step 26 — CI/CD | Pending |
 | Step 27 — Final release | Pending |

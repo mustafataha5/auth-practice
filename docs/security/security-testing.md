@@ -1663,7 +1663,7 @@ Tab and Enter. These checks do not cover all browsers or assistive technology.
 
 ### 36.1 CSRF Requirements
 
-Refresh and logout require:
+Registration, login, refresh and logout require:
 
 ```http
 X-CSRF-Intent: 1
@@ -1673,6 +1673,11 @@ The backend also validates trusted origins and
 cross-site Fetch Metadata information.
 
 ### 36.2 CSRF Acceptance Checklist
+
+On December 13, test_auth_csrf.py passed 13 cases for login and registration.
+These cover missing or incorrect intent, missing or invalid source, untrusted
+Origin despite a trusted Referer, cross-site metadata and trusted Referer fallback.
+Browser verification of the updated client remains pending.
 
 - [ ] Verify missing CSRF header rejection.
 - [ ] Verify incorrect CSRF header rejection.
@@ -2179,17 +2184,21 @@ planned application scope is complete and verified.
 
 ## 45. Current Verification Status
 
+December 13 local HTTP checks with DEBUG=false confirmed public /health returned 200.
+Public /docs, /redoc, /openapi.json and /health/db returned 404.
+The loopback internal app returned 200 for /health/db. Production isolation is pending.
+
 | Area | Status |
 |---|---|
 | Backend implementation | Completed |
 | Backend HTTPS test configuration | Completed |
 | Login timing protection | Completed |
 | Backend dependency manifest | Outstanding reconciliation |
-| Backend development tests | 33 passed |
+| Backend development tests | 50 passed |
 | Frontend feature implementation | Completed |
 | Frontend automated verification | Completed through PR #15 |
 | Frontend development tests | 541 passed |
-| Total passing automated tests | 574 |
+| Total passing automated tests | 591 |
 | Application TypeScript compilation | Passed |
 | Test TypeScript compilation | Passed |
 | Angular production build | Passed |
@@ -2247,13 +2256,13 @@ Completed development work:
 
 Current reported verification baseline:
 
-- 33 passing backend tests.
+- 50 passing backend tests.
 - 541 passing frontend tests.
-- 574 tests across the two recorded runs.
+- 591 tests across the two recorded runs.
 
 Current activity:
 
-- Begin Step 24 security verification.
+- Continue Step 24 security verification using the dated plan in TODO.md.
 
 Subsequent release phases:
 

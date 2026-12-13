@@ -7,6 +7,8 @@ from app.models.refresh_session import RefreshSession
 from app.models.user import User
 from app.services import session_service
 
+CSRF_HEADERS = {"Origin": "http://localhost:4200", "X-CSRF-Intent": "1"}
+
 
 @pytest.mark.parametrize(
     "case",
@@ -26,6 +28,7 @@ def test_rejected_login_verifies_once_and_creates_no_session(
     if case != "missing":
         response = client.post(
             "/api/v1/auth/register",
+            headers=CSRF_HEADERS,
             json=credentials,
         )
 
@@ -56,6 +59,7 @@ def test_rejected_login_verifies_once_and_creates_no_session(
 
         response = client.post(
             "/api/v1/auth/login",
+            headers=CSRF_HEADERS,
             json=credentials,
         )
 

@@ -6,10 +6,13 @@ from app.models.user import User
 from app.models.user_role import UserRole
 from app.models.role import Role
 
+CSRF_HEADERS = {"Origin": "http://localhost:4200", "X-CSRF-Intent": "1"}
+
 
 def test_registration_success(client, db_session):
     response = client.post(
         "/api/v1/auth/register",
+        headers=CSRF_HEADERS,
         json={
             "email": "test@example.com",
             "password": "StrongTestPassword2026!",
@@ -51,11 +54,15 @@ def test_duplicate_email(client):
     }
 
     first = client.post(
-        "/api/v1/auth/register", json=payload
+        "/api/v1/auth/register",
+        headers=CSRF_HEADERS,
+        json=payload
     )
 
     second = client.post(
-        "/api/v1/auth/register", json=payload
+        "/api/v1/auth/register",
+        headers=CSRF_HEADERS,
+        json=payload
     )
 
     assert first.status_code == 201
@@ -65,6 +72,7 @@ def test_duplicate_email(client):
 def test_email_normalization(client):
     response = client.post(
         "/api/v1/auth/register",
+        headers=CSRF_HEADERS,
         json={
             "email": "TEST@EXAMPLE.COM",
             "password": "StrongTestPassword2026!",
@@ -78,6 +86,7 @@ def test_email_normalization(client):
 def test_invalid_email(client):
     response = client.post(
         "/api/v1/auth/register",
+        headers=CSRF_HEADERS,
         json={
             "email": "invalid-email",
             "password": "StrongTestPassword2026!",
@@ -90,6 +99,7 @@ def test_invalid_email(client):
 def test_weak_length_password(client):
     response = client.post(
         "/api/v1/auth/register",
+        headers=CSRF_HEADERS,
         json={
             "email": "short@example.com",
             "password": "short",
@@ -102,6 +112,7 @@ def test_weak_length_password(client):
 def test_default_user_role(client, db_session):
     response = client.post(
         "/api/v1/auth/register",
+        headers=CSRF_HEADERS,
         json={
             "email": "roles@example.com",
             "password": "StrongTestPassword2026!",
@@ -129,6 +140,7 @@ def test_default_user_role(client, db_session):
 def test_same_email_different_case(client):
     first = client.post(
         "/api/v1/auth/register",
+        headers=CSRF_HEADERS,
         json={
             "email": "Case@Example.com",
             "password": "StrongTestPassword2026!",
@@ -137,6 +149,7 @@ def test_same_email_different_case(client):
 
     second = client.post(
         "/api/v1/auth/register",
+        headers=CSRF_HEADERS,
         json={
             "email": "case@example.com",
             "password": "AnotherStrongPassword2026!",

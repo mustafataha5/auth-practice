@@ -28,7 +28,6 @@ class Settings(BaseSettings):
         min_length=32,
     )
 
-    JWT_ALGORITHM: str = "HS256"
     JWT_ISSUER: str = "auth-practice"
     JWT_AUDIENCE: str = "auth-practice-api"
 

@@ -12,13 +12,13 @@ Last updated: December 13, 2026.
 - Backend corrections: Completed through PR #14
 - Frontend automated verification: Completed through PR #15
 - Documentation checkpoint merged through PR #16.
-- Full-stack integration testing: In progress
+- Full-stack integration testing: Reviewed
 - Final security verification: Pending
 - Deployment and release: Pending
 
 ### Latest Verification Baseline
 
-541 Angular tests passed in 24 files on December 13. The 33 backend passes are from December 12. Browser checks are separate. Dependency audits are from December 12.
+541 Angular tests passed in 24 files on December 13. All 33 backend tests passed again on December 13. Browser checks are separate. Dependency audits are from December 12.
 
 | Verification | Result |
 |---|---|
@@ -38,8 +38,7 @@ Last updated: December 13, 2026.
 Frontend automated verification was merged through PR #15.
 
 Passing automated tests establish the verified behavior
-of the tested workflows. Full-stack browser acceptance,
-production security verification and deployment validation
+of the tested workflows. Production security verification and deployment validation
 remain pending.
 
 ## Phase 1 — Backend Foundation
@@ -450,7 +449,7 @@ lazy-loaded chunks.
 
 ## Documentation Synchronization
 
-Status: In progress.
+Status: Merged.
 
 Branch: docs/v1-verification-checkpoint
 
@@ -472,20 +471,20 @@ and the completed frontend verification phase.
 
 ## Step 23 — Full-Stack Integration Testing
 
-Status: In progress. Admin controls now disappear on an admin 403 without reload.
+Status: Reviewed on 735668e. Admin controls now disappear on an admin 403 without reload.
 
 ### Authentication
 
 - [x] Registration with valid credentials
-- [ ] Registration with invalid credentials
+- [x] Registration with invalid credentials
 - [x] Duplicate email registration
 - [x] Successful login
-- [ ] Invalid credential handling
-- [ ] Inactive account login rejection
+- [x] Invalid credential handling
+- [x] Inactive account login rejection
 - [x] Logout and session revocation
 - [x] Session restoration after page reload
 - [x] Automatic access token refresh
-- [ ] Expired or invalid session handling
+- [x] Expired or invalid session handling
 - [x] Concurrent protected API requests
 - [x] Cross-tab login and logout coordination
 - [x] Login, logout and refresh race conditions
@@ -518,12 +517,12 @@ Status: In progress. Admin controls now disappear on an admin 403 without reload
 
 ### Integration Acceptance
 
-- [ ] Verify frontend and backend API compatibility
-- [ ] Verify browser cookie behavior
+- [x] Verify frontend and backend API compatibility
+- [x] Verify browser cookie behavior
 - [x] Verify real browser cross-tab locking
 - [x] Verify application behavior after API interruption
-- [ ] Record integration acceptance results
-- [ ] Resolve release-blocking integration defects
+- [x] Record integration acceptance results
+- No open release blocker identified in the tested scenarios.
 
 ## Step 24 — Security Verification
 
@@ -670,7 +669,8 @@ Completed:
 Current task:
 
 - [x] Prevent automatic session restoration after an unconfirmed logout and repeat SES-09.
-- [ ] Complete Step 23 integration review and reconcile outstanding cases.
+- [x] Complete Step 23 integration review and reconcile outstanding cases.
+- [ ] Start Step 24 security verification.
 
 Target:
 

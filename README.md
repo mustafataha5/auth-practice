@@ -7,7 +7,7 @@ Auth Practice explores secure authentication, role-based authorization, session 
 
 The project aims to establish a reusable, maintainable authentication foundation for future full-stack applications.
 
-> **Project status** — Step 23 is in progress. Final security review, deployment and release remain pending.
+> **Project status** — Step 23 reviewed. Step 24 is next. Final security review, deployment and release remain pending.
 >
 > **Logout recovery** — A pending sign-out blocks automatic restoration and retries logout when the API recovers. This requires shared browser storage and Web Locks. See section 28 of [Security testing](docs/security/security-testing.md).
 >
@@ -33,7 +33,7 @@ The project aims to establish a reusable, maintainable authentication foundation
 
 ## 📊 Verification Status
 
-541 Angular tests passed in 24 files on December 13. The 33 backend passes are from December 12. Browser checks are separate.
+541 Angular tests passed in 24 files on December 13. All 33 backend tests passed again on December 13. Browser checks are separate.
 
 | Verification | Result |
 |---|---|
@@ -47,7 +47,7 @@ The project aims to establish a reusable, maintainable authentication foundation
 | TypeScript test compilation | Passed |
 | Angular production build | Passed |
 | npm audit | 0 vulnerabilities reported |
-| Full-stack integration testing | In progress |
+| Full-stack integration testing | Reviewed |
 | Final security acceptance testing | Pending |
 | Production deployment verification | Pending |
 
@@ -346,8 +346,7 @@ protected administration endpoint.
 
 All planned v1 frontend pages are implemented.
 
-Detailed administration page acceptance testing is scheduled
-for Step 23.
+Administration acceptance results are recorded in security-testing.md.
 
 ## 🔐 Backend Corrections
 
@@ -925,7 +924,7 @@ between normal container shutdowns.
 | Phase A — Backend corrections | Completed |
 | Step 22 — Frontend verification | Completed through PR #15 |
 | Documentation synchronization | In progress |
-| Step 23 — Full-stack integration | In progress |
+| Step 23 — Full-stack integration | Reviewed |
 | Step 24 — Security verification | Pending |
 | Step 25 — Deployment preparation | Pending |
 | Step 26 — CI/CD | Pending |
@@ -934,10 +933,6 @@ between normal container shutdowns.
 ### Remaining V1.0.0 Work
 
 - Synchronize project documentation.
-- Complete full-stack browser integration testing.
-- Verify authentication and session lifecycle behavior.
-- Verify real browser cross-tab coordination.
-- Complete administration page acceptance testing.
 - Perform final security verification.
 - Review backend and frontend dependencies.
 - Resolve release-blocking findings.

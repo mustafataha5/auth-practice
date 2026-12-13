@@ -11,9 +11,9 @@ Last updated: December 13, 2026.
 - Frontend feature implementation: Completed
 - Backend corrections: Completed through PR #14
 - Frontend automated verification: Completed through PR #15
-- Documentation checkpoint merged through PR #16.
+- Documentation checkpoint merged through PR #21.
 - Full-stack integration testing: Reviewed
-- Final security verification: Pending
+- Final security verification: In progress
 - Deployment and release: Pending
 
 ### Latest Verification Baseline
@@ -526,7 +526,68 @@ Status: Reviewed on 735668e. Admin controls now disappear on an admin 403 withou
 
 ## Step 24 — Security Verification
 
-Status: Pending.
+Status: In progress.
+
+### December 13–17, 2026 work plan
+
+Dates are targets. Use Steps 24–27 below for shared checks and release gates.
+
+#### Sunday 13 — Security hardening, part 1 (2–3 hours)
+
+Branch: `fix/security-hardening`
+
+- [x] Review PR #21 and reconcile this roadmap.
+- [x] Remove unused JWT_ALGORITHM configuration. Keep HS256 pinned.
+- [ ] Extend CSRF checks to login and registration.
+- [ ] Update Angular requests and test both flows.
+- [ ] Disable Swagger, ReDoc and OpenAPI by default in production.
+- [ ] Restrict /health/db to internal infrastructure.
+- [ ] Run affected backend and frontend tests.
+- [ ] Save changes and synchronize documentation.
+
+#### Monday 14 — Security hardening, part 2 (3–5 hours)
+
+Continue on `fix/security-hardening`.
+
+- [ ] Upgrade outdated password hashes after successful authentication.
+- [ ] Add Redis rate limiting to refresh.
+- [ ] Review minimum password length and existing account compatibility.
+- [ ] Block common passwords at registration.
+- [ ] Test new controls and run full regression suites.
+- [ ] Update security documentation and review before merging.
+
+#### Tuesday 15 — Backend coverage and migrations (4–6 hours)
+
+Branches: `test/backend-security-coverage`, `test/database-migrations`
+
+- [ ] Test expired refresh sessions and deactivated users during refresh.
+- [ ] Test expired JWTs, incorrect token types and session ID mismatches.
+- [ ] Test Redis outages and HTTP 503 responses.
+- [ ] Test malformed refresh cookies and registration and refresh rate limits.
+- [ ] Apply Alembic migrations to empty PostgreSQL and compare with models.
+- [ ] Run the full backend suite and update security-testing.md before review and merge.
+
+#### Wednesday 16 — Dependencies and production deployment (4–6 hours)
+
+Branches: `build/dependency-cleanup`, `build/production-docker`
+
+- [ ] Separate runtime and development dependencies.
+- [ ] Investigate httpx2 and httpcore2 and verify a clean install.
+- [ ] Run the dependency audits below and complete Step 25.
+- [ ] Verify trusted proxy headers, client IP handling and network isolation.
+- [ ] Update deployment documentation.
+
+#### Thursday 17 — CI, acceptance and release (3–5 hours)
+
+Branches: `ci/github-actions`, `docs/v1-release-readiness`
+
+- [ ] Complete Step 26 with PostgreSQL and Redis services, migration checks and dependency audits.
+- [ ] Repeat browser registration, login, logout, restoration and automatic refresh.
+- [ ] Repeat concurrent requests, cross-tab sessions, admin access and denial checks.
+- [ ] Run production smoke tests, finalize TODO.md and document residual risks.
+- [ ] Review the release candidate and complete Step 27 only after approval.
+
+### Verification criteria
 
 Use OWASP Top 10, ASVS and the OWASP Cheat Sheet Series
 as reference guidelines.
@@ -670,7 +731,7 @@ Current task:
 
 - [x] Prevent automatic session restoration after an unconfirmed logout and repeat SES-09.
 - [x] Complete Step 23 integration review and reconcile outstanding cases.
-- [ ] Start Step 24 security verification.
+- [x] Start Step 24 security verification.
 
 Target:
 

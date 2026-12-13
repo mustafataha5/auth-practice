@@ -939,7 +939,6 @@ Important configuration variables include:
 | DB_PORT | Database port |
 | REDIS_URL | Redis connection URL |
 | JWT_SECRET_KEY | JWT signing secret |
-| JWT_ALGORITHM | JWT signing algorithm |
 | JWT_ISSUER | Expected token issuer |
 | JWT_AUDIENCE | Expected token audience |
 | ACCESS_TOKEN_MINUTES | Access token lifetime |

@@ -100,8 +100,7 @@ backend/app/core/config.py
 The token implementation explicitly uses HS256 for
 access token signing and validation.
 
-The JWT_ALGORITHM configuration setting does not
-currently select alternative algorithms dynamically.
+The algorithm is fixed in code and cannot be changed through environment variables.
 
 Actual deployment settings may differ from these
 defaults.

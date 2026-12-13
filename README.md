@@ -7,7 +7,7 @@ Auth Practice explores secure authentication, role-based authorization, session 
 
 The project aims to establish a reusable, maintainable authentication foundation for future full-stack applications.
 
-> **Project status** — Step 23 reviewed. Step 24 is next. Final security review, deployment and release remain pending.
+> **Project status** — Step 23 reviewed. Step 24 is in progress. Final security review, deployment and release remain pending.
 >
 > **Logout recovery** — A pending sign-out blocks automatic restoration and retries logout when the API recovers. This requires shared browser storage and Web Locks. See section 28 of [Security testing](docs/security/security-testing.md).
 >
@@ -773,7 +773,6 @@ REDIS_URL=redis://localhost:6379/0
 
 JWT_SECRET_KEY=replace-with-a-random-secret-at-least-32-characters
 
-JWT_ALGORITHM=HS256
 JWT_ISSUER=auth-practice
 JWT_AUDIENCE=auth-practice-api
 
@@ -925,7 +924,7 @@ between normal container shutdowns.
 | Step 22 — Frontend verification | Completed through PR #15 |
 | Documentation synchronization | In progress |
 | Step 23 — Full-stack integration | Reviewed |
-| Step 24 — Security verification | Pending |
+| Step 24 — Security verification | In progress |
 | Step 25 — Deployment preparation | Pending |
 | Step 26 — CI/CD | Pending |
 | Step 27 — Final release | Pending |

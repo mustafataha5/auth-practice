@@ -2253,7 +2253,7 @@ Current reported verification baseline:
 
 Current activity:
 
-- Begin Step 24 security verification.
+- Continue Step 24 security verification using the dated plan in TODO.md.
 
 Subsequent release phases:
 

@@ -101,7 +101,7 @@ Local development results on December 14, 2026.
 | Test TypeScript compilation | Passed |
 | Angular production build | Passed |
 | Production build duration | 3.592 seconds |
-| npm audit (December 12) | 0 vulnerabilities reported |
+| npm audit (December 14) | 0 vulnerabilities reported |
 
 The backend and frontend results were reported from
 separate development test executions.
@@ -136,52 +136,20 @@ PyJWT supports signed JWT creation and validation.
 The Redis Python client supports authentication
 rate-limit enforcement.
 
-### 4.2 Dependency Manifest Finding
+### 4.2 Step 24.5 review, December 14
 
-The development environment contains both required
-packages.
+Runtime includes PyJWT and redis. Starlette TestClient uses httpx2
+and httpcore2. The legacy httpx stack was removed. Both installs
+passed pip check. pip-audit reported no known issues in the 44
+installed pins. npm audit reported zero. Repeat before release.
+78 backend tests passed on PostgreSQL 17.12 and Redis 6.2.14.
+543 Angular tests, both TypeScript checks and production build passed.
 
-Clean dependency installation and application startup
-were successfully verified with these dependencies
-declared during Phase A.
-
-However, the reviewed remote requirements.txt at
-commit 58062f9 does not contain the two required
-dependency declarations.
-
-The repository dependency manifest must therefore
-be reconciled with the verified development environment.
-
-Affected file:
-
-```text
-backend/requirements.txt
-```
-
-Required correction:
-
-```text
-PyJWT==2.15.1
-redis==7.4.1
-```
-
-### 4.3 Outstanding Dependency Checks
-
-- [ ] Confirm both dependencies are present in the
-  release-candidate requirements.txt.
-- [ ] Verify installation from the declared requirements
-  in a clean Python environment.
-- [ ] Run pip check.
-- [ ] Verify application startup.
-- [ ] Review backend dependency vulnerabilities.
-- [ ] Run final backend regression tests.
-
-The previous successful clean-installation experiment
-provides development evidence.
-
-The current remote dependency manifest still requires
-the missing declarations before release verification
-can be completed.
+Local checks covered Argon2id, refresh cookie flags, CORS preflight,
+session rotation, CSRF, RBAC, token storage and application logging.
+Verify HTTPS, trusted proxy IPs, origins, secret injection, log redaction
+and browser behavior in deployment. The password blocklist is limited.
+This review does not establish OWASP compliance.
 
 ## 5. Backend Test Environment
 
@@ -1177,7 +1145,7 @@ Command:
 npm audit
 ```
 
-Latest reported result on December 12, 2026:
+Latest reported result on December 14, 2026:
 
 ```text
 found 0 vulnerabilities
@@ -1835,7 +1803,7 @@ and deployment considerations.
 
 | Area | Review item |
 |---|---|
-| Backend dependencies | PyJWT and redis declarations are missing from the reviewed remote manifest |
+| Backend dependencies | Runtime and development pins checked |
 | Login timing | Equivalent verification counts are tested; identical response timing is unverified |
 | Registration | Duplicate email responses may reveal account existence |
 | Password hashing | Argon2id configuration requires final parameter review |
@@ -1884,7 +1852,7 @@ From the backend directory with an activated
 Python virtual environment:
 
 ```bash
-python -m pip install -r requirements.txt
+python -m pip install -r requirements-dev.txt
 python -m pip check
 ```
 
@@ -2060,7 +2028,7 @@ verification for the release candidate.
 
 ### 43.1 Planned Backend Checks
 
-- Install dependencies from requirements.txt.
+- Install dependencies from requirements-dev.txt.
 - Verify dependency consistency.
 - Prepare isolated PostgreSQL infrastructure.
 - Prepare isolated Redis infrastructure.
@@ -2120,7 +2088,7 @@ planned application scope is complete and verified.
 - [x] Test TypeScript compilation.
 - [x] Angular production build.
 - [x] Development npm audit.
-- [ ] Reconcile backend dependency declarations.
+- [x] Reconcile backend dependency declarations.
 - [ ] Verify release-candidate clean installation.
 - [ ] Run final backend regression suite.
 - [ ] Run final frontend regression suite.
@@ -2198,7 +2166,7 @@ The loopback internal app returned 200 for /health/db. Production isolation is p
 | Backend implementation | Completed |
 | Backend HTTPS test configuration | Completed |
 | Login timing protection | Completed |
-| Backend dependency manifest | Outstanding reconciliation |
+| Backend dependency manifest | Verified in Step 24.5 |
 | Backend development tests | 78 passed |
 | Frontend feature implementation | Completed |
 | Frontend automated verification | Completed through PR #15 |
@@ -2267,7 +2235,7 @@ Current reported verification baseline:
 
 Current activity:
 
-- Continue Step 24 security verification using the dated plan in TODO.md.
+- Start Step 25 deployment preparation.
 
 Subsequent release phases:
 

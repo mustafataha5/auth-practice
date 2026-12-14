@@ -1049,7 +1049,7 @@ source .venv/bin/activate
 Install the declared dependencies:
 
 ```bash
-python -m pip install -r requirements.txt
+python -m pip install -r requirements-dev.txt
 python -m pip check
 ```
 

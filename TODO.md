@@ -18,7 +18,7 @@ Last updated: December 14, 2026.
 
 ### Latest Verification Baseline
 
-On December 14, 543 Angular tests in 24 files and 78 backend tests in 11 files passed in separate runs. Browser checks are separate. Dependency audits are from December 12.
+On December 14, 543 Angular tests in 24 files and 78 backend tests in 11 files passed in separate runs. Browser checks are separate. Both dependency audits passed on December 14.
 
 | Verification | Result |
 |---|---|
@@ -526,7 +526,7 @@ Status: Reviewed on 735668e. Admin controls now disappear on an admin 403 withou
 
 ## Step 24 — Security Verification
 
-Status: In progress.
+Status: Step 24.5 passed locally. Review deployed controls before release.
 
 ### December 13–17, 2026 work plan
 
@@ -571,9 +571,10 @@ Branches: `test/backend-security-coverage`, `test/database-migrations`
 
 Branches: `build/dependency-cleanup`, `build/production-docker`
 
-- [ ] Separate runtime and development dependencies.
-- [ ] Investigate httpx2 and httpcore2 and verify a clean install.
-- [ ] Run the dependency audits below and complete Step 25.
+- [x] Separate runtime and development dependencies.
+- [x] Investigate httpx2 and httpcore2 and verify a clean install.
+- [x] Run pip-audit and npm audit.
+- [ ] Complete Step 25.
 - [ ] Verify trusted proxy headers, client IP handling and network isolation.
 - [ ] Update deployment documentation.
 
@@ -594,38 +595,38 @@ as reference guidelines.
 
 ### Authentication and Session Security
 
-- [ ] Verify password hashing configuration
-- [ ] Review login timing protection
-- [ ] Verify JWT signature and expiration validation
-- [ ] Verify refresh token rotation
-- [ ] Verify refresh token reuse detection
-- [ ] Verify session revocation
-- [ ] Verify HttpOnly refresh cookie configuration
-- [ ] Verify production Secure and SameSite cookie settings
-- [ ] Verify access tokens are not stored in persistent browser storage
+- [x] Verify password hashing configuration
+- [x] Review login timing protection
+- [x] Verify JWT signature and expiration validation
+- [x] Verify refresh token rotation
+- [x] Verify refresh token reuse detection
+- [x] Verify session revocation
+- [x] Verify HttpOnly refresh cookie configuration
+- [x] Verify production Secure and SameSite cookie settings
+- [x] Verify access tokens are not stored in persistent browser storage
 
 ### Access Control and Request Security
 
-- [ ] Verify backend role enforcement
-- [ ] Verify unauthorized API requests are rejected
-- [ ] Verify CSRF protection
-- [ ] Verify trusted-origin validation
-- [ ] Verify CORS configuration
-- [ ] Verify rate limiting
-- [ ] Verify safe return URL validation
-- [ ] Review sensitive information exposure
-- [ ] Review application logging for credentials and tokens
+- [x] Verify backend role enforcement
+- [x] Verify unauthorized API requests are rejected
+- [x] Verify CSRF protection
+- [x] Verify trusted-origin validation
+- [x] Verify CORS configuration
+- [x] Verify rate limiting
+- [x] Verify safe return URL validation
+- [x] Review sensitive information exposure
+- [x] Review application logging for credentials and tokens
 
 ### Security Review
 
-- [ ] Review backend and frontend dependencies
-- [ ] Review backend dependency vulnerabilities
-- [ ] Review frontend dependency audit results
-- [ ] Review environment variable handling
-- [ ] Review security-related configuration
-- [ ] Run backend security regression tests
-- [ ] Review frontend security regression tests
-- [ ] Document known security limitations
+- [x] Review backend and frontend dependencies
+- [x] Review backend dependency vulnerabilities
+- [x] Review frontend dependency audit results
+- [x] Review environment variable handling
+- [x] Review security-related configuration
+- [x] Run backend security regression tests
+- [x] Review frontend security regression tests
+- [x] Document known security limitations
 - [ ] Resolve release-blocking security findings
 
 Completion of this checklist does not constitute formal
@@ -647,7 +648,7 @@ Status: Pending.
 - [x] PostgreSQL named volume configuration
 - [ ] Verify database persistence after container recreation
 - [ ] Environment variable configuration
-- [ ] Tracked .env.example without real secrets
+- [x] Tracked .env.example without real secrets
 - [ ] Database migration procedure
 - [ ] Production HTTPS and cookie configuration
 - [ ] Validate full-stack container deployment
@@ -714,7 +715,7 @@ to resolve a release-blocking security or correctness issue.
 
 ## Current Development Checkpoint
 
-Date: December 13, 2026.
+Date: December 14, 2026.
 
 Completed:
 
@@ -731,7 +732,8 @@ Current task:
 
 - [x] Prevent automatic session restoration after an unconfirmed logout and repeat SES-09.
 - [x] Complete Step 23 integration review and reconcile outstanding cases.
-- [x] Start Step 24 security verification.
+- [x] Complete Step 24.5 application review.
+- [ ] Start Step 25 production Docker work.
 
 Target:
 

@@ -7,7 +7,7 @@ Auth Practice explores secure authentication, role-based authorization, session 
 
 The project aims to establish a reusable, maintainable authentication foundation for future full-stack applications.
 
-> **Project status** — Step 23 reviewed. Step 24 is in progress. Final security review, deployment and release remain pending.
+> **Project status** — Step 23 reviewed. Step 24.5 passed locally. Final security review, deployment and release remain pending.
 >
 > **Logout recovery** — A pending sign-out blocks automatic restoration and retries logout when the API recovers. This requires shared browser storage and Web Locks. See section 28 of [Security testing](docs/security/security-testing.md).
 >
@@ -156,6 +156,7 @@ auth-practice/
 │   │   └── main.py
 │   ├── alembic/
 │   ├── alembic.ini
+│   ├── requirements-dev.txt
 │   ├── requirements.txt
 │   └── tests/
 ├── frontend/
@@ -701,7 +702,7 @@ npm audit
 ```
 
 The latest reported audit found zero vulnerabilities
-on December 12, 2026.
+on December 14, 2026.
 
 ## 📦 Production Build
 
@@ -769,49 +770,12 @@ cd auth-practice
 
 ### 2. Environment Configuration
 
-Create a local `.env` file in the repository root.
-
-A tracked `.env.example` is planned as part of
-deployment preparation.
-
-Consult `backend/app/core/config.py` for the current
-supported settings.
-
-Example development configuration:
-
-```dotenv
-DEBUG=true
-
-POSTGRES_USER=auth_user
-POSTGRES_PASSWORD=replace-with-local-password
-POSTGRES_DB=auth_db
-
-DB_HOST=localhost
-DB_PORT=5433
-
-REDIS_URL=redis://localhost:6379/0
-
-JWT_SECRET_KEY=replace-with-a-random-secret-at-least-32-characters
-
-JWT_ISSUER=auth-practice
-JWT_AUDIENCE=auth-practice-api
-
-ACCESS_TOKEN_MINUTES=15
-REFRESH_TOKEN_DAYS=7
-
-CSRF_ALLOWED_ORIGINS=["http://localhost:4200","http://localhost:8000"]
-```
-
-Replace the placeholder credentials and JWT secret
-with suitable local values.
-
-Never commit real credentials, secrets, or environment
-configuration containing sensitive information.
-
-DEBUG=true is intended for local development.
-
-Production deployment requires DEBUG=false, HTTPS,
-and appropriately restricted trusted origins.
+Copy .env.example to .env only for a new setup. Set POSTGRES_PASSWORD
+and JWT_SECRET_KEY to independent random values. Generate each with
+python -c "import secrets; print(secrets.token_hex(32))".
+Keep .env private. Use DEBUG=true only for local HTTP development.
+Production requires HTTPS, DEBUG=false and explicit HTTPS origins.
+Use requirements.txt for runtime and requirements-dev.txt for tests.
 
 ### 3. Start PostgreSQL and Redis
 
@@ -832,7 +796,7 @@ cd backend
 python -m venv .venv
 source .venv/bin/activate
 
-python -m pip install -r requirements.txt
+python -m pip install -r requirements-dev.txt
 python -m pip check
 ```
 
@@ -944,7 +908,7 @@ between normal container shutdowns.
 | Step 22 — Frontend verification | Completed through PR #15 |
 | Documentation synchronization | In progress |
 | Step 23 — Full-stack integration | Reviewed |
-| Step 24 — Security verification | In progress |
+| Step 24 — Security verification | Application review complete |
 | Step 25 — Deployment preparation | Pending |
 | Step 26 — CI/CD | Pending |
 | Step 27 — Final release | Pending |

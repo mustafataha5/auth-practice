@@ -2,11 +2,11 @@ import secrets
 import uuid
 from datetime import timedelta
 
-from sqlalchemy import select
+from sqlalchemy import select, update
 from sqlalchemy.orm import Session
 
 from app.core.config import settings
-from app.core.security import hash_password, verify_password
+from app.core.security import hash_password, password_needs_upgrade, verify_password
 from app.core.tokens import (
     create_access_token,
     generate_refresh_token,
@@ -95,6 +95,16 @@ def login_user(
     )
 
     try:
+        if password_needs_upgrade(password_hash):
+            # Never overwrite a concurrent credential change.
+            result = db.execute(
+                update(User)
+                .where(User.id == user.id, User.password_hash == password_hash, User.is_active)
+                .values(password_hash=hash_password(password))
+            )
+            if result.rowcount != 1:
+                raise InvalidCredentialsError()
+
         db.add(session)
         db.commit()
     except Exception:

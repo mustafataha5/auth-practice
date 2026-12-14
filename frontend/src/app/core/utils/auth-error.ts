@@ -22,6 +22,11 @@ export function getAuthErrorMessage(
 
     case 400:
     case 422:
+      if (operation === 'register' && error.status === 422 &&
+          Array.isArray(error.error?.detail) &&
+          error.error.detail.some((item: { type?: string }) => item?.type === 'common_password')) {
+        return 'Choose a less common password.';
+      }
       return 'Please check the information you entered.';
 
     case 401:

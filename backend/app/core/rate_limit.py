@@ -1,6 +1,4 @@
 
-import hashlib
-import math
 
 from fastapi import HTTPException, Request
 from redis import Redis
@@ -72,6 +70,14 @@ def login_rate_limit(request: Request) -> None:
     check_rate_limit(
         key=f"auth:login:ip:{ip}",
         limit=10,
+        window_seconds=60,
+    )
+
+
+def refresh_rate_limit(request: Request) -> None:
+    check_rate_limit(
+        key=f"auth:refresh:ip:{client_ip(request)}",
+        limit=30,
         window_seconds=60,
     )
 

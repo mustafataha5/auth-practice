@@ -115,8 +115,8 @@ describe('Register', () => {
       },
       {
         ...validForm,
-        password: 'short',
-        confirmPassword: 'short',
+        password: 'a'.repeat(14),
+        confirmPassword: 'a'.repeat(14),
       },
       {
         ...validForm,
@@ -153,7 +153,7 @@ describe('Register', () => {
     });
 
     it.each([
-      8,
+      15,
       128,
     ])('accepts a password containing %s characters', length => {
       const password = 'a'.repeat(length);
@@ -177,37 +177,37 @@ describe('Register', () => {
         color: 'bg-slate-200',
       },
       {
-        length: 7,
+        length: 14,
         score: 1,
         feedback: 'Too short',
         color: 'bg-red-500',
       },
       {
-        length: 8,
-        score: 2,
-        feedback: 'Minimum length met',
-        color: 'bg-amber-500',
-      },
-      {
-        length: 11,
-        score: 2,
-        feedback: 'Minimum length met',
-        color: 'bg-amber-500',
-      },
-      {
-        length: 12,
-        score: 3,
-        feedback: 'Good password length',
-        color: 'bg-blue-500',
-      },
-      {
         length: 15,
+        score: 2,
+        feedback: 'Minimum length met',
+        color: 'bg-amber-500',
+      },
+      {
+        length: 19,
+        score: 2,
+        feedback: 'Minimum length met',
+        color: 'bg-amber-500',
+      },
+      {
+        length: 20,
         score: 3,
         feedback: 'Good password length',
         color: 'bg-blue-500',
       },
       {
-        length: 16,
+        length: 23,
+        score: 3,
+        feedback: 'Good password length',
+        color: 'bg-blue-500',
+      },
+      {
+        length: 24,
         score: 4,
         feedback: 'Excellent password length',
         color: 'bg-green-500',
@@ -436,6 +436,23 @@ describe('Register', () => {
       expect(component.registerForm.enabled).toBe(true);
 
       expect(router.navigate).not.toHaveBeenCalled();
+    });
+
+    it('counts Unicode code points like the registration API', () => {
+      component.password.setValue('🌱'.repeat(14));
+      expect(component.password.hasError('minlength')).toBe(true);
+      component.password.setValue('🌱'.repeat(128));
+      expect(component.password.valid).toBe(true);
+    });
+
+    it('explains a blocked password without rendering raw API messages', () => {
+      register.mockReturnValue(throwError(() => new HttpErrorResponse({
+        status: 422,
+        error: { detail: [{ type: 'common_password' }] },
+      })));
+      fillValidForm();
+      component.submit();
+      expect(component.errorMessage()).toBe('Choose a less common password.');
     });
 
     it('handles unexpected errors', () => {

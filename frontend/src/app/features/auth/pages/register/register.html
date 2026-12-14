@@ -222,7 +222,7 @@
               }
 
               <p class="mt-2 text-xs text-slate-500">
-                Use 8–128 characters. Prefer a long,
+                Use 15–128 characters. Prefer a long,
                 unique password or passphrase.
               </p>
 
@@ -235,7 +235,7 @@
                   @if (password.hasError('required')) {
                     Password is required.
                   } @else if (password.hasError('minlength')) {
-                    Password must contain at least 8 characters.
+                    Password must contain at least 15 characters.
                   } @else if (password.hasError('maxlength')) {
                     Password cannot exceed 128 characters.
                   }

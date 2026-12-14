@@ -1,5 +1,7 @@
 
 from fastapi import FastAPI, Depends, HTTPException
+from fastapi.exceptions import RequestValidationError
+from fastapi.responses import JSONResponse
 from sqlalchemy import text
 from sqlalchemy.exc import SQLAlchemyError
 from sqlalchemy.orm import Session
@@ -19,6 +21,15 @@ def create_app() -> FastAPI:
         redoc_url="/redoc" if settings.DEBUG else None,
         openapi_url="/openapi.json" if settings.DEBUG else None,
     )
+    @app.exception_handler(RequestValidationError)
+    async def validation_error(request, exc):
+        # FastAPI validation details can include plaintext input and context.
+        details = [
+            {key: error[key] for key in ("loc", "type", "msg")}
+            for error in exc.errors()
+        ]
+        return JSONResponse(status_code=422, content={"detail": details})
+
     for router in (auth_router, users_router, admin_router):
         app.include_router(router, prefix="/api/v1")
 

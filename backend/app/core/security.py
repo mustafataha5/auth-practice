@@ -8,6 +8,10 @@ def hash_password(password: str) -> str:
     return password_hasher.hash(password)
 
 
+def password_needs_upgrade(hashed_password: str) -> bool:
+    return password_hasher.current_hasher.check_needs_rehash(hashed_password)
+
+
 def verify_password(
     plain_password: str,
     hashed_password: str,

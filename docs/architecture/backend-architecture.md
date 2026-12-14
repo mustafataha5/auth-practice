@@ -269,7 +269,7 @@ the versioned prefix:
 |---|---|---|---|
 | POST | /auth/register | Public, rate-limited, CSRF validation | 201 UserResponse |
 | POST | /auth/login | Public, rate-limited, CSRF validation | 200 TokenResponse + refresh cookie |
-| POST | /auth/refresh | Valid refresh cookie and CSRF validation | 200 TokenResponse + rotated cookie |
+| POST | /auth/refresh | Valid refresh cookie, CSRF validation and IP rate limit | 200 TokenResponse + rotated cookie |
 | POST | /auth/logout | CSRF validation; refresh cookie when present | 200 LogoutResponse |
 | GET | /auth/me | Valid Bearer authentication | 200 UserResponse |
 | GET | /users/me/roles | Valid Bearer authentication | 200 UserRolesResponse |

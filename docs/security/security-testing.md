@@ -16,7 +16,7 @@ PR #14.
 Frontend automated verification was completed through
 PR #15.
 
-PR #23 merged. The 13 new cases in test_auth_boundaries.py cover session expiry, deactivation, JWT claims, malformed cookies, Redis outages and registration limits. Migration verification remains pending. Security, deployment and release review remain open.
+PR #23 merged. The 13 new cases in test_auth_boundaries.py cover session expiry, deactivation, JWT claims, malformed cookies, Redis outages and registration limits. PR #24 merged. Empty database upgrades passed on PostgreSQL 16.2 and 17.12 with Redis 6.2.14. Security, deployment and release review remain open.
 
 The new test_security_hardening.py suite covers registration boundaries,
 blocked values, validation response redaction, legacy login, hash upgrades,
@@ -87,16 +87,16 @@ Local development results on December 14, 2026.
 
 | Metric | Result |
 |---|---|
-| Backend test files | 10 |
-| Backend tests passed | 77 |
+| Backend test files | 11 |
+| Backend tests passed | 78 |
 | Backend tests failed | 0 |
-| Backend execution time | 6.29 seconds |
+| Backend execution time | 6.92 seconds |
 | Backend configuration | DEBUG=false |
 | Frontend test files | 24 |
 | Frontend tests passed | 543 |
 | Frontend tests failed | 0 |
 | Frontend execution time | 4.60 seconds |
-| Total passing automated tests | 620 |
+| Total passing automated tests | 621 |
 | Application TypeScript compilation | Passed |
 | Test TypeScript compilation | Passed |
 | Angular production build | Passed |
@@ -253,17 +253,14 @@ general API tests.
 The dedicated rate-limit test exercises the actual
 Redis-backed implementation separately.
 
-### 5.5 Migration Testing Limitation
+### 5.5 Migration verification
 
-The test fixtures create database tables using
-SQLAlchemy metadata.
-
-Successful backend regression testing does not
-independently verify the complete Alembic migration
-history.
-
-Migration and model consistency must be verified
-separately.
+The API fixtures still use SQLAlchemy metadata in auth_test_db.
+test_migrations.py uses a separate empty auth_migration_<uuid> database.
+The local test role needs CREATEDB. Alembic upgrades to head, then the test
+checks tables, primary keys and Alembic model differences including types
+and server defaults. Cleanup drops only the database created by this test.
+Existing data upgrades, downgrade behavior and role seeding remain separate.
 
 ## 6. Backend HTTPS Test Configuration
 
@@ -320,6 +317,7 @@ These checks remain part of deployment verification.
 backend/tests/
 ├── conftest.py
 ├── test_login_rejection.py
+├── test_migrations.py
 ├── test_rate_limit.py
 ├── test_rbac.py
 ├── test_refresh_security.py
@@ -2201,11 +2199,11 @@ The loopback internal app returned 200 for /health/db. Production isolation is p
 | Backend HTTPS test configuration | Completed |
 | Login timing protection | Completed |
 | Backend dependency manifest | Outstanding reconciliation |
-| Backend development tests | 77 passed |
+| Backend development tests | 78 passed |
 | Frontend feature implementation | Completed |
 | Frontend automated verification | Completed through PR #15 |
 | Frontend development tests | 543 passed |
-| Total passing automated tests | 620 |
+| Total passing automated tests | 621 |
 | Application TypeScript compilation | Passed |
 | Test TypeScript compilation | Passed |
 | Angular production build | Passed |
@@ -2263,9 +2261,9 @@ Completed development work:
 
 Current reported verification baseline:
 
-- 77 passing backend tests.
+- 78 passing backend tests.
 - 543 passing frontend tests.
-- 620 tests across the two recorded runs.
+- 621 tests across the two recorded runs.
 
 Current activity:
 

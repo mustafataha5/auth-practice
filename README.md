@@ -33,14 +33,14 @@ The project aims to establish a reusable, maintainable authentication foundation
 
 ## 📊 Verification Status
 
-On December 14, 543 Angular tests in 24 files and 77 backend tests in 10 files passed in separate runs. Browser checks are separate.
+On December 14, 543 Angular tests in 24 files and 78 backend tests in 11 files passed in separate runs. Browser checks are separate.
 
 | Verification | Result |
 |---|---|
-| Backend automated tests | 77 passed |
+| Backend automated tests | 78 passed |
 | Frontend automated tests | 543 passed |
-| Total automated tests | 620 recorded |
-| Backend test files | 8 |
+| Total automated tests | 621 recorded |
+| Backend test files | 11 |
 | Frontend test files | 24 |
 | Backend test configuration | DEBUG=false |
 | TypeScript application compilation | Passed |
@@ -537,7 +537,7 @@ documentation for detailed schema information.
 
 Latest reported results: December 14, 2026.
 
-**77 passed in 6.29 seconds with DEBUG=false.**
+**78 passed in 6.92 seconds with DEBUG=false.**
 
 | Test suite | Passed |
 |---|---:|
@@ -551,7 +551,8 @@ Latest reported results: December 14, 2026.
 | Session management | 12 |
 | Security hardening | 14 |
 | Auth boundaries | 13 |
-| **Total** | **77** |
+| Alembic upgrade | 1 |
+| **Total** | **78** |
 
 ### Backend Test Files
 
@@ -562,6 +563,7 @@ backend/tests/
 ├── test_auth_boundaries.py
 ├── test_auth_csrf.py
 ├── test_login_rejection.py
+├── test_migrations.py
 ├── test_rate_limit.py
 ├── test_rbac.py
 ├── test_refresh_security.py
@@ -597,6 +599,13 @@ Redis, and application configuration.
 
 The test infrastructure uses a dedicated PostgreSQL database
 named `auth_test_db`.
+
+The API fixtures still use SQLAlchemy metadata in auth_test_db.
+test_migrations.py uses a separate empty auth_migration_<uuid> database.
+The local test role needs CREATEDB. Alembic upgrades to head, then the test
+checks tables, primary keys and Alembic model differences including types
+and server defaults. Cleanup drops only the database created by this test.
+Existing data upgrades, downgrade behavior and role seeding remain separate.
 
 Never configure test execution against a production database.
 

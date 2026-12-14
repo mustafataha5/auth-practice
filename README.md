@@ -1021,3 +1021,41 @@ GitHub: [@mustafataha5](https://github.com/mustafataha5)
 ---
 
 **Auth Practice — Building a reusable and secure full-stack authentication foundation through practical implementation.**
+
+## Local HTTPS deployment rehearsal
+
+Run `bash verify-stack.sh` from the repository root with Docker Compose v2,
+OpenSSL and curl. Open https://localhost:8443/login. The self-signed
+certificate is for local testing only. Keep .env.stack and .env.tls private.
+The stack uses 172.30.56.0/24, a separate database volume and a fixed
+trusted proxy address. Keep .env.stack for subsequent starts.
+Stop with `docker compose --env-file .env.stack -f compose.stack.yaml down`.
+Use a trusted certificate and the actual origin before external deployment.
+
+### Docker verification — December 14, 2026
+
+The local HTTPS deployment was verified using Docker Compose
+on WSL2.
+
+| Verification | Result |
+|---|---|
+| FastAPI container | Passed |
+| Angular and Nginx container | Passed |
+| PostgreSQL 17 | Passed |
+| Redis 7 | Passed |
+| Alembic migrations | Passed |
+| Default USER role initialization | Passed |
+| HTTPS smoke test | Passed |
+| Unauthorized API rejection | Passed |
+| Database persistence | Passed |
+| Container recreation | Passed |
+
+The trusted Nginx address is excluded from Docker's
+dynamic IP allocation range.
+
+### Deployment commands
+
+Build and verify:
+
+```bash
+bash verify-stack.sh

@@ -574,7 +574,7 @@ Branches: `build/dependency-cleanup`, `build/production-docker`
 - [x] Separate runtime and development dependencies.
 - [x] Investigate httpx2 and httpcore2 and verify a clean install.
 - [x] Run pip-audit and npm audit.
-- [ ] Complete Step 25.
+- [x] Complete local Docker deployment verification.
 - [ ] Verify trusted proxy headers, client IP handling and network isolation.
 - [ ] Update deployment documentation.
 
@@ -634,24 +634,24 @@ OWASP compliance or an independent security audit.
 
 ## Step 25 — Deployment Preparation
 
-Status: Pending.
+Status: Local HTTPS deployment and database persistence verified. Final browser and external deployment acceptance pending.
 
 ### Docker
 
-- [ ] Backend production Dockerfile
-- [ ] Frontend multi-stage production Dockerfile
-- [ ] Nginx configuration for the Angular application
-- [ ] Angular client-side routing fallback
-- [ ] Full-stack Docker Compose configuration
-- [ ] Backend and frontend service health checks
+- [x] Backend production Dockerfile
+- [x] Frontend multi-stage production Dockerfile
+- [x] Nginx configuration for the Angular application
+- [x] Angular client-side routing fallback
+- [x] Full-stack Docker Compose configuration
+- [x] Backend and frontend service health checks
 - [x] PostgreSQL and Redis development health checks
 - [x] PostgreSQL named volume configuration
-- [ ] Verify database persistence after container recreation
-- [ ] Environment variable configuration
+- [x] Verify database persistence after container recreation
+- [x] Environment variable configuration
 - [x] Tracked .env.example without real secrets
-- [ ] Database migration procedure
+- [x] Database migration procedure
 - [ ] Production HTTPS and cookie configuration
-- [ ] Validate full-stack container deployment
+- [x] Validate full-stack container deployment
 
 ## Step 26 — CI/CD
 
@@ -733,7 +733,7 @@ Current task:
 - [x] Prevent automatic session restoration after an unconfirmed logout and repeat SES-09.
 - [x] Complete Step 23 integration review and reconcile outstanding cases.
 - [x] Complete Step 24.5 application review.
-- [ ] Start Step 25 production Docker work.
+- [x] Implement and verify local HTTPS Docker deployment.
 
 Target:
 

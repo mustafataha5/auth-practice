@@ -16,7 +16,7 @@ PR #14.
 Frontend automated verification was completed through
 PR #15.
 
-Part 2 verified locally on top of b2c3ab4. Security, deployment and release review remain open.
+PR #23 merged. The 13 new cases in test_auth_boundaries.py cover session expiry, deactivation, JWT claims, malformed cookies, Redis outages and registration limits. Migration verification remains pending. Security, deployment and release review remain open.
 
 The new test_security_hardening.py suite covers registration boundaries,
 blocked values, validation response redaction, legacy login, hash upgrades,
@@ -87,16 +87,16 @@ Local development results on December 14, 2026.
 
 | Metric | Result |
 |---|---|
-| Backend test files | 9 |
-| Backend tests passed | 64 |
+| Backend test files | 10 |
+| Backend tests passed | 77 |
 | Backend tests failed | 0 |
-| Backend execution time | 6.61 seconds |
+| Backend execution time | 6.29 seconds |
 | Backend configuration | DEBUG=false |
 | Frontend test files | 24 |
 | Frontend tests passed | 543 |
 | Frontend tests failed | 0 |
 | Frontend execution time | 4.60 seconds |
-| Total passing automated tests | 607 |
+| Total passing automated tests | 620 |
 | Application TypeScript compilation | Passed |
 | Test TypeScript compilation | Passed |
 | Angular production build | Passed |
@@ -2201,11 +2201,11 @@ The loopback internal app returned 200 for /health/db. Production isolation is p
 | Backend HTTPS test configuration | Completed |
 | Login timing protection | Completed |
 | Backend dependency manifest | Outstanding reconciliation |
-| Backend development tests | 64 passed |
+| Backend development tests | 77 passed |
 | Frontend feature implementation | Completed |
 | Frontend automated verification | Completed through PR #15 |
 | Frontend development tests | 543 passed |
-| Total passing automated tests | 607 |
+| Total passing automated tests | 620 |
 | Application TypeScript compilation | Passed |
 | Test TypeScript compilation | Passed |
 | Angular production build | Passed |
@@ -2263,9 +2263,9 @@ Completed development work:
 
 Current reported verification baseline:
 
-- 64 passing backend tests.
+- 77 passing backend tests.
 - 543 passing frontend tests.
-- 607 tests across the two recorded runs.
+- 620 tests across the two recorded runs.
 
 Current activity:
 

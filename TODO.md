@@ -11,22 +11,22 @@ Last updated: December 14, 2026.
 - Frontend feature implementation: Completed
 - Backend corrections: Completed through PR #14
 - Frontend automated verification: Completed through PR #15
-- Security hardening part 1 merged in PR #22. Part 2 verified locally, pending merge.
+- Security hardening part 1 merged in PR #22. Part 2 merged in PR #23.
 - Full-stack integration testing: Reviewed
 - Final security verification: In progress
 - Deployment and release: Pending
 
 ### Latest Verification Baseline
 
-On December 14, 543 Angular tests in 24 files and 64 backend tests in 9 files passed locally on the part 2 branch. Browser checks are separate. Dependency audits are from December 12.
+On December 14, 543 Angular tests in 24 files and 77 backend tests in 10 files passed in separate runs. Browser checks are separate. Dependency audits are from December 12.
 
 | Verification | Result |
 |---|---|
-| Backend test files | 9 |
-| Backend tests | 64 passed |
+| Backend test files | 10 |
+| Backend tests | 77 passed |
 | Frontend test files | 24 |
 | Frontend tests | 543 passed |
-| Total automated tests | 607 recorded |
+| Total automated tests | 620 recorded |
 | Backend test configuration | DEBUG=false |
 | TypeScript application compilation | Passed |
 | TypeScript test compilation | Passed |
@@ -560,10 +560,10 @@ Branch: `fix/security-hardening-part-2` from b2c3ab4.
 
 Branches: `test/backend-security-coverage`, `test/database-migrations`
 
-- [ ] Test expired refresh sessions and deactivated users during refresh.
-- [ ] Test expired JWTs, incorrect token types and session ID mismatches.
-- [ ] Test Redis outages and HTTP 503 responses.
-- [ ] Test malformed refresh cookies and registration rate limits. Refresh limits covered on December 14.
+- [x] Test expired refresh sessions and deactivated users during refresh.
+- [x] Test expired JWTs, incorrect token types and session ID mismatches.
+- [x] Test Redis outages and HTTP 503 responses.
+- [x] Test malformed refresh cookies and registration rate limits. Refresh limits covered on December 14.
 - [ ] Apply Alembic migrations to empty PostgreSQL and compare with models.
 - [ ] Run the full backend suite and update security-testing.md before review and merge.
 

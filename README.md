@@ -33,13 +33,13 @@ The project aims to establish a reusable, maintainable authentication foundation
 
 ## 📊 Verification Status
 
-On December 14, 543 Angular tests in 24 files and 64 backend tests in 9 files passed locally on the part 2 branch. Browser checks are separate.
+On December 14, 543 Angular tests in 24 files and 77 backend tests in 10 files passed in separate runs. Browser checks are separate.
 
 | Verification | Result |
 |---|---|
-| Backend automated tests | 64 passed |
+| Backend automated tests | 77 passed |
 | Frontend automated tests | 543 passed |
-| Total automated tests | 607 recorded |
+| Total automated tests | 620 recorded |
 | Backend test files | 8 |
 | Frontend test files | 24 |
 | Backend test configuration | DEBUG=false |
@@ -537,7 +537,7 @@ documentation for detailed schema information.
 
 Latest reported results: December 14, 2026.
 
-**64 passed in 6.61 seconds with DEBUG=false.**
+**77 passed in 6.29 seconds with DEBUG=false.**
 
 | Test suite | Passed |
 |---|---:|
@@ -550,7 +550,8 @@ Latest reported results: December 14, 2026.
 | Registration | 7 |
 | Session management | 12 |
 | Security hardening | 14 |
-| **Total** | **64** |
+| Auth boundaries | 13 |
+| **Total** | **77** |
 
 ### Backend Test Files
 
@@ -558,6 +559,7 @@ Latest reported results: December 14, 2026.
 backend/tests/
 ├── conftest.py
 ├── test_api_exposure.py
+├── test_auth_boundaries.py
 ├── test_auth_csrf.py
 ├── test_login_rejection.py
 ├── test_rate_limit.py

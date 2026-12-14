@@ -38,6 +38,7 @@ from app.services.auth_service import (
 
 from app.core.rate_limit import (
     login_rate_limit,
+    refresh_rate_limit,
     registration_rate_limit,
 )
 
@@ -102,7 +103,7 @@ def login(
 @router.post(
     "/refresh",
     response_model=TokenResponse,
-    dependencies=[Depends(require_csrf)],
+    dependencies=[Depends(require_csrf), Depends(refresh_rate_limit)],
 )
 def refresh(
     response: Response,

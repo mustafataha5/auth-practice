@@ -1,7 +1,7 @@
 
 # Auth Practice — V1.0.0 Roadmap
 
-Last updated: December 13, 2026.
+Last updated: December 14, 2026.
 
 ## Current Development Status
 
@@ -11,29 +11,29 @@ Last updated: December 13, 2026.
 - Frontend feature implementation: Completed
 - Backend corrections: Completed through PR #14
 - Frontend automated verification: Completed through PR #15
-- Documentation checkpoint merged through PR #21.
+- Security hardening part 1 merged in PR #22. Part 2 verified locally, pending merge.
 - Full-stack integration testing: Reviewed
 - Final security verification: In progress
 - Deployment and release: Pending
 
 ### Latest Verification Baseline
 
-541 Angular tests passed in 24 files on December 13. All 50 backend tests passed on December 13. Browser checks are separate. Dependency audits are from December 12.
+On December 14, 543 Angular tests in 24 files and 64 backend tests in 9 files passed locally on the part 2 branch. Browser checks are separate. Dependency audits are from December 12.
 
 | Verification | Result |
 |---|---|
-| Backend test files | 8 |
-| Backend tests | 50 passed |
+| Backend test files | 9 |
+| Backend tests | 64 passed |
 | Frontend test files | 24 |
-| Frontend tests | 541 passed |
-| Total automated tests | 591 recorded |
+| Frontend tests | 543 passed |
+| Total automated tests | 607 recorded |
 | Backend test configuration | DEBUG=false |
 | TypeScript application compilation | Passed |
 | TypeScript test compilation | Passed |
 | Angular production build | Passed |
 | npm audit | 0 vulnerabilities reported |
-| Initial production bundle | 337.91 kB |
-| Estimated initial transfer size | 88.95 kB |
+| Initial production bundle | 338.06 kB |
+| Estimated initial transfer size | 89.02 kB |
 
 Frontend automated verification was merged through PR #15.
 
@@ -547,14 +547,14 @@ Branch: `fix/security-hardening`
 
 #### Monday 14 — Security hardening, part 2 (3–5 hours)
 
-Continue on `fix/security-hardening`.
+Branch: `fix/security-hardening-part-2` from b2c3ab4.
 
-- [ ] Upgrade outdated password hashes after successful authentication.
-- [ ] Add Redis rate limiting to refresh.
-- [ ] Review minimum password length and existing account compatibility.
-- [ ] Block common passwords at registration.
-- [ ] Test new controls and run full regression suites.
-- [ ] Update security documentation and review before merging.
+- [x] Upgrade outdated password hashes after successful authentication.
+- [x] Add Redis rate limiting to refresh.
+- [x] Review minimum password length and existing account compatibility.
+- [x] Block common passwords at registration.
+- [x] Test new controls and run full regression suites.
+- [x] Update security documentation and review before merging.
 
 #### Tuesday 15 — Backend coverage and migrations (4–6 hours)
 
@@ -563,7 +563,7 @@ Branches: `test/backend-security-coverage`, `test/database-migrations`
 - [ ] Test expired refresh sessions and deactivated users during refresh.
 - [ ] Test expired JWTs, incorrect token types and session ID mismatches.
 - [ ] Test Redis outages and HTTP 503 responses.
-- [ ] Test malformed refresh cookies and registration and refresh rate limits.
+- [ ] Test malformed refresh cookies and registration rate limits. Refresh limits covered on December 14.
 - [ ] Apply Alembic migrations to empty PostgreSQL and compare with models.
 - [ ] Run the full backend suite and update security-testing.md before review and merge.
 

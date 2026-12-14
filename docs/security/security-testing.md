@@ -1,7 +1,7 @@
 
 # Security Testing and Release Verification
 
-**Last updated:** December 13, 2026
+**Last updated:** December 14, 2026
 
 **Target release:** v1.0.0
 
@@ -16,8 +16,14 @@ PR #14.
 Frontend automated verification was completed through
 PR #15.
 
-Reviewed implementation: 735668e. Backend and frontend tests passed
-(33 and 541 respectively). Security, deployment and release review remain open.
+Part 2 verified locally on top of b2c3ab4. Security, deployment and release review remain open.
+
+The new test_security_hardening.py suite covers registration boundaries,
+blocked values, validation response redaction, legacy login, hash upgrades,
+rejected credentials, refresh throttling and Redis failure. The Angular suite
+checks Unicode length and safe feedback. The isolated test services used
+PostgreSQL 16.2 and Redis 6.2.14. Repeat against the Compose versions before release.
+Browser acceptance, proxy behavior and dependency audits were not rerun.
 
 ## 1. Testing Objectives
 
@@ -77,25 +83,25 @@ establish all real browser and deployment behavior.
 
 ## 3. Current Verification Baseline
 
-Reported development results on December 12, 2026.
+Local development results on December 14, 2026.
 
 | Metric | Result |
 |---|---|
-| Backend test files | 6 |
-| Backend tests passed | 33 |
+| Backend test files | 9 |
+| Backend tests passed | 64 |
 | Backend tests failed | 0 |
-| Backend execution time | 4.04 seconds |
+| Backend execution time | 6.61 seconds |
 | Backend configuration | DEBUG=false |
 | Frontend test files | 24 |
-| Frontend tests passed | 522 |
+| Frontend tests passed | 543 |
 | Frontend tests failed | 0 |
-| Frontend execution time | 14.49 seconds |
-| Total passing automated tests | 555 |
+| Frontend execution time | 4.60 seconds |
+| Total passing automated tests | 607 |
 | Application TypeScript compilation | Passed |
 | Test TypeScript compilation | Passed |
 | Angular production build | Passed |
-| Production build duration | 6.801 seconds |
-| npm audit | 0 vulnerabilities reported |
+| Production build duration | 3.592 seconds |
+| npm audit (December 12) | 0 vulnerabilities reported |
 
 The backend and frontend results were reported from
 separate development test executions.
@@ -109,9 +115,10 @@ remains required before publishing v1.0.0.
 |---|---:|---:|
 | Previous development baseline | 30 | 298 |
 | December 12 verification | 33 | 522 |
-| Net new tests | 3 | 224 |
+| December 13 verification | 50 | 541 |
+| December 14 part 2 | 64 | 543 |
 
-Total net increase: 227 automated tests.
+Part 2 added 14 backend tests and 2 frontend tests.
 
 ## 4. Backend Dependency Verification
 
@@ -2194,11 +2201,11 @@ The loopback internal app returned 200 for /health/db. Production isolation is p
 | Backend HTTPS test configuration | Completed |
 | Login timing protection | Completed |
 | Backend dependency manifest | Outstanding reconciliation |
-| Backend development tests | 50 passed |
+| Backend development tests | 64 passed |
 | Frontend feature implementation | Completed |
 | Frontend automated verification | Completed through PR #15 |
-| Frontend development tests | 541 passed |
-| Total passing automated tests | 591 |
+| Frontend development tests | 543 passed |
+| Total passing automated tests | 607 |
 | Application TypeScript compilation | Passed |
 | Test TypeScript compilation | Passed |
 | Angular production build | Passed |
@@ -2256,9 +2263,9 @@ Completed development work:
 
 Current reported verification baseline:
 
-- 50 passing backend tests.
-- 541 passing frontend tests.
-- 591 tests across the two recorded runs.
+- 64 passing backend tests.
+- 543 passing frontend tests.
+- 607 tests across the two recorded runs.
 
 Current activity:
 

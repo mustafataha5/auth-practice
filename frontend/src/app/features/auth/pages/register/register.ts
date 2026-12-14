@@ -10,6 +10,7 @@ import {
 import {
   FormBuilder,
   ReactiveFormsModule,
+  ValidatorFn,
   Validators,
 } from '@angular/forms';
 
@@ -36,6 +37,14 @@ import {
 import {
   passwordMatchValidator,
 } from '../../../../core/validators/password-match.validator';
+
+// Match the API's Unicode code point count, including supplementary characters.
+const passwordLength: ValidatorFn = control => {
+  const length = Array.from(control.value ?? '').length;
+  if (length < 15) return { minlength: true };
+  if (length > 128) return { maxlength: true };
+  return null;
+};
 
 @Component({
   selector: 'app-register',
@@ -86,8 +95,7 @@ export class Register {
         '',
         [
           Validators.required,
-          Validators.minLength(8),
-          Validators.maxLength(128),
+          passwordLength,
         ],
       ],
 
@@ -122,20 +130,22 @@ export class Register {
     { initialValue: '' },
   );
 
+  private readonly passwordLength = computed(() => Array.from(this.passwordValue()).length);
+
   // Password length feedback
   readonly passwordScore = computed(() => {
-    const length = this.passwordValue().length;
+    const length = this.passwordLength();
 
     if (length === 0) return 0;
-    if (length < 8) return 1;
-    if (length < 12) return 2;
-    if (length < 16) return 3;
+    if (length < 15) return 1;
+    if (length < 20) return 2;
+    if (length < 24) return 3;
 
     return 4;
   });
 
   readonly passwordFeedback = computed(() => {
-    const length = this.passwordValue().length;
+    const length = this.passwordLength();
 
     if (length > 128) {
       return 'Maximum length exceeded';
@@ -160,7 +170,7 @@ export class Register {
   });
 
   readonly passwordColor = computed(() => {
-    if (this.passwordValue().length > 128) {
+    if (this.passwordLength() > 128) {
       return 'bg-red-500';
     }
 

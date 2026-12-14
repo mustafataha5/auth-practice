@@ -229,8 +229,16 @@ require review during final security verification.
 
 ### 6.2 Password Validation
 
-The authentication registration workflow currently
-supports passwords between 8 and 128 characters.
+Registration accepts 15–128 Unicode code points. Existing credentials remain valid.
+The minimum follows [NIST SP 800-63B-4 §3.1.1.2](https://pages.nist.gov/800-63-4/sp800-63b.html#passwordver).
+The local blocklist checks whole values and a few predictable sequences.
+Case folding and trimming apply only to the comparison. The hash uses the original input.
+This list has limited coverage and does not check a breach database.
+Validation responses omit input and context fields.
+
+On successful active-account login, pwdlib checks the stored Argon2 parameters.
+An upgrade and session creation commit together. If the original hash or active
+status changes before the update, the transaction rolls back and login fails.
 
 The frontend provides password confirmation validation
 and password length feedback.
@@ -1358,7 +1366,7 @@ Requests failing the CSRF requirements receive HTTP 403.
 ### 25.3 Current CSRF Scope
 
 All four authentication POST routes use require_csrf.
-Login and registration also enforce rate limits.
+Login, registration and refresh enforce rate limits.
 
 SameSite cookie configuration supplements explicit
 CSRF validation.
@@ -1415,6 +1423,7 @@ Redis Lua operation.
 |---|---:|---|---|
 | Login | 10 requests | 60 seconds | Client IP |
 | Registration | 5 requests | 3600 seconds | Client IP |
+| Refresh | 30 requests | 60 seconds | Client IP |
 
 ### 27.2 Rate-Limit Responses
 
@@ -1445,12 +1454,12 @@ client addresses are handled appropriately.
 
 ### 27.5 Current Rate-Limiting Limitations
 
-- Rate limiting currently applies to login and registration.
+- Rate limiting applies to login, registration and refresh.
 - Counters are scoped to client IP addresses.
 - Redis rate-limit counters are temporary.
 - Redis restarts remove existing counters.
 - Account-specific authentication throttling is not implemented.
-- Refresh-specific rate limiting is not currently implemented.
+- Shared IPs share the refresh quota. Validate the threshold behind the deployment proxy. HTTP 429 and 503 leave the server session intact, but Angular clears local state on refresh failure.
 
 These limitations require review during Step 24.
 

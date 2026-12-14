@@ -1078,8 +1078,8 @@ Implemented behavior:
 
 - Email validation.
 - Required password validation.
-- Minimum password length of 8 characters.
-- Maximum password length of 128 characters.
+- Minimum registration password length of 15 Unicode code points. Login still accepts existing passwords.
+- Maximum registration password length of 128 Unicode code points. A common_password error displays a local message.
 - Password confirmation validation.
 - Password length feedback.
 - Independent password visibility controls.

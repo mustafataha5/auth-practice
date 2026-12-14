@@ -33,13 +33,13 @@ The project aims to establish a reusable, maintainable authentication foundation
 
 ## 📊 Verification Status
 
-541 Angular tests passed in 24 files on December 13. All 50 backend tests passed on December 13. Browser checks are separate.
+On December 14, 543 Angular tests in 24 files and 64 backend tests in 9 files passed locally on the part 2 branch. Browser checks are separate.
 
 | Verification | Result |
 |---|---|
-| Backend automated tests | 50 passed |
-| Frontend automated tests | 541 passed |
-| Total automated tests | 591 recorded |
+| Backend automated tests | 64 passed |
+| Frontend automated tests | 543 passed |
+| Total automated tests | 607 recorded |
 | Backend test files | 8 |
 | Frontend test files | 24 |
 | Backend test configuration | DEBUG=false |
@@ -208,7 +208,9 @@ auth-practice/
 
 - User registration and email normalization.
 - Login and logout.
-- Argon2id password hashing.
+- Argon2id password hashing with parameter upgrades on successful login.
+- Registration accepts 15–128 Unicode code points and checks a small local blocklist.
+- Redis limits refresh to 30 requests per peer IP per 60 seconds.
 - Short-lived JWT access tokens.
 - Refresh token rotation.
 - Refresh token reuse detection.
@@ -533,9 +535,9 @@ documentation for detailed schema information.
 
 ## 🧪 Backend Testing
 
-Latest reported results: December 13, 2026.
+Latest reported results: December 14, 2026.
 
-**50 passed in 7.30 seconds with DEBUG=false.**
+**64 passed in 6.61 seconds with DEBUG=false.**
 
 | Test suite | Passed |
 |---|---:|
@@ -547,7 +549,8 @@ Latest reported results: December 13, 2026.
 | Refresh security | 3 |
 | Registration | 7 |
 | Session management | 12 |
-| **Total** | **50** |
+| Security hardening | 14 |
+| **Total** | **64** |
 
 ### Backend Test Files
 
@@ -561,6 +564,7 @@ backend/tests/
 ├── test_rbac.py
 ├── test_refresh_security.py
 ├── test_registration.py
+├── test_security_hardening.py
 └── test_sessions.py
 ```
 
@@ -611,9 +615,9 @@ December 12, 2026, and merged through PR #15.
 ### Latest Results
 
 - Test files: 24 passed.
-- Tests: 541 passed.
+- Tests: 543 passed.
 - Failed tests: 0.
-- Execution time: 10.32 seconds.
+- Execution time: 4.60 seconds.
 - TypeScript application compilation: Passed.
 - TypeScript test compilation: Passed.
 - Angular production build: Passed.
@@ -699,15 +703,15 @@ npm run build -- --configuration production
 
 ### Latest Production Build Results
 
-Reported on December 13, 2026.
+Reported on December 14, 2026.
 
 | Bundle | Raw size | Estimated transfer size |
 |---|---:|---:|
-| Main JavaScript | 311.08 kB | 83.90 kB |
+| Main JavaScript | 311.23 kB | 83.97 kB |
 | Styles | 26.83 kB | 5.05 kB |
-| **Initial total** | **337.91 kB** | **88.95 kB** |
+| **Initial total** | **338.06 kB** | **89.02 kB** |
 
-Build generation completed in 4.077 seconds.
+Build generation completed in 3.592 seconds.
 
 ### Lazy-Loaded Feature Bundles
 

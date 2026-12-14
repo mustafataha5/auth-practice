@@ -1,0 +1,73 @@
+name: auth-stack
+services:
+  db:
+    image: postgres:17
+    environment:
+      POSTGRES_PASSWORD: ${STACK_ADMIN:?required}
+      POSTGRES_DB: auth
+      APP_PASSWORD: ${STACK_DB:?required}
+    volumes:
+      - pg:/var/lib/postgresql/data
+      - ./init-db.sh:/docker-entrypoint-initdb.d/init.sh:ro
+    networks: [data]
+    healthcheck:
+      test: ["CMD", "pg_isready", "-h", "127.0.0.1", "-U", "postgres", "-d", "auth"]
+      interval: 3s
+      timeout: 3s
+      retries: 20
+  redis:
+    image: redis:7-alpine
+    networks: [data]
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 3s
+      timeout: 3s
+      retries: 20
+  migrate:
+    build: ./backend
+    networks: [data]
+    environment: &env
+      DEBUG: "false"
+      DB_HOST: db
+      DB_PORT: "5432"
+      POSTGRES_USER: auth_app
+      POSTGRES_PASSWORD: ${STACK_DB:?required}
+      POSTGRES_DB: auth
+      JWT_SECRET_KEY: ${STACK_JWT:?required}
+      REDIS_URL: redis://redis:6379/0
+      CSRF_ALLOWED_ORIGINS: '["https://localhost:8443"]'
+    depends_on:
+      db: {condition: service_healthy}
+    command: ["sh", "-ec", "alembic upgrade head && python -m app.db.seed_roles"]
+  api:
+    build: ./backend
+    networks: [edge, data]
+    environment: *env
+    depends_on:
+      migrate: {condition: service_completed_successfully}
+      redis: {condition: service_healthy}
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request as u; u.urlopen('http://127.0.0.1:8000/health',timeout=2)"]
+      interval: 5s
+      timeout: 3s
+      retries: 12
+  web:
+    build: ./frontend
+    ports: ["127.0.0.1:8443:8443"]
+    volumes: ["./.env.tls:/tls:ro"]
+    networks:
+      edge: {ipv4_address: 172.30.56.2}
+    depends_on:
+      api: {condition: service_healthy}
+    healthcheck:
+      test: ["CMD", "wget", "-q", "--no-check-certificate", "-O", "-", "https://127.0.0.1:8443/health"]
+      interval: 5s
+      timeout: 3s
+      retries: 12
+networks:
+  data: {internal: true}
+  edge:
+    ipam:
+      config: [{subnet: 172.30.56.0/24, ip_range: 172.30.56.128/25}]
+volumes:
+  pg:

@@ -18,15 +18,15 @@ Last updated: December 14, 2026.
 
 ### Latest Verification Baseline
 
-On December 14, 543 Angular tests in 24 files and 77 backend tests in 10 files passed in separate runs. Browser checks are separate. Dependency audits are from December 12.
+On December 14, 543 Angular tests in 24 files and 78 backend tests in 11 files passed in separate runs. Browser checks are separate. Dependency audits are from December 12.
 
 | Verification | Result |
 |---|---|
-| Backend test files | 10 |
-| Backend tests | 77 passed |
+| Backend test files | 11 |
+| Backend tests | 78 passed |
 | Frontend test files | 24 |
 | Frontend tests | 543 passed |
-| Total automated tests | 620 recorded |
+| Total automated tests | 621 recorded |
 | Backend test configuration | DEBUG=false |
 | TypeScript application compilation | Passed |
 | TypeScript test compilation | Passed |
@@ -564,8 +564,8 @@ Branches: `test/backend-security-coverage`, `test/database-migrations`
 - [x] Test expired JWTs, incorrect token types and session ID mismatches.
 - [x] Test Redis outages and HTTP 503 responses.
 - [x] Test malformed refresh cookies and registration rate limits. Refresh limits covered on December 14.
-- [ ] Apply Alembic migrations to empty PostgreSQL and compare with models.
-- [ ] Run the full backend suite and update security-testing.md before review and merge.
+- [x] Apply Alembic migrations to empty PostgreSQL and compare with models.
+- [x] Run the full backend suite and update security-testing.md before review and merge.
 
 #### Wednesday 16 — Dependencies and production deployment (4–6 hours)
 

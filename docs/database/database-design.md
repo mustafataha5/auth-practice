@@ -1100,15 +1100,12 @@ database server or data that must be preserved.
 
 ### 16.2 Migration Testing Distinction
 
-The automated regression fixtures create database
-tables using SQLAlchemy metadata.
-
-Successful backend regression tests therefore do not
-independently establish that every Alembic migration
-is correct.
-
-Separate migration execution and model consistency
-checks remain necessary for release verification.
+The API fixtures still use SQLAlchemy metadata in auth_test_db.
+test_migrations.py uses a separate empty auth_migration_<uuid> database.
+The local test role needs CREATEDB. Alembic upgrades to head, then the test
+checks tables, primary keys and Alembic model differences including types
+and server defaults. Cleanup drops only the database created by this test.
+Existing data upgrades, downgrade behavior and role seeding remain separate.
 
 ### 16.3 HTTPS Test Configuration
 

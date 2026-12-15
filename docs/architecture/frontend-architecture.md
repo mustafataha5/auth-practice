@@ -1,22 +1,13 @@
 
 # Angular Frontend Architecture
 
-**Last updated:** December 12, 2026
+**Last updated:** December 15, 2026
 
 **Target application release:** v1.0.0
 
-**Status:** Frontend feature implementation and automated
-verification are completed through PR #15.
+**Status:** [CI run 49533401860](https://github.com/mustafataha5/auth-practice/actions/runs/49533401860) passed on December 15, 2026. It covered 78 backend and 543 frontend tests, migrations, both dependency audits and a separate Chrome run against the local HTTPS stack. External production acceptance remains open.
 
-The latest reported verification baseline contains 522
-passing frontend tests across 24 test files.
-
-TypeScript application and test compilation, Angular
-production build and npm dependency audit completed
-successfully.
-
-Full-stack integration, browser security acceptance
-testing and production deployment remain pending.
+Earlier test counts and phase checklists below describe their original development checkpoints. Use [TODO.md](../../TODO.md) for current release status.
 
 ## 1. Architecture Principles
 
@@ -1793,32 +1784,9 @@ Deployment implementation remains scheduled for Step 25.
 
 ## 28. Current Development Checkpoint
 
-Date: December 12, 2026.
+Chrome covered registration, login, reload, a mobile profile viewport, route denial, cross-tab logout, admin statistics and page-local search.
 
-The planned v1 frontend features are implemented.
-
-Step 22 frontend automated verification is completed
-and merged through PR #15.
-
-Current project verification baseline:
-
-- 33 passing backend tests.
-- 522 passing frontend tests.
-- 555 passing automated tests in total.
-- 24 frontend test files.
-- Successful TypeScript application compilation.
-- Successful TypeScript test compilation.
-- Successful Angular production build.
-- Zero vulnerabilities reported by npm audit.
-
-The current development task is documentation
-synchronization.
-
-The next development phase is Step 23, full-stack
-integration testing.
-
-Additional frontend features and unnecessary architecture
-changes are outside the current v1 completion scope.
+See [release notes](../../RELEASE_NOTES.md) for limitations and [deployment checks](../../README.md#external-deployment-checklist) for the external environment.
 
 ## 29. Related Documentation
 

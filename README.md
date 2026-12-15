@@ -7,13 +7,13 @@ Auth Practice explores secure authentication, role-based authorization, session 
 
 The project aims to establish a reusable, maintainable authentication foundation for future full-stack applications.
 
-> **Project status** — Step 23 reviewed. Step 24.5 passed locally. Final security review, deployment and release remain pending.
+> **Project status** — [CI run 49533401860](https://github.com/mustafataha5/auth-practice/actions/runs/49533401860) passed. External deployment verification and publication remain open. See the [release notes](RELEASE_NOTES.md).
 >
 > **Logout recovery** — A pending sign-out blocks automatic restoration and retries logout when the API recovers. This requires shared browser storage and Web Locks. See section 28 of [Security testing](docs/security/security-testing.md).
 >
 > **Backend API version:** 0.1.0
 >
-> **Last updated:** December 13, 2026
+> **Last updated:** December 15, 2026
 
 ## 🎯 Project Objectives
 
@@ -33,7 +33,7 @@ The project aims to establish a reusable, maintainable authentication foundation
 
 ## 📊 Verification Status
 
-On December 14, 543 Angular tests in 24 files and 78 backend tests in 11 files passed in separate runs. Browser checks are separate.
+On December 15, 543 Angular tests in 24 files and 78 backend tests in 11 files passed in separate runs. Browser checks are separate.
 
 | Verification | Result |
 |---|---|
@@ -76,7 +76,7 @@ remains necessary.
 | Infrastructure | Docker, Docker Compose |
 | Backend testing | Pytest, FastAPI TestClient, HTTPX |
 | Frontend testing | Angular Testing Utilities, Vitest, jsdom |
-| CI/CD | GitHub Actions (planned) |
+| CI/CD | GitHub Actions |
 | Project management | GitHub Projects |
 
 ## 🏗️ Architecture
@@ -137,7 +137,7 @@ temporary rate-limit counters.
 Both services include health checks.
 
 FastAPI and Angular run separately during development.
-Full-stack production containerization is planned.
+The production images run together in the local HTTPS stack described below.
 
 ## 📁 Project Structure
 
@@ -508,7 +508,7 @@ and storage events.
 - Dependency audit results reflect the dependency state at execution.
 - A zero-vulnerability npm audit result does not establish complete
   application security.
-- Final backend and frontend dependency reviews remain pending.
+- CI runs pip-audit on runtime requirements and npm audit on the frontend lockfile.
 
 Passing automated tests does not establish OWASP compliance
 or constitute an independent security audit.
@@ -747,8 +747,7 @@ Build artifacts are generated under:
 frontend/dist/frontend/
 ```
 
-Production container deployment and Nginx integration
-remain pending.
+Nginx and the production containers have passed local HTTPS checks. Verify the external origin separately.
 
 ## 🚀 Local Development
 
@@ -909,22 +908,13 @@ between normal container shutdowns.
 | Documentation synchronization | In progress |
 | Step 23 — Full-stack integration | Reviewed |
 | Step 24 — Security verification | Application review complete |
-| Step 25 — Deployment preparation | Pending |
-| Step 26 — CI/CD | Pending |
+| Step 25 — Deployment preparation | Local stack passed, external checks pending |
+| Step 26 — CI/CD | CI passed, publication pending |
 | Step 27 — Final release | Pending |
 
-### Remaining V1.0.0 Work
+### Remaining v1.0.0 work
 
-- Synchronize project documentation.
-- Perform final security verification.
-- Review backend and frontend dependencies.
-- Resolve release-blocking findings.
-- Prepare backend and frontend production Dockerfiles.
-- Configure Nginx and full-stack Docker Compose.
-- Prepare production environment and HTTPS configuration.
-- Implement automated CI checks.
-- Complete release-candidate verification.
-- Publish v1.0.0.
+Verify the external deployment, review any remaining risks and publish only after checking the candidate commit.
 
 See [TODO.md](TODO.md) for the detailed release checklist.
 
@@ -1059,3 +1049,24 @@ Build and verify:
 
 ```bash
 bash verify-stack.sh
+```
+
+## Release verification
+
+[GitHub Actions](.github/workflows/ci.yml) checks pull requests into main and pushes to main. The backend job uses disposable PostgreSQL 17 and Redis 7 services. Alembic upgrades a separate database before pytest creates and drops tables in auth_test_db. Never point the tests at production.
+
+The frontend job checks both TypeScript configurations, Angular tests, the optimized build and npm audit. The stack job builds both images and runs [Chrome acceptance](ci/browser_acceptance.py) against the local certificate. The test creates a random user and grants ADMIN only inside the disposable runner database. Do not run it on a persistent stack.
+
+### External deployment checklist
+
+1. Record the reviewed commit and previous image digests. Verify the database backup and recovery procedure before migration.
+2. Configure a trusted certificate for the public hostname. Restrict trusted proxy addresses to the actual ingress. Keep PostgreSQL, Redis and the API private. Replace the localhost origin in the deployment configuration and verify the effective CSRF allowlist.
+3. Supply independent credentials through the deployment secret store. Verify DEBUG is false. Keep secrets, cookies and tokens out of logs.
+4. Run migrations once, verify the schema and default roles, then check health, the login page and unauthenticated rejection at the public origin. Check Secure, HttpOnly, SameSite and cookie path in an authorized test session.
+5. Verify restoration, refresh, logout, role denial and client IP attribution. Record the commit and sanitized results. If checks fail, stop publication and restore compatible images. Review schema compatibility before any database rollback.
+
+### Publication gate
+
+Pull requests and ordinary pushes only verify code. After recording production acceptance, a maintainer can run **Release verification** on main with the exact full production commit SHA and the publish checkbox selected. That input is a human attestation. CI cannot inspect the production host itself.
+
+Publication depends on backend, frontend and stack success in that run. Only the publication job has write access. It checks main again and refuses to reuse a tag. If tag creation succeeds but publication fails, verify the tag target and complete the release for that same tag after review. Never move or delete a tag to retry. This workflow does not enforce repository-wide branch or tag protection.

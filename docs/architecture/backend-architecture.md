@@ -1,23 +1,15 @@
 
 # Backend Architecture
 
-**Last updated:** December 12, 2026
+**Last updated:** December 15, 2026
 
 **API version:** 0.1.0
 
 **Target application release:** v1.0.0
 
-**Status:** Backend feature implementation and Phase A
-corrections are completed through PR #14.
+**Status:** [CI run 49533401860](https://github.com/mustafataha5/auth-practice/actions/runs/49533401860) passed on December 15, 2026. It covered 78 backend and 543 frontend tests, migrations, both dependency audits and a separate Chrome run against the local HTTPS stack. External production acceptance remains open.
 
-The latest reported backend regression run contains
-33 passing tests with DEBUG=false.
-
-Frontend automated verification was subsequently
-completed through PR #15.
-
-Full-stack integration, final security verification,
-production deployment and release acceptance remain pending.
+Earlier test counts and phase checklists below describe their original development checkpoints. Use [TODO.md](../../TODO.md) for current release status.
 
 ## 1. Architecture Principles
 
@@ -1347,24 +1339,9 @@ compliance or an independent security audit.
 
 ## 20. Current Development Checkpoint
 
-Date: December 12, 2026.
+CI runs Alembic separately from the pytest fixture. Uvicorn trusts only the Compose Nginx address for forwarded client information.
 
-Backend feature implementation and Phase A corrections
-are completed.
-
-The latest development verification baseline contains:
-
-- 33 passing backend tests.
-- 522 passing frontend tests.
-- 555 passing automated tests in total.
-- Successful frontend TypeScript compilation.
-- Successful Angular production build.
-- Zero vulnerabilities reported by the latest npm audit.
-
-Frontend automated verification was merged through PR #15.
-
-The next development phase is Step 23, full-stack
-integration testing, following documentation synchronization.
+See [release notes](../../RELEASE_NOTES.md) for limitations and [deployment checks](../../README.md#external-deployment-checklist) for the external environment.
 
 ## 21. Related Documentation
 

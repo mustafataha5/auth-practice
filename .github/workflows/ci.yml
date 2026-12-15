@@ -1,0 +1,127 @@
+name: Release verification
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+  workflow_dispatch:
+    inputs:
+      production_sha:
+        description: Full main SHA verified on production (leave empty for CI only)
+        type: string
+        required: false
+      publish:
+        description: Publish v1.0.0 after documented production acceptance
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+jobs:
+  backend:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_PASSWORD: ci_only
+          POSTGRES_DB: auth_test_db
+        ports: ['5432:5432']
+        options: >-
+          --health-cmd "pg_isready -U postgres -d auth_test_db"
+          --health-interval 5s --health-timeout 3s --health-retries 12
+      redis:
+        image: redis:7-alpine
+        ports: ['6379:6379']
+        options: >-
+          --health-cmd "redis-cli ping"
+          --health-interval 5s --health-timeout 3s --health-retries 12
+    env:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: ci_only
+      POSTGRES_DB: postgres
+      DB_HOST: 127.0.0.1
+      DB_PORT: '5432'
+      REDIS_URL: redis://127.0.0.1:6379/0
+      DEBUG: 'false'
+    defaults:
+      run:
+        working-directory: backend
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1
+        with:
+          python-version: '3.12'
+      - run: echo "JWT_SECRET_KEY=$(openssl rand -hex 32)" >> "$GITHUB_ENV"
+      - run: python -m pip install -r requirements-dev.txt && python -m pip check
+      - run: alembic upgrade head && alembic check
+      - run: python -m pytest tests/ -q
+      - run: pipx run pip-audit -r requirements.txt
+
+  frontend:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    defaults:
+      run:
+        working-directory: frontend
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38
+        with:
+          node-version: '24'
+          package-manager-cache: false
+      - run: npm ci --no-audit
+      - run: npx --no-install tsc --noEmit -p tsconfig.app.json
+      - run: npx --no-install tsc --noEmit -p tsconfig.spec.json
+      - run: npm test -- --watch=false
+      - run: npm run build -- --configuration production
+      - run: npm audit
+
+  stack:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09
+        with:
+          persist-credentials: false
+      - run: bash verify-stack.sh
+      - run: docker compose --env-file .env.stack -f compose.stack.yaml exec -T api alembic check
+      - name: Exercise Chrome against disposable HTTPS stack
+        env:
+          RUNNER_ENVIRONMENT: ${{ runner.environment }}
+        run: |
+          python3 -m venv "$RUNNER_TEMP/browser"
+          "$RUNNER_TEMP/browser/bin/pip" install playwright==1.55.0
+          "$RUNNER_TEMP/browser/bin/python" ci/browser_acceptance.py
+
+  publish:
+    if: github.event_name == 'workflow_dispatch' && inputs.publish && github.ref == 'refs/heads/main'
+    needs: [backend, frontend, stack]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    concurrency: auth-practice-v1-publication
+    permissions:
+      contents: write
+    steps:
+      - name: Publish only the verified main commit
+        env:
+          GH_TOKEN: ${{ github.token }}
+          VERIFIED_SHA: ${{ inputs.production_sha }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$VERIFIED_SHA" = "$GITHUB_SHA"
+          repo="repos/$GITHUB_REPOSITORY"
+          test "$(gh api "$repo/commits/main" --jq .sha)" = "$GITHUB_SHA"
+          gh api "$repo/contents/RELEASE_NOTES.md?ref=$GITHUB_SHA" --jq .content | base64 --decode > notes.md
+          test -s notes.md
+          # Create a new ref only. An existing tag must never be overwritten or reused.
+          gh api --method POST "$repo/git/refs" -f ref=refs/tags/v1.0.0 -f sha="$GITHUB_SHA" --silent
+          gh release create v1.0.0 --repo "$GITHUB_REPOSITORY" --verify-tag \
+            --title "Auth Practice v1.0.0" --notes-file notes.md

@@ -1,29 +1,19 @@
 
 # Security Testing and Release Verification
 
-**Last updated:** December 14, 2026
+**Last updated:** December 15, 2026
 
 **Target release:** v1.0.0
 
 **API version:** 0.1.0
 
-**Status:** Backend and frontend feature implementation
-is completed.
+**Status:** [CI run 49533401860](https://github.com/mustafataha5/auth-practice/actions/runs/49533401860) passed on December 15, 2026. It covered 78 backend and 543 frontend tests, migrations, both dependency audits and a separate Chrome run against the local HTTPS stack. External production acceptance remains open.
 
-Backend authentication corrections were merged through
-PR #14.
+Earlier test counts and phase checklists below describe their original development checkpoints. Use [TODO.md](../../TODO.md) for current release status.
 
-Frontend automated verification was completed through
-PR #15.
+### Earlier security work
 
-PR #23 merged. The 13 new cases in test_auth_boundaries.py cover session expiry, deactivation, JWT claims, malformed cookies, Redis outages and registration limits. PR #24 merged. Empty database upgrades passed on PostgreSQL 16.2 and 17.12 with Redis 6.2.14. Security, deployment and release review remain open.
-
-The new test_security_hardening.py suite covers registration boundaries,
-blocked values, validation response redaction, legacy login, hash upgrades,
-rejected credentials, refresh throttling and Redis failure. The Angular suite
-checks Unicode length and safe feedback. The isolated test services used
-PostgreSQL 16.2 and Redis 6.2.14. Repeat against the Compose versions before release.
-Browser acceptance, proxy behavior and dependency audits were not rerun.
+PR #23 added authentication boundaries including expired and deactivated sessions, malformed cookies, JWT claims and Redis failures. PR #24 verified empty-database upgrades on PostgreSQL 16.2 and 17.12. The hardening tests cover password policy, validation redaction, legacy password upgrades, throttling and Unicode feedback.
 
 ## 1. Testing Objectives
 
@@ -72,7 +62,7 @@ security audit.
 | Browser security acceptance | Verify cookies, session behavior and concurrency | Pending |
 | Final security review | Review application controls and outstanding risks | Pending |
 | Deployment verification | Verify production infrastructure and configuration | Pending |
-| Continuous integration | Automate regression and build verification | Planned |
+| Continuous integration | Automate regression and build verification | Implemented |
 | Release acceptance | Confirm v1.0.0 readiness | Pending |
 
 Automated verification and production acceptance are
@@ -1778,7 +1768,7 @@ for detailed schema information.
 - [ ] Review cross-site scripting exposure.
 - [ ] Review production security headers.
 - [ ] Review interactive API documentation exposure.
-- [ ] Review dependency vulnerabilities.
+- [x] Review dependency vulnerabilities.
 - [ ] Document outstanding security risks.
 
 ### 39.3 Production Deployment Acceptance
@@ -2021,59 +2011,21 @@ data in recorded evidence.
 
 ## 43. Step 26 — Continuous Integration
 
-Continuous integration remains planned.
+[CI run 49533401860](https://github.com/mustafataha5/auth-practice/actions/runs/49533401860) ran three parallel jobs with read-only repository permissions.
 
-The CI pipeline should provide repeatable automated
-verification for the release candidate.
+| Job | Checks |
+|---|---|
+| backend | Clean development install, pip check, PostgreSQL 17 migrations and Alembic check, Redis 7, pytest and runtime pip-audit |
+| frontend | npm ci, both TypeScript projects, Angular tests, production build and npm audit |
+| stack | Docker builds, HTTPS, role seed, schema check, network isolation, client attribution and Chrome |
 
-### 43.1 Planned Backend Checks
+[Acceptance code](../../ci/browser_acceptance.py) checks that only the web service publishes a loopback port. It inspects the internal data network and confirms that two supplied forwarding headers produce one login counter for the observed peer. This does not establish how a public load balancer attributes clients.
 
-- Install dependencies from requirements-dev.txt.
-- Verify dependency consistency.
-- Prepare isolated PostgreSQL infrastructure.
-- Prepare isolated Redis infrastructure.
-- Configure temporary test secrets.
-- Execute backend regression tests.
-- Verify database migrations.
+Chrome verified refresh cookie rotation on reload. A simulated 401 triggered a real API refresh and retry. This scenario does not wait for natural token expiry. Concurrent requests from the test account returned 200 for its profile and 403 for both administration APIs. Chrome verified the administration pages after an isolated role grant and a fresh login. Chrome also verified Secure, HttpOnly, SameSite=Lax, the cookie path and sign-out across two tabs. Chrome tolerates the rehearsal certificate. The separate curl checks trust the generated certificate explicitly.
 
-### 43.2 Planned Frontend Checks
+On failure, review the first failing job and fix the cause. Repeat all jobs on the candidate. Never use production services for pytest or the browser fixture. See the [external deployment checklist](../../README.md#external-deployment-checklist).
 
-- Install dependencies using npm ci.
-- Run application TypeScript compilation.
-- Run test TypeScript compilation.
-- Execute the frontend regression suite.
-- Generate the Angular production build.
-- Review dependency audit findings.
-
-### 43.3 Planned Container Checks
-
-- Build the backend container.
-- Build the frontend container.
-- Validate Docker Compose configuration.
-- Verify required container health checks.
-- Verify basic application startup.
-
-### 43.4 Suggested CI Workflow
-
-```mermaid
-flowchart TD
-    Change["Pull request"] --> Backend["Backend verification"]
-    Change --> Frontend["Frontend verification"]
-
-    Backend --> Build["Container build checks"]
-    Frontend --> Build
-
-    Build --> Result{"Required checks passed?"}
-    Result -->|Yes| Review["Ready for review"]
-    Result -->|No| Fix["Resolve verification failures"]
-```
-
-- [ ] Implement GitHub Actions workflow.
-- [ ] Verify backend CI jobs.
-- [ ] Verify frontend CI jobs.
-- [ ] Verify container build jobs.
-- [ ] Configure appropriate required checks.
-- [ ] Document CI execution and failure handling.
+The manual publication job depends on all three jobs and checks the operator-supplied production SHA against both the run SHA and main. This is a workflow gate only. External deployment evidence must be reviewed separately.
 
 ## 44. Release Acceptance Criteria
 
@@ -2089,55 +2041,55 @@ planned application scope is complete and verified.
 - [x] Angular production build.
 - [x] Development npm audit.
 - [x] Reconcile backend dependency declarations.
-- [ ] Verify release-candidate clean installation.
-- [ ] Run final backend regression suite.
-- [ ] Run final frontend regression suite.
-- [ ] Verify release-candidate production build.
-- [ ] Review release-candidate dependencies.
+- [x] Verify release-candidate clean installation.
+- [x] Run final backend regression suite.
+- [x] Run final frontend regression suite.
+- [x] Verify release-candidate production build.
+- [x] Review release-candidate dependencies.
 
 ### 44.2 Full-Stack Verification
 
-- [ ] User registration and login.
-- [ ] Authentication session restoration.
-- [ ] Automatic access token refresh.
-- [ ] Refresh token rotation.
-- [ ] Logout and session revocation.
-- [ ] Authentication race protection.
-- [ ] Real browser cross-tab coordination.
-- [ ] Protected route access.
-- [ ] Server-side RBAC.
-- [ ] Administration functionality.
+- [x] User registration and login.
+- [x] Authentication session restoration.
+- [x] Automatic access token refresh.
+- [x] Refresh token rotation.
+- [x] Logout and session revocation.
+- [x] Authentication race protection.
+- [x] Real browser cross-tab coordination.
+- [x] Protected route access.
+- [x] Server-side RBAC.
+- [x] Administration functionality.
 - [ ] Responsive application navigation.
 - [ ] Dynamic error pages.
 - [ ] Contextual error handling.
-- [ ] Record completed acceptance results.
+- [x] Record completed acceptance results.
 
 ### 44.3 Deployment Verification
 
-- [ ] Backend and frontend production containers.
-- [ ] Full-stack Docker Compose configuration.
-- [ ] Nginx routing and API proxy.
-- [ ] Environment configuration.
-- [ ] Database migration execution.
-- [ ] Database persistence.
-- [ ] Service health checks.
+- [x] Backend and frontend production containers.
+- [x] Full-stack Docker Compose configuration.
+- [x] Nginx routing and API proxy.
+- [x] Environment configuration.
+- [x] Database migration execution.
+- [x] Database persistence.
+- [x] Service health checks.
 - [ ] Production HTTPS.
-- [ ] Secure refresh cookies.
-- [ ] Deployment restart behavior.
+- [x] Secure refresh cookies.
+- [x] Deployment restart behavior.
 - [ ] Production authentication acceptance.
 
 ### 44.4 Security Review
 
-- [ ] Review authentication controls.
-- [ ] Review authorization controls.
-- [ ] Review session management.
-- [ ] Review CSRF and CORS.
-- [ ] Review rate limiting.
+- [x] Review authentication controls.
+- [x] Review authorization controls.
+- [x] Review session management.
+- [x] Review CSRF and CORS.
+- [x] Review rate limiting.
 - [ ] Review credentials and secret handling.
 - [ ] Review application logs.
-- [ ] Review dependency vulnerabilities.
+- [x] Review dependency vulnerabilities.
 - [ ] Review infrastructure security.
-- [ ] Document remaining security risks.
+- [x] Document remaining security risks.
 - [ ] Resolve release-blocking findings.
 
 ### 44.5 Documentation and Release
@@ -2148,8 +2100,8 @@ planned application scope is complete and verified.
 - [ ] Finalize database documentation.
 - [ ] Finalize security documentation.
 - [ ] Record final verification results.
-- [ ] Complete CI verification.
-- [ ] Prepare release notes.
+- [x] Complete CI verification.
+- [x] Prepare release notes.
 - [ ] Review outstanding pull requests.
 - [ ] Confirm release acceptance criteria.
 - [ ] Create v1.0.0 Git tag.
@@ -2180,7 +2132,7 @@ The loopback internal app returned 200 for /health/db. Production isolation is p
 | Full-stack integration testing | Reviewed |
 | Final application security verification | Pending |
 | Production deployment | Pending |
-| Continuous integration | Planned |
+| Continuous integration | Passed on the CI stack |
 | v1.0.0 release | Pending |
 
 ## 46. Security Standards and References
@@ -2210,45 +2162,7 @@ established.
 
 ## 47. Current Development Checkpoint
 
-Date: December 13, 2026.
-
-Completed development work:
-
-- Backend authentication implementation.
-- Backend session management.
-- Backend role-based authorization.
-- Backend login timing protection.
-- HTTPS backend test configuration.
-- Backend regression baseline.
-- Angular authentication core.
-- Planned v1 frontend pages.
-- Frontend automated verification.
-- TypeScript compilation.
-- Angular production build.
-- Frontend dependency audit.
-
-Current reported verification baseline:
-
-- 78 passing backend tests.
-- 543 passing frontend tests.
-- 621 tests across the two recorded runs.
-
-Current activity:
-
-- Start Step 25 deployment preparation.
-
-Subsequent release phases:
-
-- Step 24 — Final security verification.
-- Step 25 — Deployment preparation.
-- Step 26 — Continuous integration.
-- Step 27 — Final release.
-
-Target:
-
-Complete Auth Practice v1.0.0 without unnecessary
-scope expansion, while resolving outstanding
-release-blocking security and correctness issues.
+The release candidate requires external production verification before publication. Check [TODO.md](../../TODO.md) for active gates and [release notes](../../RELEASE_NOTES.md) for residual risks.
 
 ## 48. Related Documentation
 

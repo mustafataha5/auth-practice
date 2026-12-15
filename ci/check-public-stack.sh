@@ -19,4 +19,15 @@ for name in db api redis; do
 done
 renew
 sudo env CURL_CA_BUNDLE="$lineage/fullchain.pem" bash run-aws.sh "$PUBLIC_IP" --check
+db_id=$(stack ps -q db)
+public() { sudo env CURL_CA_BUNDLE="$lineage/fullchain.pem" bash deploy/update-aws.sh "$@"; }
+public "$PUBLIC_IP" rotate-key
+sudo test -s /etc/auth-practice/before-update.dump
+test "$(stack ps -q db)" = "$db_id"
+sudo cp /etc/auth-practice/stack.env /etc/auth-practice/previous.env
+# A missing local rollback image must trigger recovery without touching data.
+echo 'FRONTEND_IMAGE=auth-practice-missing:ci' | sudo tee -a /etc/auth-practice/previous.env >/dev/null
+if public "$PUBLIC_IP" rollback; then exit 1; fi
+sudo env CURL_CA_BUNDLE="$lineage/fullchain.pem" bash run-aws.sh "$PUBLIC_IP" --check
+test "$(stack ps -q db)" = "$db_id"
 sudo bash run-aws.sh stop

@@ -8,13 +8,23 @@ envfile=$state/stack.env
 stack() {
   docker compose -p auth-public --env-file "$envfile" -f compose.stack.yaml -f compose.aws.yaml "$@"
 }
-unset STACK_DB STACK_JWT STACK_ADMIN
+unset STACK_DB STACK_JWT STACK_ADMIN BACKEND_IMAGE FRONTEND_IMAGE
 if [[ ${1:-} == stop ]]; then
   PUBLIC_IP=127.0.0.1 stack down
   exit
 fi
 export PUBLIC_IP=${1:?Pass the current public IPv4 address}
-python3 -c 'import ipaddress, os; ipaddress.IPv4Address(os.environ["PUBLIC_IP"])'
+if [[ $PUBLIC_IP =~ ^[0-9.]+$ ]]; then
+  python3 -c 'import ipaddress, os; ipaddress.IPv4Address(os.environ["PUBLIC_IP"])'
+  acme=(--preferred-profile shortlived --ip-address "$PUBLIC_IP")
+  check=-checkip
+elif [[ $PUBLIC_IP =~ ^([a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?\.)+[a-z]{2,63}$ ]]; then
+  acme=(-d "$PUBLIC_IP")
+  check=-checkhost
+else
+  echo 'Expected an IPv4 address or lowercase DNS name' >&2
+  exit 1
+fi
 origin=https://$PUBLIC_IP
 lineage=/etc/letsencrypt/live/auth-practice
 install -d -m 700 "$state"
@@ -35,9 +45,9 @@ if [[ ${2:-} != --check && -n ${2:-} ]]; then exit 2; fi
 if [[ ${2:-} != --check ]]; then
   certbot=/snap/bin/certbot
   [[ -x $certbot ]] || { echo 'Install the Certbot snap first.' >&2; exit 1; }
-  "$certbot" certonly --standalone --preferred-profile shortlived \
-    --cert-name auth-practice --ip-address "$PUBLIC_IP" --keep-until-expiring
-  openssl x509 -in "$lineage/fullchain.pem" -noout -checkip "$PUBLIC_IP" | grep -q 'does match'
+  "$certbot" certonly --standalone \
+    --cert-name auth-practice "${acme[@]}" --keep-until-expiring
+  openssl x509 -in "$lineage/fullchain.pem" -noout "$check" "$PUBLIC_IP" | grep -q 'does match'
   systemctl is-active --quiet snap.certbot.renew.timer || {
     echo 'Check snap.certbot.renew.timer before public deployment.' >&2
     exit 1

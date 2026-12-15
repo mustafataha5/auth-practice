@@ -11,7 +11,7 @@
 
 **Target application release:** v1.0.0
 
-**Status:** [CI run 49533401860](https://github.com/mustafataha5/auth-practice/actions/runs/49533401860) passed on December 15, 2026. It covered 78 backend and 543 frontend tests, migrations, both dependency audits and a separate Chrome run against the local HTTPS stack. External production acceptance remains open.
+**Status:** [CI run 49537381887](https://github.com/mustafataha5/auth-practice/actions/runs/49537381887) passed on December 15, 2026. It covered 78 backend and 543 frontend tests, migrations, both dependency audits and a separate Chrome run against the local HTTPS stack. The public GHCR demo passed. External hosting is outside v1 scope.
 
 Earlier test counts and phase checklists below describe their original development checkpoints. Use [TODO.md](../../TODO.md) for current release status.
 

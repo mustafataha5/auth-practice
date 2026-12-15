@@ -7,7 +7,7 @@
 
 **API version:** 0.1.0
 
-**Status:** [CI run 49533401860](https://github.com/mustafataha5/auth-practice/actions/runs/49533401860) passed on December 15, 2026. It covered 78 backend and 543 frontend tests, migrations, both dependency audits and a separate Chrome run against the local HTTPS stack. Hosted production is deferred.
+**Status:** [CI run 49537381887](https://github.com/mustafataha5/auth-practice/actions/runs/49537381887) passed on December 15, 2026. It covered 78 backend and 543 frontend tests, migrations, both dependency audits and a separate Chrome run against the local HTTPS stack. Hosted production is deferred.
 
 Earlier test counts and phase checklists below describe their original development checkpoints. Use [TODO.md](../../TODO.md) for current release status.
 
@@ -2011,7 +2011,7 @@ data in recorded evidence.
 
 ## 43. Step 26 — Continuous Integration
 
-[CI run 49533401860](https://github.com/mustafataha5/auth-practice/actions/runs/49533401860) ran three parallel jobs with read-only repository permissions.
+[CI run 49537381887](https://github.com/mustafataha5/auth-practice/actions/runs/49537381887) ran three parallel jobs with read-only repository permissions.
 
 | Job | Checks |
 |---|---|
@@ -2049,6 +2049,8 @@ planned application scope is complete and verified.
 
 ### 44.2 Full-Stack Verification
 
+This list combines the recorded Step 23 UI checks and the release run. The Chrome job is a subset. Hosted production checks are outside this release.
+
 - [x] User registration and login.
 - [x] Authentication session restoration.
 - [x] Automatic access token refresh.
@@ -2059,9 +2061,9 @@ planned application scope is complete and verified.
 - [x] Protected route access.
 - [x] Server-side RBAC.
 - [x] Administration functionality.
-- [ ] Responsive application navigation.
-- [ ] Dynamic error pages.
-- [ ] Contextual error handling.
+- [x] Responsive application navigation.
+- [x] Dynamic error pages.
+- [x] Contextual error handling.
 - [x] Record completed acceptance results.
 
 ### 44.3 Deployment Verification
@@ -2073,10 +2075,10 @@ planned application scope is complete and verified.
 - [x] Database migration execution.
 - [x] Database persistence.
 - [x] Service health checks.
-- [ ] Production HTTPS.
+- Deferred to hosting: public TLS trust.
 - [x] Secure refresh cookies.
 - [x] Deployment restart behavior.
-- [ ] Production authentication acceptance.
+- Deferred to hosting: public-origin authentication acceptance.
 
 ### 44.4 Security Review
 
@@ -2085,27 +2087,27 @@ planned application scope is complete and verified.
 - [x] Review session management.
 - [x] Review CSRF and CORS.
 - [x] Review rate limiting.
-- [ ] Review credentials and secret handling.
-- [ ] Review application logs.
+- [x] Review credentials and secret handling.
+- [x] Review application logs.
 - [x] Review dependency vulnerabilities.
-- [ ] Review infrastructure security.
+- [x] Review infrastructure security.
 - [x] Document remaining security risks.
-- [ ] Resolve release-blocking findings.
+- [x] Review release blockers for the demo scope. No outstanding blocker was recorded.
 
 ### 44.5 Documentation and Release
 
-- [ ] Finalize README.md.
-- [ ] Finalize TODO.md.
-- [ ] Finalize architecture documentation.
-- [ ] Finalize database documentation.
-- [ ] Finalize security documentation.
-- [ ] Record final verification results.
+- [x] Finalize README.md.
+- [x] Finalize TODO.md.
+- [x] Finalize architecture documentation.
+- [x] Finalize database documentation.
+- [x] Finalize security documentation.
+- [x] Record final verification results.
 - [x] Complete CI verification.
 - [x] Prepare release notes.
-- [ ] Review outstanding pull requests.
-- [ ] Confirm release acceptance criteria.
-- [ ] Create v1.0.0 Git tag.
-- [ ] Publish v1.0.0 GitHub release.
+- [x] Review outstanding pull requests.
+- [x] Confirm release acceptance criteria.
+- [x] Create v1.0.0 Git tag.
+- [x] Publish v1.0.0 GitHub release.
 
 ## 45. Current Verification Status
 
@@ -2128,10 +2130,10 @@ The loopback internal app returned 200 for /health/db. Production isolation is p
 | Test TypeScript compilation | Passed |
 | Angular production build | Passed |
 | npm audit | 0 vulnerabilities reported |
-| Documentation synchronization | In progress |
+| Documentation synchronization | Release recorded |
 | Full-stack integration testing | Reviewed |
-| Final application security verification | Pending |
-| Production deployment | Pending |
+| Application security checks | Passed within demo scope |
+| Production deployment | Deferred |
 | Continuous integration | Passed on the CI stack |
 | v1.0.0 release | Pending |
 
@@ -2162,7 +2164,7 @@ established.
 
 ## 47. Current Development Checkpoint
 
-The release candidate requires anonymous GHCR verification before publication. Check [TODO.md](../../TODO.md) for active gates and [release notes](../../RELEASE_NOTES.md) for residual risks.
+The [release run 49537381887](https://github.com/mustafataha5/auth-practice/actions/runs/49537381887) pulled both images anonymously, matched digests and source revisions, passed Chrome acceptance and published [v1.0.0](https://github.com/mustafataha5/auth-practice/releases/tag/v1.0.0). Check [TODO.md](../../TODO.md) for active gates and [release notes](../../RELEASE_NOTES.md) for residual risks.
 
 ## 48. Related Documentation
 

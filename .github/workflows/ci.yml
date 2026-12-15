@@ -103,6 +103,13 @@ jobs:
           "$RUNNER_TEMP/browser/bin/pip" install playwright==1.55.0
           "$RUNNER_TEMP/browser/bin/python" ci/browser_acceptance.py
 
+      - name: Check public HTTPS overlay with a disposable IP certificate
+        env:
+          RUNNER_ENVIRONMENT: ${{ runner.environment }}
+        run: |
+          docker compose --env-file .env.stack -f compose.stack.yaml down
+          bash ci/check-public-stack.sh
+
   images:
     if: >-
       github.repository == 'mustafataha5/auth-practice' &&

@@ -1,0 +1,19 @@
+# Combine with compose.stack.yaml. Requires Docker Compose 2.24.4+.
+services:
+  db:
+    restart: unless-stopped
+  redis:
+    restart: unless-stopped
+  migrate:
+    image: &backend ghcr.io/mustafataha5/auth-practice-backend@sha256:ebd71d615fab37332113129535fef779b7489e613ed9a707eb06c3bfbf78de91
+  api:
+    image: *backend
+    restart: unless-stopped
+    environment:
+      CSRF_ALLOWED_ORIGINS: '["https://${PUBLIC_IP:?required}"]'
+  web:
+    image: ghcr.io/mustafataha5/auth-practice-frontend@sha256:7c51c2272b81396b16432624c254f6b760d173f540b7bbb5a6f6e647082bcb32
+    restart: unless-stopped
+    ports: !override ["0.0.0.0:443:8443"]
+    volumes:
+      - /etc/auth-practice/tls:/tls:ro

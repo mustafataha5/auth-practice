@@ -1082,6 +1082,8 @@ The frontend job checks both TypeScript configurations, Angular tests, the optim
 
 ### External deployment checklist
 
+For a separate public Ubuntu test instance, see [Public IPv4 demo](docs/public-demo.md). The public deployment script is available on main after v1.0.0. The local demo remains loopback-only.
+
 1. Record the reviewed commit and previous image digests. Verify the database backup and recovery procedure before migration.
 2. Configure a trusted certificate for the public hostname. Restrict trusted proxy addresses to the actual ingress. Keep PostgreSQL, Redis and the API private. Replace the localhost origin in the deployment configuration and verify the effective CSRF allowlist.
 3. Supply independent credentials through the deployment secret store. Verify DEBUG is false. Keep secrets, cookies and tokens out of logs.

@@ -7,7 +7,7 @@ Auth Practice explores secure authentication, role-based authorization, session 
 
 The project aims to establish a reusable, maintainable authentication foundation for future full-stack applications.
 
-> **Project status** — [CI run 49533401860](https://github.com/mustafataha5/auth-practice/actions/runs/49533401860) passed. The v1.0.0 release target is a downloadable Docker demo. Check the [release page](https://github.com/mustafataha5/auth-practice/releases/tag/v1.0.0) for publication. See the [release notes](RELEASE_NOTES.md).
+> **Project status** — [v1.0.0](https://github.com/mustafataha5/auth-practice/releases/tag/v1.0.0) published. Anonymous installation and Chrome acceptance passed in [GitHub Actions](https://github.com/mustafataha5/auth-practice/actions/runs/49537381887). See [release notes](RELEASE_NOTES.md).
 >
 > **Logout recovery** — A pending sign-out blocks automatic restoration and retries logout when the API recovers. This requires shared browser storage and Web Locks. See section 28 of [Security testing](docs/security/security-testing.md).
 >
@@ -17,7 +17,7 @@ The project aims to establish a reusable, maintainable authentication foundation
 
 ## Run the v1.0.0 demo
 
-After publication, use a fresh directory with Git, Bash, Docker Compose v2, OpenSSL and curl on Linux x86-64 or WSL2. No AWS account or GHCR login is required for public images.
+Use a fresh directory with Git, Bash, Docker Compose v2, OpenSSL and curl on Linux x86-64 or WSL2. No AWS account or GHCR login is required for public images.
 
 ```bash
 git clone --branch v1.0.0 --depth 1 https://github.com/mustafataha5/auth-practice.git auth-demo
@@ -32,7 +32,7 @@ The [demo overlay](compose.demo.yaml) pulls these Linux amd64 images. Migrations
 - `ghcr.io/mustafataha5/auth-practice-backend:1.0.0`
 - `ghcr.io/mustafataha5/auth-practice-frontend:1.0.0`
 
-If the packages are still private, build from the source checkout with `bash verify-stack.sh` instead. See the local HTTPS section for shutdown instructions.
+To build locally, compile from the source checkout with `bash verify-stack.sh` instead. See the local HTTPS section for shutdown instructions.
 
 ## 🎯 Project Objectives
 
@@ -67,7 +67,7 @@ On December 15, 543 Angular tests in 24 files and 78 backend tests in 11 files p
 | Angular production build | Passed |
 | npm audit | 0 vulnerabilities reported |
 | Full-stack integration testing | Reviewed |
-| Final security acceptance testing | Pending |
+| Docker demo security checks | Passed within tested scope |
 | Hosted deployment | Outside v1 scope |
 
 Backend corrections were completed through PR #14.
@@ -75,8 +75,7 @@ Backend corrections were completed through PR #14.
 Frontend automated verification was completed and merged through PR #15.
 
 The reported results establish the tested behavior at the
-development checkpoint. Final release-candidate verification
-remains necessary.
+release checkpoint. External hosting is outside the tested scope.
 
 ## 🛠️ Technology Stack
 
@@ -924,16 +923,21 @@ between normal container shutdowns.
 | Step 21 — Documentation | Completed |
 | Phase A — Backend corrections | Completed |
 | Step 22 — Frontend verification | Completed through PR #15 |
-| Documentation synchronization | In progress |
+| Documentation synchronization | v1 release recorded |
 | Step 23 — Full-stack integration | Reviewed |
 | Step 24 — Security verification | Application review complete |
 | Step 25 — Deployment preparation | Local stack passed, GHCR delivery gated |
-| Step 26 — CI/CD | CI passed, publication pending |
-| Step 27 — Final release | Pending |
+| Step 26 — CI/CD | All six release jobs passed |
+| Step 27 — Final release | v1.0.0 published |
 
-### Remaining v1.0.0 work
+### Release evidence
 
-Verify anonymous image installation and browser acceptance before publication. External hosting is deferred.
+The [release run 49537381887](https://github.com/mustafataha5/auth-practice/actions/runs/49537381887) verified both Linux amd64 images in a fresh Docker project. External hosting is deferred.
+
+| Image | Published digest |
+|---|---|
+| Backend | `sha256:ebd71d615fab37332113129535fef779b7489e613ed9a707eb06c3bfbf78de91` |
+| Frontend | `sha256:7c51c2272b81396b16432624c254f6b760d173f540b7bbb5a6f6e647082bcb32` |
 
 See [TODO.md](TODO.md) for the detailed release checklist.
 

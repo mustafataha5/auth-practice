@@ -5,7 +5,7 @@ Last updated: December 15, 2026.
 
 ## Current Development Status
 
-- Target release: v1.0.0
+- Published release: [v1.0.0](https://github.com/mustafataha5/auth-practice/releases/tag/v1.0.0) at 9b4904f
 - Backend API version: 0.1.0
 - Backend feature implementation: Completed
 - Frontend feature implementation: Completed
@@ -13,12 +13,12 @@ Last updated: December 15, 2026.
 - Frontend automated verification: Completed through PR #15
 - Security hardening part 1 merged in PR #22. Part 2 merged in PR #23.
 - Full-stack integration testing: Reviewed and repeated in Chrome on the CI stack
-- Final security verification: In progress
+- Security verification: Passed for the Docker demo scope. No independent audit.
 - Deployment and release: Public GHCR demo and GitHub release. AWS hosting deferred
 
 ### Latest Verification Baseline
 
-[CI run 49533401860](https://github.com/mustafataha5/auth-practice/actions/runs/49533401860) verified the production build on an isolated HTTPS stack. Chrome checks are separate from the 621 regression tests. Hosted production is outside v1 scope. The release workflow records anonymous installation and publication results.
+[CI run 49537381887](https://github.com/mustafataha5/auth-practice/actions/runs/49537381887) verified the production build on an isolated HTTPS stack. Chrome checks are separate from the 621 regression tests. Hosted production is outside v1 scope. The release workflow records anonymous installation and publication results.
 
 | Verification | Result |
 |---|---|
@@ -38,8 +38,7 @@ Last updated: December 15, 2026.
 Frontend automated verification was merged through PR #15.
 
 Passing automated tests establish the verified behavior
-of the tested workflows. Production security verification and deployment validation
-remain pending.
+of the tested workflows. External hosting is deferred.
 
 ## Phase 1 — Backend Foundation
 
@@ -525,7 +524,7 @@ Status: Reviewed on 735668e. Admin controls now disappear on an admin 403 withou
 
 ## Step 24 — Security Verification
 
-Status: Step 24.5 passed locally. Review deployed controls before release.
+Status: Step 24.5 passed locally. The public image demo passed on December 15.
 
 ### December 13–17, 2026 work plan
 
@@ -584,8 +583,8 @@ Branches: `ci/github-actions`, `docs/v1-release-readiness`
 - [x] Complete Step 26 with PostgreSQL and Redis services, migration checks and dependency audits.
 - [x] Repeat browser registration, login, logout, restoration and automatic refresh.
 - [x] Repeat concurrent requests, cross-tab sessions, admin access and denial checks.
-- [ ] Verify a clean anonymous installation of both published images.
-- [ ] Review the release candidate and complete Step 27 only after approval.
+- [x] Verify a clean anonymous installation of both published images.
+- [x] Review the release candidate and complete Step 27 only after approval.
 
 ### Verification criteria
 
@@ -626,7 +625,7 @@ as reference guidelines.
 - [x] Run backend security regression tests
 - [x] Review frontend security regression tests
 - [x] Document known security limitations
-- [ ] Resolve release-blocking security findings
+- [x] Review release-blocking security findings (none open in the Docker demo scope)
 
 Completion of this checklist does not constitute formal
 OWASP compliance or an independent security audit.
@@ -649,7 +648,7 @@ Status: Local persistence and CI browser acceptance passed. External deployment 
 - [x] Environment variable configuration
 - [x] Tracked .env.example without real secrets
 - [x] Database migration procedure
-- [ ] Verify cookie settings and HTTPS using the GHCR demo
+- [x] Verify cookie settings and HTTPS using the GHCR demo
 - [x] Validate full-stack container deployment
 
 ## Step 26 — CI/CD
@@ -667,21 +666,21 @@ Status: All three CI jobs passed. Publication requires anonymous pulls, matching
 
 ## Step 27 — Final Release
 
-Status: Pending.
+Status: Published on December 15, 2026. All six jobs passed in [release run 49537381887](https://github.com/mustafataha5/auth-practice/actions/runs/49537381887).
 
-- [ ] Confirm all v1 acceptance criteria
+- [x] Confirm all v1 acceptance criteria
 - [x] Confirm backend test results
 - [x] Confirm frontend test results
 - [x] Confirm full-stack integration results
-- [ ] Confirm deployment verification
+- [x] Confirm deployment verification
 - [x] Confirm CI validation
 - [x] Review unresolved security risks
-- [ ] Finalize README.md
-- [ ] Finalize technical documentation
+- [x] Finalize README.md
+- [x] Finalize technical documentation
 - [x] Finalize release notes
-- [ ] Review and merge outstanding pull requests
-- [ ] Create Git tag v1.0.0
-- [ ] Publish GitHub release v1.0.0
+- [x] Review and merge outstanding pull requests
+- [x] Create Git tag v1.0.0
+- [x] Publish GitHub release v1.0.0
 
 ## Future Versions — Outside V1 Scope
 
@@ -729,16 +728,13 @@ Completed:
 - Angular production build
 - Frontend dependency audit
 
-Current task:
+Completed release work:
 
 - [x] Prevent automatic session restoration after an unconfirmed logout and repeat SES-09.
 - [x] Complete Step 23 integration review and reconcile outstanding cases.
 - [x] Complete Step 24.5 application review.
 - [x] Implement and verify local HTTPS Docker deployment.
 - [x] Run migration checks, both regression suites, audits and Chrome on disposable GitHub-hosted runners.
-- [ ] Verify public GHCR delivery and Chrome acceptance before tagging.
+- [x] Verify public GHCR delivery and Chrome acceptance before tagging.
 
-Target:
-
-- Complete and release Auth Practice v1.0.0
-  without unnecessary scope expansion.
+Outcome: Public Docker demo delivered. Hosted infrastructure is outside v1 scope.

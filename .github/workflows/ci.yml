@@ -83,3 +83,10 @@ jobs:
           persist-credentials: false
       - run: bash verify-stack.sh
       - run: docker compose --env-file .env.stack -f compose.stack.yaml exec -T api alembic check
+      - name: Exercise Chrome against disposable HTTPS stack
+        env:
+          RUNNER_ENVIRONMENT: ${{ runner.environment }}
+        run: |
+          python3 -m venv "$RUNNER_TEMP/browser"
+          "$RUNNER_TEMP/browser/bin/pip" install playwright==1.55.0
+          "$RUNNER_TEMP/browser/bin/python" ci/browser_acceptance.py

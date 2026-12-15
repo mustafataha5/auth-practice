@@ -7,7 +7,7 @@
 
 **API version:** 0.1.0
 
-**Status:** [CI run 49533401860](https://github.com/mustafataha5/auth-practice/actions/runs/49533401860) passed on December 15, 2026. It covered 78 backend and 543 frontend tests, migrations, both dependency audits and a separate Chrome run against the local HTTPS stack. External production acceptance remains open.
+**Status:** [CI run 49533401860](https://github.com/mustafataha5/auth-practice/actions/runs/49533401860) passed on December 15, 2026. It covered 78 backend and 543 frontend tests, migrations, both dependency audits and a separate Chrome run against the local HTTPS stack. Hosted production is deferred.
 
 Earlier test counts and phase checklists below describe their original development checkpoints. Use [TODO.md](../../TODO.md) for current release status.
 
@@ -2025,7 +2025,7 @@ Chrome verified refresh cookie rotation on reload. A simulated 401 triggered a r
 
 On failure, review the first failing job and fix the cause. Repeat all jobs on the candidate. Never use production services for pytest or the browser fixture. See the [external deployment checklist](../../README.md#external-deployment-checklist).
 
-The manual publication job depends on all three jobs and checks the operator-supplied production SHA against both the run SHA and main. This is a workflow gate only. External deployment evidence must be reviewed separately.
+Release jobs run after backend, frontend and stack verification. A fresh runner pulls the GHCR images anonymously and verifies both digests, source revisions and Chrome behavior. The tag job rechecks main. External hosting is outside v1 scope.
 
 ## 44. Release Acceptance Criteria
 
@@ -2162,7 +2162,7 @@ established.
 
 ## 47. Current Development Checkpoint
 
-The release candidate requires external production verification before publication. Check [TODO.md](../../TODO.md) for active gates and [release notes](../../RELEASE_NOTES.md) for residual risks.
+The release candidate requires anonymous GHCR verification before publication. Check [TODO.md](../../TODO.md) for active gates and [release notes](../../RELEASE_NOTES.md) for residual risks.
 
 ## 48. Related Documentation
 

@@ -14,11 +14,11 @@ Last updated: December 15, 2026.
 - Security hardening part 1 merged in PR #22. Part 2 merged in PR #23.
 - Full-stack integration testing: Reviewed and repeated in Chrome on the CI stack
 - Final security verification: In progress
-- Deployment and release: External acceptance and publication pending
+- Deployment and release: Public GHCR demo and GitHub release. AWS hosting deferred
 
 ### Latest Verification Baseline
 
-[CI run 49533401860](https://github.com/mustafataha5/auth-practice/actions/runs/49533401860) verified the production build on an isolated HTTPS stack. Chrome checks are separate from the 621 regression tests. The production host, its trust chain and its data have not been verified.
+[CI run 49533401860](https://github.com/mustafataha5/auth-practice/actions/runs/49533401860) verified the production build on an isolated HTTPS stack. Chrome checks are separate from the 621 regression tests. Hosted production is outside v1 scope. The release workflow records anonymous installation and publication results.
 
 | Verification | Result |
 |---|---|
@@ -135,7 +135,7 @@ has not been established.
 Implementation and automated authentication-core
 verification are completed.
 
-Chrome session checks passed in the disposable CI stack. Repeat on the production origin.
+Chrome session checks passed in the disposable CI stack. Repeat using the published images.
 
 ## Authentication UI — Implemented
 
@@ -584,7 +584,7 @@ Branches: `ci/github-actions`, `docs/v1-release-readiness`
 - [x] Complete Step 26 with PostgreSQL and Redis services, migration checks and dependency audits.
 - [x] Repeat browser registration, login, logout, restoration and automatic refresh.
 - [x] Repeat concurrent requests, cross-tab sessions, admin access and denial checks.
-- [ ] Run production smoke tests, finalize TODO.md and document residual risks.
+- [ ] Verify a clean anonymous installation of both published images.
 - [ ] Review the release candidate and complete Step 27 only after approval.
 
 ### Verification criteria
@@ -633,7 +633,7 @@ OWASP compliance or an independent security audit.
 
 ## Step 25 — Deployment Preparation
 
-Status: Local persistence and CI browser acceptance passed. External deployment acceptance is pending.
+Status: Local persistence and CI browser acceptance passed. External deployment is deferred.
 
 ### Docker
 
@@ -649,12 +649,12 @@ Status: Local persistence and CI browser acceptance passed. External deployment 
 - [x] Environment variable configuration
 - [x] Tracked .env.example without real secrets
 - [x] Database migration procedure
-- [ ] Production HTTPS and cookie configuration
+- [ ] Verify cookie settings and HTTPS using the GHCR demo
 - [x] Validate full-stack container deployment
 
 ## Step 26 — CI/CD
 
-Status: All three CI jobs passed. Manual publication requires the verified production SHA. Repository-wide protection rules have not been verified.
+Status: All three CI jobs passed. Publication requires anonymous pulls, matching digests and Chrome acceptance. Repository-wide protection rules have not been verified.
 
 - [x] GitHub Actions workflow
 - [x] Automated backend regression tests
@@ -684,6 +684,8 @@ Status: Pending.
 - [ ] Publish GitHub release v1.0.0
 
 ## Future Versions — Outside V1 Scope
+
+- Hosted AWS deployment, public TLS and infrastructure acceptance
 
 - Profile editing
 - Password change and recovery
@@ -734,7 +736,7 @@ Current task:
 - [x] Complete Step 24.5 application review.
 - [x] Implement and verify local HTTPS Docker deployment.
 - [x] Run migration checks, both regression suites, audits and Chrome on disposable GitHub-hosted runners.
-- [ ] Verify the production origin, TLS, proxy, database backup and smoke results before tagging.
+- [ ] Verify public GHCR delivery and Chrome acceptance before tagging.
 
 Target:
 

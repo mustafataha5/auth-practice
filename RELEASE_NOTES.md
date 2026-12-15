@@ -4,9 +4,9 @@ This release packages a reference application for studying authentication and au
 
 ## What to try
 
-Run `bash verify-stack.sh` from the repository root with Docker Compose v2, OpenSSL and curl. Visit https://localhost:8443/login and register a test account. Check the dashboard, reload a profile, and sign out in a second tab. New accounts have the USER role. Admin statistics and user listings require ADMIN.
+From a fresh v1.0.0 checkout on Linux amd64 or WSL2, run `bash run-demo.sh` from the repository root with Docker Compose v2, OpenSSL and curl. Visit https://localhost:8443/login and register a test account. Check the dashboard, reload a profile, and sign out in a second tab. New accounts have the USER role. Admin statistics and user listings require ADMIN.
 
-The stack creates local credentials and a 30-day self-signed certificate. Keep .env.stack and .env.tls private. To stop without deleting data run `docker compose --env-file .env.stack -f compose.stack.yaml down`. Keep the credentials with the database volume. Back up the database before applying migrations to existing data.
+The stack creates local credentials and a 30-day self-signed certificate. Keep .env.stack and .env.tls private. To stop without deleting data run `bash run-demo.sh stop`. Keep the credentials with the database volume. Back up the database before applying migrations to existing data.
 
 ## Security and limitations
 

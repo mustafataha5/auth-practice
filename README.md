@@ -7,13 +7,32 @@ Auth Practice explores secure authentication, role-based authorization, session 
 
 The project aims to establish a reusable, maintainable authentication foundation for future full-stack applications.
 
-> **Project status** — [CI run 49533401860](https://github.com/mustafataha5/auth-practice/actions/runs/49533401860) passed. External deployment verification and publication remain open. See the [release notes](RELEASE_NOTES.md).
+> **Project status** — [CI run 49533401860](https://github.com/mustafataha5/auth-practice/actions/runs/49533401860) passed. The v1.0.0 release target is a downloadable Docker demo. Check the [release page](https://github.com/mustafataha5/auth-practice/releases/tag/v1.0.0) for publication. See the [release notes](RELEASE_NOTES.md).
 >
 > **Logout recovery** — A pending sign-out blocks automatic restoration and retries logout when the API recovers. This requires shared browser storage and Web Locks. See section 28 of [Security testing](docs/security/security-testing.md).
 >
 > **Backend API version:** 0.1.0
 >
 > **Last updated:** December 15, 2026
+
+## Run the v1.0.0 demo
+
+After publication, use a fresh directory with Git, Bash, Docker Compose v2, OpenSSL and curl on Linux x86-64 or WSL2. No AWS account or GHCR login is required for public images.
+
+```bash
+git clone --branch v1.0.0 --depth 1 https://github.com/mustafataha5/auth-practice.git auth-demo
+cd auth-demo
+bash run-demo.sh
+```
+
+Open https://localhost:8443/login. The certificate is self-signed and generated on your machine. The script verifies HTTPS using that certificate. Use test credentials only. Stop with `bash run-demo.sh stop`. Data persists in the auth-demo project volume. Keep the local credentials with the volume. Do not run two demos or the source stack at the same time because port 8443 and the Docker subnet are shared.
+
+The [demo overlay](compose.demo.yaml) pulls these Linux amd64 images. Migrations and the API share the same backend image.
+
+- `ghcr.io/mustafataha5/auth-practice-backend:1.0.0`
+- `ghcr.io/mustafataha5/auth-practice-frontend:1.0.0`
+
+If the packages are still private, build from the source checkout with `bash verify-stack.sh` instead. See the local HTTPS section for shutdown instructions.
 
 ## 🎯 Project Objectives
 
@@ -49,7 +68,7 @@ On December 15, 543 Angular tests in 24 files and 78 backend tests in 11 files p
 | npm audit | 0 vulnerabilities reported |
 | Full-stack integration testing | Reviewed |
 | Final security acceptance testing | Pending |
-| Production deployment verification | Pending |
+| Hosted deployment | Outside v1 scope |
 
 Backend corrections were completed through PR #14.
 
@@ -908,13 +927,13 @@ between normal container shutdowns.
 | Documentation synchronization | In progress |
 | Step 23 — Full-stack integration | Reviewed |
 | Step 24 — Security verification | Application review complete |
-| Step 25 — Deployment preparation | Local stack passed, external checks pending |
+| Step 25 — Deployment preparation | Local stack passed, GHCR delivery gated |
 | Step 26 — CI/CD | CI passed, publication pending |
 | Step 27 — Final release | Pending |
 
 ### Remaining v1.0.0 work
 
-Verify the external deployment, review any remaining risks and publish only after checking the candidate commit.
+Verify anonymous image installation and browser acceptance before publication. External hosting is deferred.
 
 See [TODO.md](TODO.md) for the detailed release checklist.
 
@@ -1067,6 +1086,8 @@ The frontend job checks both TypeScript configurations, Angular tests, the optim
 
 ### Publication gate
 
-Pull requests and ordinary pushes only verify code. After recording production acceptance, a maintainer can run **Release verification** on main with the exact full production commit SHA and the publish checkbox selected. That input is a human attestation. CI cannot inspect the production host itself.
+The v1 distribution merge runs the release path once. Future pushes and PRs run verification only. A maintainer can explicitly select publish on main in Release verification before the tag exists.
 
-Publication depends on backend, frontend and stack success in that run. Only the publication job has write access. It checks main again and refuses to reuse a tag. If tag creation succeeds but publication fails, verify the tag target and complete the release for that same tag after review. Never move or delete a tag to retry. This workflow does not enforce repository-wide branch or tag protection.
+Three read-only checks precede the package job. It builds frontend and backend images with revision labels, then pushes version 1.0.0. New personal packages may initially be private. In each package's settings, confirm public visibility for the intended demo images. This change is permanent. Re-run failed jobs on the same commit after changing visibility.
+
+A fresh runner uses an empty Docker credential directory, runs the demo, matches both image digests and source revisions, and repeats Chrome acceptance. Only then can the release job create the v1.0.0 tag and publish release notes. If tagging succeeded but release creation failed, verify the existing tag and complete publication for that tag after review. Never move the tag to retry.

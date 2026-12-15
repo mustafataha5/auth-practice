@@ -38,6 +38,7 @@ from app.services.auth_service import (
 
 from app.core.rate_limit import (
     login_rate_limit,
+    login_account_limit,
     refresh_rate_limit,
     registration_rate_limit,
 )
@@ -50,8 +51,7 @@ router = APIRouter(
 
 @router.post(
     "/register",
-    response_model=UserResponse,
-    status_code=status.HTTP_201_CREATED,
+    status_code=status.HTTP_202_ACCEPTED,
     dependencies=[Depends(require_csrf), Depends(registration_rate_limit)],
 )
 def register(
@@ -59,26 +59,21 @@ def register(
     db: Session = Depends(get_db),
 ):
     try:
-        return register_user(db, data)
-
+        register_user(db, data)
     except EmailAlreadyExistsError:
-        raise HTTPException(
-            status_code=status.HTTP_409_CONFLICT,
-            detail="Email already registered",
-        )
-
+        pass
     except DefaultRoleNotFoundError:
         raise HTTPException(
             status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
             detail="Registration temporarily unavailable",
         )
-
+    return {"message": "Registration request received"}
 
 
 @router.post(
     "/login",
     response_model=TokenResponse,
-    dependencies=[Depends(require_csrf), Depends(login_rate_limit)],
+    dependencies=[Depends(require_csrf), Depends(login_rate_limit), Depends(login_account_limit)],
 )
 def login(
     data: LoginRequest,

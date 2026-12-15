@@ -21,7 +21,7 @@ def create_session(db_session, client):
         },
     )
 
-    assert response.status_code == 201
+    assert response.status_code == 202
 
     _, token = login_user(
         db_session,

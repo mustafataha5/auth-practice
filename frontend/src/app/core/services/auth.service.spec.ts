@@ -81,8 +81,8 @@ describe('AuthService', () => {
   });
 
   describe('Registration', () => {
-    it('should send registration credentials and return the created user', () => {
-      let response: UserResponse | undefined;
+    it('should send registration credentials and return an acknowledgement', () => {
+      let response: { message: string } | undefined;
 
       service.register(mockRegistration).subscribe(
         result => {
@@ -102,9 +102,9 @@ describe('AuthService', () => {
 
       expect(request.request.withCredentials).toBe(false);
 
-      request.flush(mockUser);
+      request.flush({ message: 'Registration request received' });
 
-      expect(response).toEqual(mockUser);
+      expect(response).toEqual({ message: 'Registration request received' });
     });
 
     it.each([409, 422, 429])(

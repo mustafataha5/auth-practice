@@ -8,6 +8,7 @@ from sqlalchemy.orm import Session
 from app.core.config import settings
 from app.core.rate_limit import (
     login_rate_limit,
+    login_account_limit,
     refresh_rate_limit,
     registration_rate_limit,
 )
@@ -78,6 +79,7 @@ def client(db_session):
     app.dependency_overrides[get_db] = override_get_db
 
     # Disable rate limiting in general tests.
+    app.dependency_overrides[login_account_limit] = lambda: None
     app.dependency_overrides[login_rate_limit] = lambda: None
     app.dependency_overrides[refresh_rate_limit] = lambda: None
     app.dependency_overrides[registration_rate_limit] = lambda: None

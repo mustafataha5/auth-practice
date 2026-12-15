@@ -60,7 +60,7 @@ def submit(page, register=False):
         page.fill("#confirmPassword", PASSWORD)
     with page.expect_response(BASE + "/api/v1/auth" + path) as result:
         page.click('button[type="submit"]')
-    assert result.value.status == (201 if register else 200)
+    assert result.value.status == (202 if register else 200)
     if not register:
         page.wait_for_url(BASE + "/dashboard")
         expect(page.locator("main")).to_contain_text(EMAIL)
@@ -84,6 +84,12 @@ def refresh_cookie(context):
 def exercise(context):
     page = context.new_page()
     page.set_default_timeout(12000)
+    headers = context.request.get(BASE + "/login").headers
+    policy = headers["content-security-policy"]
+    assert "script-src 'self';" in policy and "frame-ancestors 'none'" in policy
+    violations = []
+    page.on("console", lambda msg: violations.append(msg.type)
+            if "content security policy" in msg.text.lower() else None)
     submit(page, register=True)
     access = submit(page)
     statuses = page.evaluate("""token => Promise.all(
@@ -137,6 +143,7 @@ def exercise(context):
     page.get_by_placeholder("Search email").fill(EMAIL)
     expect(page.locator("tbody")).to_contain_text(EMAIL)
     logout(page)
+    assert not violations, "CSP violation during browser acceptance"
     print("Admin dashboard, automatic refresh after simulated 401, listing, search and logout passed")
 
 

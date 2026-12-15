@@ -22,15 +22,8 @@ def register_user(
     db: Session,
     data: UserRegister,
 ) -> User:
-    # 1. Check for an existing email
-    existing_user = db.scalar(
-        select(User).where(User.email == data.email)
-    )
-
-    if existing_user is not None:
-        raise EmailAlreadyExistsError()
-
-    # 2. Load the default role
+    # Let the unique index handle duplicates after hashing on both paths.
+    # Load the default role
     default_role = db.scalar(
         select(Role).where(Role.name == "USER")
     )
@@ -38,10 +31,10 @@ def register_user(
     if default_role is None:
         raise DefaultRoleNotFoundError()
 
-    # 3. Hash the password (never store plaintext)
+    # Hash the password (never store plaintext)
     hashed_password = hash_password(data.password)
 
-    # 4. Create user in the current transaction
+    # Create user in the current transaction
     user = User(
         email=data.email,
         password_hash=hashed_password,
@@ -54,7 +47,7 @@ def register_user(
         # Obtain the UUID and INSERT the user
         db.flush()
 
-        # 5. Assign USER role
+        # Assign USER role
         user_role = UserRole(
             user_id=user.id,
             role_id=default_role.id,
@@ -62,7 +55,7 @@ def register_user(
 
         db.add(user_role)
 
-        # 6. Save user + role atomically
+        # Save user + role atomically
         db.commit()
 
     except IntegrityError as exc:

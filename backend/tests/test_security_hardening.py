@@ -33,7 +33,7 @@ def test_registration_rejects_invalid_length_or_blank(client, password):
 
 @pytest.mark.parametrize("password", ["🌱" * 14 + "x", "x" * 127 + "🌱"])
 def test_registration_length_boundaries(client, password):
-    assert submit(client, "register", password).status_code == 201
+    assert submit(client, "register", password).status_code == 202
     assert submit(client, "login", password).status_code == 200
 
 
@@ -77,7 +77,7 @@ def test_legacy_password_upgrade(client, db_session, case):
 
 def test_refresh_limit_preserves_session(client, monkeypatch):
     password = "a unique test passphrase"
-    assert submit(client, "register", password).status_code == 201
+    assert submit(client, "register", password).status_code == 202
     assert submit(client, "login", password).status_code == 200
     monkeypatch.delitem(app.dependency_overrides, rate_limit.refresh_rate_limit)
     peer = f"test-{uuid.uuid4()}"

@@ -19,18 +19,9 @@ def test_registration_success(client, db_session):
         },
     )
 
-    assert response.status_code == 201
+    assert response.status_code == 202
 
-    data = response.json()
-
-    assert data["email"] == "test@example.com"
-    assert data["is_active"] is True
-    assert "id" in data
-    assert "created_at" in data
-
-    # Never expose sensitive fields
-    assert "password" not in data
-    assert "password_hash" not in data
+    assert response.json() == {"message": "Registration request received"}
 
     user = db_session.scalar(
         select(User).where(
@@ -65,11 +56,12 @@ def test_duplicate_email(client):
         json=payload
     )
 
-    assert first.status_code == 201
-    assert second.status_code == 409
+    assert first.status_code == 202
+    assert second.status_code == 202
+    assert second.content == first.content
 
 
-def test_email_normalization(client):
+def test_email_normalization(client, db_session):
     response = client.post(
         "/api/v1/auth/register",
         headers=CSRF_HEADERS,
@@ -79,8 +71,8 @@ def test_email_normalization(client):
         },
     )
 
-    assert response.status_code == 201
-    assert response.json()["email"] == "test@example.com"
+    assert response.status_code == 202
+    assert db_session.scalar(select(User.email)) == "test@example.com"
 
 
 def test_invalid_email(client):
@@ -120,7 +112,7 @@ def test_default_user_role(client, db_session):
         },
     )
 
-    assert response.status_code == 201
+    assert response.status_code == 202
 
     user = db_session.scalar(
         select(User).where(
@@ -156,5 +148,6 @@ def test_same_email_different_case(client):
         },
     )
 
-    assert first.status_code == 201
-    assert second.status_code == 409
+    assert first.status_code == 202
+    assert second.status_code == 202
+    assert second.content == first.content

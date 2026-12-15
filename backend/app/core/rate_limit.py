@@ -1,3 +1,4 @@
+import hmac
 
 
 from fastapi import HTTPException, Request
@@ -5,6 +6,7 @@ from redis import Redis
 from redis.exceptions import RedisError
 
 from app.core.config import settings
+from app.schemas.auth import LoginRequest
 
 
 redis_client = Redis.from_url(
@@ -90,3 +92,18 @@ def registration_rate_limit(request: Request) -> None:
         limit=5,
         window_seconds=3600,
     )
+
+
+def account_key(email: str) -> str:
+    digest = hmac.digest(
+        settings.JWT_SECRET_KEY.get_secret_value().encode(),
+        b"login-limit\0" + email.lower().encode(),
+        "sha256",
+    )
+    return "auth:login:account:" + digest.hex()
+
+
+def login_account_limit(data: LoginRequest) -> None:
+    # Bound work across IPs for known and unknown accounts alike.
+    # Rejections do not extend the window.
+    check_rate_limit(account_key(data.email), limit=6, window_seconds=60)

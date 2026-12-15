@@ -29,7 +29,7 @@ def me(client, token):
 
 @pytest.fixture
 def token(client):
-    assert post(client, "register").status_code == 201
+    assert post(client, "register").status_code == 202
     response = post(client, "login")
     assert response.status_code == 200
     return response.json()["access_token"]
@@ -72,7 +72,7 @@ def test_access_claims(client, token, case):
         del claims["sid"]
     else:
         other = dict(DATA, email="second@example.com")
-        assert post(client, "register", other).status_code == 201
+        assert post(client, "register", other).status_code == 202
         second = post(client, "login", other).json()["access_token"]
         claims["sid"] = decode_access_token(second)["sid"]
 
@@ -114,7 +114,7 @@ def test_registration_limit(client, db_session, monkeypatch):
     redis = rate_limit.redis_client
     try:
         redis.set(key, 4, ex=3600)
-        assert post(client, "register").status_code == 201
+        assert post(client, "register").status_code == 202
         other = dict(DATA, email="blocked@example.com")
         response = post(client, "register", other)
         assert response.status_code == 429

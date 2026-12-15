@@ -24,6 +24,6 @@ def test_reject_invalid_csrf(client, endpoint, headers):
 
 def test_trusted_referer_fallback(client):
     headers = {**INTENT, "Referer": ORIGIN + "/account"}
-    for endpoint, status in [("register", 201), ("login", 200)]:
+    for endpoint, status in [("register", 202), ("login", 200)]:
         response = client.post(f"/api/v1/auth/{endpoint}", json=PAYLOAD, headers=headers)
         assert response.status_code == status

@@ -96,7 +96,7 @@ export class AuthFacade {
   }
 
   // Registration
-  register(data: UserRegister): Observable<UserResponse> {
+  register(data: UserRegister): Observable<{ message: string }> {
     return this.authService.register(data);
   }
 

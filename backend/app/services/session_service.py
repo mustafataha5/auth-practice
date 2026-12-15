@@ -95,6 +95,14 @@ def login_user(
     )
 
     try:
+        # Serialize session creation with operator resets without locking during Argon2.
+        current = db.scalar(
+            select(User.id).where(
+                User.id == user.id, User.password_hash == password_hash, User.is_active
+            ).with_for_update()
+        )
+        if current is None:
+            raise InvalidCredentialsError()
         if password_needs_upgrade(password_hash):
             # Never overwrite a concurrent credential change.
             result = db.execute(

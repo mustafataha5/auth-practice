@@ -1,8 +1,8 @@
 # Use with compose.stack.yaml and --no-build. The API and migrations share one image.
 services:
   api:
-    image: ghcr.io/mustafataha5/auth-practice-backend:1.0.0
+    image: ghcr.io/mustafataha5/auth-practice-backend:1.0.1
   migrate:
-    image: ghcr.io/mustafataha5/auth-practice-backend:1.0.0
+    image: ghcr.io/mustafataha5/auth-practice-backend:1.0.1
   web:
-    image: ghcr.io/mustafataha5/auth-practice-frontend:1.0.0
+    image: ghcr.io/mustafataha5/auth-practice-frontend:1.0.1

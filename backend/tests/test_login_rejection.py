@@ -32,7 +32,7 @@ def test_rejected_login_verifies_once_and_creates_no_session(
             json=credentials,
         )
 
-        assert response.status_code == 201
+        assert response.status_code == 202
 
         user = db_session.scalar(
             select(User).where(

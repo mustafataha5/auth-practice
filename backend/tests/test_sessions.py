@@ -20,7 +20,7 @@ def create_account(client):
             "password": "SecureTestPassword2026!",
         },
     )
-    assert response.status_code == 201
+    assert response.status_code == 202
 
 
 def do_login(client):

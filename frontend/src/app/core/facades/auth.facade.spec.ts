@@ -63,7 +63,7 @@ describe('AuthFacade', () => {
 
   const authServiceMock = {
     register: vi.fn<
-      (data: UserRegister) => Observable<UserResponse>
+      (data: UserRegister) => Observable<{ message: string }>
     >(),
 
     login: vi.fn<
@@ -113,7 +113,7 @@ describe('AuthFacade', () => {
     pending.set(null);
 
     authServiceMock.register.mockReturnValue(
-      of(mockUser),
+      of({ message: 'Registration request received' }),
     );
 
     authServiceMock.login.mockReturnValue(
@@ -232,7 +232,7 @@ describe('AuthFacade', () => {
         authServiceMock.register,
       ).toHaveBeenCalledExactlyOnceWith(credentials);
 
-      expect(next).toHaveBeenCalledExactlyOnceWith(mockUser);
+      expect(next).toHaveBeenCalledExactlyOnceWith({ message: 'Registration request received' });
       expect(facade.isAuthenticated()).toBe(false);
       expect(authTabMock.publishSessionChange).not.toHaveBeenCalled();
     });

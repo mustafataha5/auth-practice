@@ -22,7 +22,7 @@ def register_and_login(client, email="rbac@example.com"):
             "password": password,
         },
     )
-    assert registration.status_code == 201
+    assert registration.status_code == 202
 
     login = client.post(
         f"{BASE}/auth/login",

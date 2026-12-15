@@ -1,19 +1,9 @@
-# Auth Practice v1.0.0
+# Auth Practice v1.0.1
 
-This release packages a reference application for studying authentication and authorization. It includes Angular, FastAPI, PostgreSQL 17, Redis 7 and a local HTTPS deployment with Nginx. The application release and API version are separate. The API remains at 0.1.0 under /api/v1.
+This release adds account-scoped login throttling, an enforced Content Security Policy, operator role grants and password resets with session revocation, and EC2 update and rollback tooling. PostgreSQL schema and existing account data are unchanged.
 
-## What to try
+**Client compatibility:** Valid registration now returns HTTP 202 with a generic message for new and existing accounts. Clients expecting a 201 user object or duplicate 409 must change. The Angular client is updated.
 
-From a fresh v1.0.0 checkout on Linux amd64 or WSL2, run `bash run-demo.sh` from the repository root with Docker Compose v2, OpenSSL and curl. Visit https://localhost:8443/login and register a test account. Check the dashboard, reload a profile, and sign out in a second tab. New accounts have the USER role. Admin statistics and user listings require ADMIN.
+Use `bash run-demo.sh` for the loopback demo. Existing Ubuntu public deployments can apply the attached images.txt digest manifest with `sudo bash deploy/update-aws.sh PUBLIC_HOST v1.0.1` from the release checkout. Allow a short interruption. Automatic patch installation is optional and disabled by default.
 
-The stack creates local credentials and a 30-day self-signed certificate. Keep .env.stack and .env.tls private. To stop without deleting data run `bash run-demo.sh stop`. Keep the credentials with the database volume. Back up the database before applying migrations to existing data.
-
-## Security and limitations
-
-- The browser keeps the access token in memory. The API rotates the HttpOnly refresh cookie and checks session state on protected requests. Cross-tab coordination requires shared storage and Web Locks.
-- The password blocklist is small. Recovery, MFA and role-management screens are outside this release.
-- This stack binds to loopback. Docker address translation can group clients under one rate-limit key. Recheck client attribution behind any additional proxy.
-- The local certificate does not establish public trust. External deployment requires separate configuration and acceptance. Do not expose this stack unchanged.
-- Passing checks cover the tested workflows. They do not establish OWASP compliance or constitute an independent audit.
-
-See README.md for setup, TODO.md for release evidence and docs/security/security-testing.md for test scope.
+See [operator guide](https://github.com/mustafataha5/auth-practice/blob/v1.0.1/docs/security/v1.0.1.md) for rollout, backup limitations, manual JWT key rotation and recovery. Email verification, self-service password recovery and an independent audit remain out of scope. The generic registration response reduces direct disclosure but does not eliminate all account discovery signals.

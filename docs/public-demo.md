@@ -2,6 +2,10 @@
 
 Use the reviewed main checkout containing run-aws.sh. This is a public test instance. Anyone can register and consume resources. Use synthetic accounts, monitor memory, disk, request volume and costs, and close public access when testing ends. No managed backup, email verification or abuse monitoring is provided.
 
+## Security update
+
+The AWS base images are pinned to v1.0.0 for bootstrap. Before opening port 443, apply [the v1.0.1 patch](security/v1.0.1.md) after initial startup. Existing installations should follow the patch procedure directly.
+
 ## Before running
 
 - Check that the public IPv4 address is assigned to this instance and stays under your control. An auto-assigned address can change after stop/start. A stable address is preferable.

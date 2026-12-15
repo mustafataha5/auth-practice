@@ -26,8 +26,8 @@ export class AuthService {
   private readonly csrfHeaders = { 'X-CSRF-Intent': '1' };
   private readonly requestTimeout = 10_000;
 
-  register(data: UserRegister): Observable<UserResponse> {
-    return this.http.post<UserResponse>(
+  register(data: UserRegister): Observable<{ message: string }> {
+    return this.http.post<{ message: string }>(
       `${this.apiUrl}/auth/register`,
       data,
       { headers: this.csrfHeaders },

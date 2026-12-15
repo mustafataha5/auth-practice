@@ -1,23 +1,15 @@
 
 # Role-Based Access Control (RBAC)
 
-**Last updated:** December 12, 2026
+**Last updated:** December 15, 2026
 
 **API version:** 0.1.0
 
 **Target application release:** v1.0.0
 
-**Status:** Backend and frontend authorization features
-are implemented.
+**Status:** [CI run 49533401860](https://github.com/mustafataha5/auth-practice/actions/runs/49533401860) passed on December 15, 2026. It covered 78 backend and 543 frontend tests, migrations, both dependency audits and a separate Chrome run against the local HTTPS stack. External production acceptance remains open.
 
-Backend regression verification reported 33 passing tests,
-including seven dedicated RBAC tests.
-
-Frontend automated verification was completed through PR #15,
-with 522 passing tests across 24 specification files.
-
-Full-stack authorization acceptance testing and production
-security verification remain pending.
+Earlier test counts and phase checklists below describe their original development checkpoints. Use [TODO.md](../../TODO.md) for current release status.
 
 ## 1. Overview
 
@@ -1604,41 +1596,9 @@ constitute an independent security audit.
 
 ## 30. Current Development Checkpoint
 
-Date: December 12, 2026.
+Concurrent requests from the test account returned 200 for its profile and 403 for both administration APIs. Chrome verified the administration pages after an isolated role grant and a fresh login.
 
-Backend and frontend authorization features are
-implemented.
-
-Phase A backend corrections and Step 22 frontend
-verification are completed.
-
-Current reported verification baseline:
-
-| Area | Passing tests |
-|---|---:|
-| Backend | 33 |
-| Frontend | 522 |
-| Total | 555 |
-
-Dedicated authorization-related verification includes:
-
-- Seven backend RBAC tests.
-- Seventeen frontend route guard tests.
-- Thirty-one sidebar tests.
-- Forty-four safe return URL tests.
-
-These counts are included in the overall backend
-and frontend totals.
-
-The current development task is documentation
-synchronization.
-
-The next development phase is Step 23,
-full-stack integration testing.
-
-Final authorization security acceptance, production
-deployment verification and v1.0.0 release remain
-pending.
+See [release notes](../../RELEASE_NOTES.md) for limitations and [deployment checks](../../README.md#external-deployment-checklist) for the external environment.
 
 ## 31. Related Documentation
 

@@ -1,7 +1,7 @@
 
 # Auth Practice — V1.0.0 Roadmap
 
-Last updated: December 14, 2026.
+Last updated: December 15, 2026.
 
 ## Current Development Status
 
@@ -12,13 +12,13 @@ Last updated: December 14, 2026.
 - Backend corrections: Completed through PR #14
 - Frontend automated verification: Completed through PR #15
 - Security hardening part 1 merged in PR #22. Part 2 merged in PR #23.
-- Full-stack integration testing: Reviewed
+- Full-stack integration testing: Reviewed and repeated in Chrome on the CI stack
 - Final security verification: In progress
-- Deployment and release: Pending
+- Deployment and release: External acceptance and publication pending
 
 ### Latest Verification Baseline
 
-On December 14, 543 Angular tests in 24 files and 78 backend tests in 11 files passed in separate runs. Browser checks are separate. Both dependency audits passed on December 14.
+[CI run 49533401860](https://github.com/mustafataha5/auth-practice/actions/runs/49533401860) verified the production build on an isolated HTTPS stack. Chrome checks are separate from the 621 regression tests. The production host, its trust chain and its data have not been verified.
 
 | Verification | Result |
 |---|---|
@@ -59,7 +59,7 @@ remain pending.
 - [x] Read-only admin endpoints
 - [x] Initial backend test baseline
 - [x] Backend correction regression testing
-- [ ] Final release-candidate backend regression testing
+- [x] Final release-candidate backend regression testing
 
 ### Backend Corrections — Phase A
 
@@ -135,8 +135,7 @@ has not been established.
 Implementation and automated authentication-core
 verification are completed.
 
-Real browser session behavior remains subject to
-full-stack integration and security acceptance testing.
+Chrome session checks passed in the disposable CI stack. Repeat on the production origin.
 
 ## Authentication UI — Implemented
 
@@ -150,7 +149,7 @@ full-stack integration and security acceptance testing.
 - [x] Manual authentication checks reported
 - [x] Automated login behavior testing
 - [x] Automated registration behavior testing
-- [ ] Complete browser acceptance testing
+- [x] Complete browser acceptance testing
 
 ## Step 16 — Application Layout
 
@@ -174,7 +173,7 @@ Implementation merged in PR #7.
 - [x] Automated logout behavior testing
 - [x] Automated role-based navigation testing
 - [x] Production build verification
-- [ ] Final browser regression testing
+- [x] Final browser regression testing
 
 ## Step 17 — User Dashboard
 
@@ -189,7 +188,7 @@ Implementation completed.
 - [x] Profile quick link
 - [x] Role-aware administration quick link
 - [x] Responsive dashboard design
-- [ ] Final dashboard acceptance testing
+- [x] Final dashboard acceptance testing
 
 ## Step 18 — Profile Page
 
@@ -201,7 +200,7 @@ Implementation merged through PR #9.
 - [x] Protected profile route
 - [x] Enabled profile navigation item
 - [x] Authentication state integration
-- [ ] Final profile acceptance testing
+- [x] Final profile acceptance testing
 
 ## Step 19 — Admin Dashboard
 
@@ -217,7 +216,7 @@ Implementation merged through PR #9.
 - [x] Loading and error states
 - [x] Request timeout handling
 - [x] Lifecycle-aware subscription cleanup
-- [ ] Final administration acceptance testing
+- [x] Final administration acceptance testing
 
 ## Step 20 — Admin Users
 
@@ -235,7 +234,7 @@ Implementation merged through PR #9.
 - [x] Admin-only route protection
 - [x] Enabled users navigation
 - [x] Standardized admin/users directory naming
-- [ ] Final user listing acceptance testing
+- [x] Final user listing acceptance testing
 
 ## Step 21 — Documentation
 
@@ -443,7 +442,7 @@ lazy-loaded chunks.
 - Frontend tests use simulated browser APIs and dependencies.
 - Real cross-tab coordination requires browser acceptance testing.
 - Frontend route guards supplement backend authorization.
-- Administration pages require final integration testing.
+- CI now exercises the administration pages in Chrome.
 - npm audit results apply to the dependency state at the time of execution.
 - Automated verification does not constitute a formal security audit.
 
@@ -575,16 +574,16 @@ Branches: `build/dependency-cleanup`, `build/production-docker`
 - [x] Investigate httpx2 and httpcore2 and verify a clean install.
 - [x] Run pip-audit and npm audit.
 - [x] Complete local Docker deployment verification.
-- [ ] Verify trusted proxy headers, client IP handling and network isolation.
-- [ ] Update deployment documentation.
+- [x] Verify trusted proxy headers, client IP handling and network isolation on the CI stack.
+- [x] Update deployment documentation.
 
 #### Thursday 17 — CI, acceptance and release (3–5 hours)
 
 Branches: `ci/github-actions`, `docs/v1-release-readiness`
 
 - [ ] Complete Step 26 with PostgreSQL and Redis services, migration checks and dependency audits.
-- [ ] Repeat browser registration, login, logout, restoration and automatic refresh.
-- [ ] Repeat concurrent requests, cross-tab sessions, admin access and denial checks.
+- [x] Repeat browser registration, login, logout, restoration and automatic refresh.
+- [x] Repeat concurrent requests, cross-tab sessions, admin access and denial checks.
 - [ ] Run production smoke tests, finalize TODO.md and document residual risks.
 - [ ] Review the release candidate and complete Step 27 only after approval.
 
@@ -634,7 +633,7 @@ OWASP compliance or an independent security audit.
 
 ## Step 25 — Deployment Preparation
 
-Status: Local HTTPS deployment and database persistence verified. Final browser and external deployment acceptance pending.
+Status: Local persistence and CI browser acceptance passed. External deployment acceptance is pending.
 
 ### Docker
 
@@ -655,15 +654,15 @@ Status: Local HTTPS deployment and database persistence verified. Final browser 
 
 ## Step 26 — CI/CD
 
-Status: Pending.
+Status: All three CI jobs passed. Repository-wide protection rules have not been verified.
 
-- [ ] GitHub Actions workflow
-- [ ] Automated backend regression tests
-- [ ] Automated frontend tests
-- [ ] TypeScript application compilation
-- [ ] TypeScript test compilation
-- [ ] Angular production build validation
-- [ ] Docker build validation
+- [x] GitHub Actions workflow
+- [x] Automated backend regression tests
+- [x] Automated frontend tests
+- [x] TypeScript application compilation
+- [x] TypeScript test compilation
+- [x] Angular production build validation
+- [x] Docker build validation
 - [ ] Prevent release with failing required checks
 
 ## Step 27 — Final Release
@@ -671,15 +670,15 @@ Status: Pending.
 Status: Pending.
 
 - [ ] Confirm all v1 acceptance criteria
-- [ ] Confirm backend test results
-- [ ] Confirm frontend test results
-- [ ] Confirm full-stack integration results
+- [x] Confirm backend test results
+- [x] Confirm frontend test results
+- [x] Confirm full-stack integration results
 - [ ] Confirm deployment verification
-- [ ] Confirm CI validation
-- [ ] Review unresolved security risks
+- [x] Confirm CI validation
+- [x] Review unresolved security risks
 - [ ] Finalize README.md
 - [ ] Finalize technical documentation
-- [ ] Finalize release notes
+- [x] Finalize release notes
 - [ ] Review and merge outstanding pull requests
 - [ ] Create Git tag v1.0.0
 - [ ] Publish GitHub release v1.0.0
@@ -715,7 +714,7 @@ to resolve a release-blocking security or correctness issue.
 
 ## Current Development Checkpoint
 
-Date: December 14, 2026.
+Date: December 15, 2026.
 
 Completed:
 
@@ -734,6 +733,8 @@ Current task:
 - [x] Complete Step 23 integration review and reconcile outstanding cases.
 - [x] Complete Step 24.5 application review.
 - [x] Implement and verify local HTTPS Docker deployment.
+- [x] Run migration checks, both regression suites, audits and Chrome on disposable GitHub-hosted runners.
+- [ ] Verify the production origin, TLS, proxy, database backup and smoke results before tagging.
 
 Target:
 

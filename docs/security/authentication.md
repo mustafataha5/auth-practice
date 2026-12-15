@@ -1,26 +1,15 @@
 
 # Authentication and Session Lifecycle
 
-**Last updated:** December 13, 2026
+**Last updated:** December 15, 2026
 
 **API version:** 0.1.0
 
 **Target application release:** v1.0.0
 
-**Status:** Authentication and session-management features
-are implemented.
+**Status:** [CI run 49533401860](https://github.com/mustafataha5/auth-practice/actions/runs/49533401860) passed on December 15, 2026. It covered 78 backend and 543 frontend tests, migrations, both dependency audits and a separate Chrome run against the local HTTPS stack. External production acceptance remains open.
 
-Backend authentication corrections were completed
-through PR #14.
-
-Frontend automated verification was completed
-through PR #15.
-
-The latest reported verification baseline contains
-33 passing backend tests and 522 passing frontend tests.
-
-Full-stack browser integration, final security acceptance
-testing and production deployment verification remain pending.
+Earlier test counts and phase checklists below describe their original development checkpoints. Use [TODO.md](../../TODO.md) for current release status.
 
 ## 1. Overview
 
@@ -1930,32 +1919,9 @@ security audit.
 
 ## 35. Current Development Checkpoint
 
-Date: December 12, 2026.
+Chrome verified refresh cookie rotation on reload. A simulated 401 triggered a real API refresh and retry. This scenario does not wait for natural token expiry.
 
-Authentication and session-management features
-are implemented.
-
-Phase A backend corrections and Step 22 frontend
-verification are completed.
-
-Current reported verification baseline:
-
-- 33 passing backend tests.
-- 522 passing frontend tests.
-- 555 passing automated tests in total.
-- Backend regression testing with DEBUG=false.
-- Successful TypeScript compilation.
-- Successful Angular production build.
-- Zero vulnerabilities reported by the latest npm audit.
-
-The current development task is documentation
-synchronization.
-
-The next development phase is Step 23, full-stack
-integration testing.
-
-Final authentication security acceptance and production
-deployment verification remain pending.
+See [release notes](../../RELEASE_NOTES.md) for limitations and [deployment checks](../../README.md#external-deployment-checklist) for the external environment.
 
 ## 36. Related Documentation
 

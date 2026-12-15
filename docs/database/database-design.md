@@ -1,7 +1,7 @@
 
 # Database Design
 
-**Last updated:** December 12, 2026
+**Last updated:** December 15, 2026
 
 **Database:** PostgreSQL 17
 
@@ -11,20 +11,9 @@
 
 **Target application release:** v1.0.0
 
-**Status:** Database models, migrations and authentication
-persistence are implemented.
+**Status:** [CI run 49533401860](https://github.com/mustafataha5/auth-practice/actions/runs/49533401860) passed on December 15, 2026. It covered 78 backend and 543 frontend tests, migrations, both dependency audits and a separate Chrome run against the local HTTPS stack. External production acceptance remains open.
 
-Backend corrections were completed through PR #14.
-Frontend automated verification was completed through PR #15.
-
-The latest reported backend regression suite contains
-33 passing tests with DEBUG=false.
-
-No database schema changes were introduced during the
-backend correction and frontend verification phases.
-
-Final database acceptance testing, production database
-configuration and deployment verification remain pending.
+Earlier test counts and phase checklists below describe their original development checkpoints. Use [TODO.md](../../TODO.md) for current release status.
 
 ## 1. Overview
 
@@ -1415,38 +1404,9 @@ release-blocking issue.
 
 ## 22. Current Development Checkpoint
 
-Date: December 12, 2026.
+CI verifies Alembic upgrade and model parity on PostgreSQL 17. Check production backup and recovery before changing an existing database.
 
-The database schema remains unchanged following
-Phase A backend corrections and Step 22 frontend
-verification.
-
-Current expected migration head:
-
-```text
-d723f7e6d4cc
-```
-
-Current project verification baseline:
-
-- 33 passing backend tests.
-- 522 passing frontend tests.
-- 555 passing automated tests in total.
-- Successful TypeScript compilation.
-- Successful Angular production build.
-- Zero vulnerabilities reported by the latest npm audit.
-
-No additional database migration is currently required
-for the completed verification changes.
-
-The current development task is documentation
-synchronization.
-
-The next development phase is Step 23, full-stack
-integration testing.
-
-Database production readiness and deployment verification
-remain scheduled for subsequent release preparation.
+See [release notes](../../RELEASE_NOTES.md) for limitations and [deployment checks](../../README.md#external-deployment-checklist) for the external environment.
 
 ## 23. Related Documentation
 

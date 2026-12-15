@@ -5,6 +5,15 @@ on:
   push:
     branches: [main]
   workflow_dispatch:
+    inputs:
+      production_sha:
+        description: Full main SHA verified on production (leave empty for CI only)
+        type: string
+        required: false
+      publish:
+        description: Publish v1.0.0 after documented production acceptance
+        type: boolean
+        default: false
 
 permissions:
   contents: read
@@ -90,3 +99,29 @@ jobs:
           python3 -m venv "$RUNNER_TEMP/browser"
           "$RUNNER_TEMP/browser/bin/pip" install playwright==1.55.0
           "$RUNNER_TEMP/browser/bin/python" ci/browser_acceptance.py
+
+  publish:
+    if: github.event_name == 'workflow_dispatch' && inputs.publish && github.ref == 'refs/heads/main'
+    needs: [backend, frontend, stack]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    concurrency: auth-practice-v1-publication
+    permissions:
+      contents: write
+    steps:
+      - name: Publish only the verified main commit
+        env:
+          GH_TOKEN: ${{ github.token }}
+          VERIFIED_SHA: ${{ inputs.production_sha }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$VERIFIED_SHA" = "$GITHUB_SHA"
+          repo="repos/$GITHUB_REPOSITORY"
+          test "$(gh api "$repo/commits/main" --jq .sha)" = "$GITHUB_SHA"
+          gh api "$repo/contents/RELEASE_NOTES.md?ref=$GITHUB_SHA" --jq .content | base64 --decode > notes.md
+          test -s notes.md
+          # Create a new ref only. An existing tag must never be overwritten or reused.
+          gh api --method POST "$repo/git/refs" -f ref=refs/tags/v1.0.0 -f sha="$GITHUB_SHA" --silent
+          gh release create v1.0.0 --repo "$GITHUB_REPOSITORY" --verify-tag \
+            --title "Auth Practice v1.0.0" --notes-file notes.md

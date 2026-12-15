@@ -11,6 +11,10 @@
 
 Earlier test counts and phase checklists below describe their original development checkpoints. Use [TODO.md](../../TODO.md) for current release status.
 
+### Earlier security work
+
+PR #23 added authentication boundaries including expired and deactivated sessions, malformed cookies, JWT claims and Redis failures. PR #24 verified empty-database upgrades on PostgreSQL 16.2 and 17.12. The hardening tests cover password policy, validation redaction, legacy password upgrades, throttling and Unicode feedback.
+
 ## 1. Testing Objectives
 
 Security testing verifies that Auth Practice provides
@@ -58,7 +62,7 @@ security audit.
 | Browser security acceptance | Verify cookies, session behavior and concurrency | Pending |
 | Final security review | Review application controls and outstanding risks | Pending |
 | Deployment verification | Verify production infrastructure and configuration | Pending |
-| Continuous integration | Automate regression and build verification | Planned |
+| Continuous integration | Automate regression and build verification | Implemented |
 | Release acceptance | Confirm v1.0.0 readiness | Pending |
 
 Automated verification and production acceptance are
@@ -1764,7 +1768,7 @@ for detailed schema information.
 - [ ] Review cross-site scripting exposure.
 - [ ] Review production security headers.
 - [ ] Review interactive API documentation exposure.
-- [ ] Review dependency vulnerabilities.
+- [x] Review dependency vulnerabilities.
 - [ ] Document outstanding security risks.
 
 ### 39.3 Production Deployment Acceptance
@@ -2021,6 +2025,8 @@ Chrome verified refresh cookie rotation on reload. A simulated 401 triggered a r
 
 On failure, review the first failing job and fix the cause. Repeat all jobs on the candidate. Never use production services for pytest or the browser fixture. See the [external deployment checklist](../../README.md#external-deployment-checklist).
 
+The manual publication job depends on all three jobs and checks the operator-supplied production SHA against both the run SHA and main. This is a workflow gate only. External deployment evidence must be reviewed separately.
+
 ## 44. Release Acceptance Criteria
 
 The v1.0.0 release requires evidence that the
@@ -2074,16 +2080,16 @@ planned application scope is complete and verified.
 
 ### 44.4 Security Review
 
-- [ ] Review authentication controls.
-- [ ] Review authorization controls.
-- [ ] Review session management.
-- [ ] Review CSRF and CORS.
-- [ ] Review rate limiting.
+- [x] Review authentication controls.
+- [x] Review authorization controls.
+- [x] Review session management.
+- [x] Review CSRF and CORS.
+- [x] Review rate limiting.
 - [ ] Review credentials and secret handling.
 - [ ] Review application logs.
-- [ ] Review dependency vulnerabilities.
+- [x] Review dependency vulnerabilities.
 - [ ] Review infrastructure security.
-- [ ] Document remaining security risks.
+- [x] Document remaining security risks.
 - [ ] Resolve release-blocking findings.
 
 ### 44.5 Documentation and Release
@@ -2094,8 +2100,8 @@ planned application scope is complete and verified.
 - [ ] Finalize database documentation.
 - [ ] Finalize security documentation.
 - [ ] Record final verification results.
-- [ ] Complete CI verification.
-- [ ] Prepare release notes.
+- [x] Complete CI verification.
+- [x] Prepare release notes.
 - [ ] Review outstanding pull requests.
 - [ ] Confirm release acceptance criteria.
 - [ ] Create v1.0.0 Git tag.

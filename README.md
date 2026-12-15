@@ -1064,3 +1064,9 @@ The frontend job checks both TypeScript configurations, Angular tests, the optim
 3. Supply independent credentials through the deployment secret store. Verify DEBUG is false. Keep secrets, cookies and tokens out of logs.
 4. Run migrations once, verify the schema and default roles, then check health, the login page and unauthenticated rejection at the public origin. Check Secure, HttpOnly, SameSite and cookie path in an authorized test session.
 5. Verify restoration, refresh, logout, role denial and client IP attribution. Record the commit and sanitized results. If checks fail, stop publication and restore compatible images. Review schema compatibility before any database rollback.
+
+### Publication gate
+
+Pull requests and ordinary pushes only verify code. After recording production acceptance, a maintainer can run **Release verification** on main with the exact full production commit SHA and the publish checkbox selected. That input is a human attestation. CI cannot inspect the production host itself.
+
+Publication depends on backend, frontend and stack success in that run. Only the publication job has write access. It checks main again and refuses to reuse a tag. If tag creation succeeds but publication fails, verify the tag target and complete the release for that same tag after review. Never move or delete a tag to retry. This workflow does not enforce repository-wide branch or tag protection.

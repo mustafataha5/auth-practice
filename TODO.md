@@ -581,7 +581,7 @@ Branches: `build/dependency-cleanup`, `build/production-docker`
 
 Branches: `ci/github-actions`, `docs/v1-release-readiness`
 
-- [ ] Complete Step 26 with PostgreSQL and Redis services, migration checks and dependency audits.
+- [x] Complete Step 26 with PostgreSQL and Redis services, migration checks and dependency audits.
 - [x] Repeat browser registration, login, logout, restoration and automatic refresh.
 - [x] Repeat concurrent requests, cross-tab sessions, admin access and denial checks.
 - [ ] Run production smoke tests, finalize TODO.md and document residual risks.
@@ -654,7 +654,7 @@ Status: Local persistence and CI browser acceptance passed. External deployment 
 
 ## Step 26 — CI/CD
 
-Status: All three CI jobs passed. Repository-wide protection rules have not been verified.
+Status: All three CI jobs passed. Manual publication requires the verified production SHA. Repository-wide protection rules have not been verified.
 
 - [x] GitHub Actions workflow
 - [x] Automated backend regression tests
@@ -663,7 +663,7 @@ Status: All three CI jobs passed. Repository-wide protection rules have not been
 - [x] TypeScript test compilation
 - [x] Angular production build validation
 - [x] Docker build validation
-- [ ] Prevent release with failing required checks
+- [x] Prevent workflow publication with failing required checks
 
 ## Step 27 — Final Release
 

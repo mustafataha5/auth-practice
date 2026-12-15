@@ -21,6 +21,8 @@ Wants=network-online.target
 [Service]
 Type=oneshot
 UMask=0077
+ExecStartPre=/usr/bin/systemctl is-active --quiet snap.certbot.renew.timer
+ExecStartPre=/usr/bin/openssl x509 -in /etc/auth-practice/tls/cert.pem -noout -checkend 86400
 ExecStart=/bin/bash $root/deploy/update-aws.sh $host latest
 TimeoutStartSec=20min
 EOF

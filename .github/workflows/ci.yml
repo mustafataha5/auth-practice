@@ -188,6 +188,16 @@ jobs:
           "$RUNNER_TEMP/browser/bin/pip" install playwright==1.55.0
           "$RUNNER_TEMP/browser/bin/python" ci/browser_acceptance.py
 
+      - name: Rehearse patch installation and rollback on the public overlay
+        env:
+          RUNNER_ENVIRONMENT: ${{ runner.environment }}
+          BACKEND: ${{ needs.images.outputs.backend }}
+          FRONTEND: ${{ needs.images.outputs.frontend }}
+        run: |
+          bash run-demo.sh stop
+          printf '%s\n' "$BACKEND" "$FRONTEND" > "$RUNNER_TEMP/images.txt"
+          bash ci/check-public-stack.sh "$RUNNER_TEMP/images.txt"
+
   publish:
     needs: [images, public-demo]
     runs-on: ubuntu-24.04

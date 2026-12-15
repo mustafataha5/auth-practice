@@ -55,7 +55,12 @@ case "$action" in
       exit 0
     fi
     [[ $(printf '%s\n' "$current" "$action" | sort -V | tail -1) == "$action" ]] || exit 1
-    fetch "https://github.com/$repo/releases/download/$action/images.txt" > "$work/images"
+    if [[ -n ${3:-} ]]; then
+      # An operator may supply a pre-reviewed local manifest.
+      cp -- "$3" "$work/images"
+    else
+      fetch "https://github.com/$repo/releases/download/$action/images.txt" > "$work/images"
+    fi
     mapfile -t refs < "$work/images"
     [[ ${#refs[@]} == 2 ]]
     grep -Ev '^(BACKEND_IMAGE|FRONTEND_IMAGE|PATCH_VERSION)=' "$envfile" > "$next"

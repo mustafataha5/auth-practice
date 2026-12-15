@@ -30,4 +30,11 @@ echo 'FRONTEND_IMAGE=auth-practice-missing:ci' | sudo tee -a /etc/auth-practice/
 if public "$PUBLIC_IP" rollback; then exit 1; fi
 sudo env CURL_CA_BUNDLE="$lineage/fullchain.pem" bash run-aws.sh "$PUBLIC_IP" --check
 test "$(stack ps -q db)" = "$db_id"
+if [[ -n ${1:-} ]]; then
+  public "$PUBLIC_IP" v1.0.1 "$1"
+  sudo grep -qx 'PATCH_VERSION=v1.0.1' /etc/auth-practice/stack.env
+  test "$(stack ps -q db)" = "$db_id"
+  public "$PUBLIC_IP" rollback
+  test "$(stack ps -q db)" = "$db_id"
+fi
 sudo bash run-aws.sh stop

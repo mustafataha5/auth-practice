@@ -7,7 +7,7 @@ Auth Practice explores secure authentication, role-based authorization, session 
 
 The project aims to establish a reusable, maintainable authentication foundation for future full-stack applications.
 
-> **Project status** — [v1.0.0](https://github.com/mustafataha5/auth-practice/releases/tag/v1.0.0) published. Anonymous installation and Chrome acceptance passed in [GitHub Actions](https://github.com/mustafataha5/auth-practice/actions/runs/49537381887). See [release notes](RELEASE_NOTES.md).
+> **Security update** — See [v1.0.1 operations and compatibility](docs/security/v1.0.1.md) and [published releases](https://github.com/mustafataha5/auth-practice/releases). Registration now returns a generic HTTP 202 acknowledgement. Install both images together.
 >
 > **Logout recovery** — A pending sign-out blocks automatic restoration and retries logout when the API recovers. This requires shared browser storage and Web Locks. See section 28 of [Security testing](docs/security/security-testing.md).
 >
@@ -15,12 +15,12 @@ The project aims to establish a reusable, maintainable authentication foundation
 >
 > **Last updated:** December 15, 2026
 
-## Run the v1.0.0 demo
+## Run the v1.0.1 demo
 
 Use a fresh directory with Git, Bash, Docker Compose v2, OpenSSL and curl on Linux x86-64 or WSL2. No AWS account or GHCR login is required for public images.
 
 ```bash
-git clone --branch v1.0.0 --depth 1 https://github.com/mustafataha5/auth-practice.git auth-demo
+git clone --branch v1.0.1 --depth 1 https://github.com/mustafataha5/auth-practice.git auth-demo
 cd auth-demo
 bash run-demo.sh
 ```
@@ -29,8 +29,8 @@ Open https://localhost:8443/login. The certificate is self-signed and generated 
 
 The [demo overlay](compose.demo.yaml) pulls these Linux amd64 images. Migrations and the API share the same backend image.
 
-- `ghcr.io/mustafataha5/auth-practice-backend:1.0.0`
-- `ghcr.io/mustafataha5/auth-practice-frontend:1.0.0`
+- `ghcr.io/mustafataha5/auth-practice-backend:1.0.1`
+- `ghcr.io/mustafataha5/auth-practice-frontend:1.0.1`
 
 To build locally, compile from the source checkout with `bash verify-stack.sh` instead. See the local HTTPS section for shutdown instructions.
 
@@ -51,6 +51,8 @@ To build locally, compile from the source checkout with `bash verify-stack.sh` i
 - Practice professional GitHub development workflows.
 
 ## 📊 Verification Status
+
+The v1.0.1 candidate passed 82 backend and 543 Angular tests. The original v1.0.0 baseline follows.
 
 On December 15, 543 Angular tests in 24 files and 78 backend tests in 11 files passed in separate runs. Browser checks are separate.
 
@@ -930,7 +932,7 @@ between normal container shutdowns.
 | Step 26 — CI/CD | All six release jobs passed |
 | Step 27 — Final release | v1.0.0 published |
 
-### Release evidence
+### v1.0.0 release evidence
 
 The [release run 49537381887](https://github.com/mustafataha5/auth-practice/actions/runs/49537381887) verified both Linux amd64 images in a fresh Docker project. External hosting is deferred.
 
@@ -1094,6 +1096,6 @@ For a separate public Ubuntu test instance, see [Public IPv4 demo](docs/public-d
 
 The v1 distribution merge runs the release path once. Future pushes and PRs run verification only. A maintainer can explicitly select publish on main in Release verification before the tag exists.
 
-Three read-only checks precede the package job. It builds frontend and backend images with revision labels, then pushes version 1.0.0. New personal packages may initially be private. In each package's settings, confirm public visibility for the intended demo images. This change is permanent. Re-run failed jobs on the same commit after changing visibility.
+Three read-only checks precede the package job. It builds frontend and backend images with revision labels, then pushes version 1.0.1. New personal packages may initially be private. In each package's settings, confirm public visibility for the intended demo images. This change is permanent. Re-run failed jobs on the same commit after changing visibility.
 
 A fresh runner uses an empty Docker credential directory, runs the demo, matches both image digests and source revisions, and repeats Chrome acceptance. Only then can the release job create the v1.0.0 tag and publish release notes. If tagging succeeded but release creation failed, verify the existing tag and complete publication for that tag after review. Never move the tag to retry.

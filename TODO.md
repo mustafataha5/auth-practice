@@ -3,7 +3,17 @@
 
 Last updated: December 15, 2026.
 
-## Current Development Status
+## v1.0.1 security update
+
+- [x] Add account throttling, generic registration responses and an Angular-compatible CSP.
+- [x] Add operator password resets and admin grants with session revocation.
+- [x] Implement manual JWT key rotation, DNS origin support and optional EC2 patch automation.
+- [x] Run 82 backend tests and 543 frontend tests in CI.
+- [ ] Confirm the live host upgrade, renewal dry run and external login after deployment.
+
+See [operator procedures](docs/security/v1.0.1.md). A domain, verified email delivery and external monitoring require operator configuration. The following v1.0.0 record is historical.
+
+## v1.0.0 development status
 
 - Published release: [v1.0.0](https://github.com/mustafataha5/auth-practice/releases/tag/v1.0.0) at 9b4904f
 - Backend API version: 0.1.0
